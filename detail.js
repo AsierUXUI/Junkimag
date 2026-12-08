@@ -99,6 +99,7 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
         ? ['Includes', `<div class="zmeta__value">${zine.contents.map(esc).join('<br>')}</div>`]
         : ['Contributors', `<div class="zmeta__value">${(zine.contributors?.length ? zine.contributors : ['—']).map(esc).join('<br>')}</div>`],
       ['Format', `<div class="chips">${(zine.formats || ['A5']).map(f => `<span class="chip">${esc(f)}</span>`).join('')}</div>`],
+      ['Pages', `<div class="zmeta__value">${zine.pages ? esc(String(zine.pages)) : '—'}</div>`],
       ['Price', `<div class="zmeta__value">${esc(window.junkiPrice(zine) || '—')}</div>`],
     ];
     $('zmeta-table').innerHTML = '<span class="zmeta__rule"></span>' + cols.map(([label, value]) =>

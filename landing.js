@@ -104,7 +104,7 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
     }
 
     // ink coverage of the drawing at point p (in "p" units), tiled
-    float ink(vec2 p) { return texture(uTex, p * uTile + 0.5).a; }
+    float ink(vec2 p) { return texture(uTex, vec2(p.x, -p.y) * uTile + 0.5).a; }   // image rows run top-down, screen y runs up
 
     void main() {
       vec2 p0 = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
@@ -173,7 +173,7 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
         float edge = dh - reach + (noise(vec2(atan(sv.y - 300.0, sv.x - 515.0) * 5.0, floor(t * 10.0))) - 0.5) * 6.0 * uDpr * (1.0 - e);
         float inHill = 1.0 - smoothstep(-1.0, 1.0, edge);
         // the drawing slides and shrinks from the landing's mapping to the hill's own
-        vec2 uvL = q * uTile + 0.5;
+        vec2 uvL = vec2(q.x, -q.y) * uTile + 0.5;
         vec2 uvH = vec2(sv.x / 1030.0, (sv.y + 90.0) / 1030.0);
         float aH = texture(uTex, mix(uvL, uvH, e)).a;
         float g = clamp(((sv.x / 1030.0) * 0.35 + (sv.y - 22.0) / 418.0) / 1.1225, 0.0, 1.0);
