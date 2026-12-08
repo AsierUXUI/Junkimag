@@ -857,7 +857,7 @@ function init() {
 
   // ── Views: Home (landing) / Zines (carousel) / a zine / About ────────
   const html = document.documentElement;
-  const landing = createLanding({ root: $('landing'), jump: y => detail.jumpTo(y), onScrolledIn: () => { if (mode === 'landing') go('zines'); }, onSection: v => { if (mode === 'landing') updateNav(v); } });
+  const landing = createLanding({ root: $('landing'), jump: y => detail.jumpTo(y), glide: (y, d) => detail.glideTo(y, d), onScrolledIn: () => { if (mode === 'landing') go('zines'); }, onSection: v => { if (mode === 'landing') updateNav(v); } });
   const TITLES = { landing: 'Junki Magazine', home: 'Zines — Junki Magazine', about: 'About — Junki Magazine' };
   const viewOf = m => (m === 'home' || m === 'detail' ? 'zines' : m);
 
