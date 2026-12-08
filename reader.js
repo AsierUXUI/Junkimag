@@ -47,6 +47,7 @@ export function createReader({ onOpen, onClose } = {}) {
     <div class="reader__bar">
       <p class="reader__title label"></p>
       <div class="reader__actions">
+        <button class="reader__pages-btn reader__zoom-btn" type="button" aria-pressed="false" aria-label="Magnifying glass" title="Magnifying glass (Z)"><i class="px" style="--px:url(img/icons/pixel/interface-essential-zoom-in.svg)" aria-hidden="true"></i><span class="reader__label">Magnify</span></button>
         <button class="reader__pages-btn" type="button" aria-expanded="false" aria-controls="reader-thumbs" aria-label="Pages"><span class="reader__grid" aria-hidden="true"></span><span class="reader__label">Pages</span></button>
         <button class="reader__close" type="button">Close <span aria-hidden="true">✕</span></button>
       </div>
@@ -63,7 +64,7 @@ export function createReader({ onOpen, onClose } = {}) {
 
   const $ = s => el.querySelector(s);
   const stage = $('.reader__stage'), count = $('.reader__count'), thumbs = $('.reader__thumbs');
-  const pagesBtn = $('.reader__pages-btn');
+  const pagesBtn = $('.reader__pages-btn:not(.reader__zoom-btn)');
   // the page previews live in a drawer over the bottom of the book, closed by default
   function setDrawer(on) {
     el.classList.toggle('is-drawer', on);
@@ -100,7 +101,14 @@ export function createReader({ onOpen, onClose } = {}) {
   // ── Magnifier: with a mouse, a round loupe follows the cursor over the pages and shows
   // that spot close up (from a sharper copy of the page, <dir>/hd/NN.jpg). It steps aside
   // while a page is being grabbed or turned, and outside the pages.
-  const loupe = $('.reader__loupe');
+  const loupe = $('.reader__loupe'), zoomBtn = $('.reader__zoom-btn');
+  // off until you switch it on with the Magnify button (or Z)
+  let loupeOn = false;
+  function setLoupe(on) {
+    loupeOn = on; el.classList.toggle('is-zoom', on); zoomBtn.setAttribute('aria-pressed', String(on));
+    if (on && lastPtr) moveLoupe(lastPtr); else if (!on) hideLoupe();
+  }
+  zoomBtn.addEventListener('click', () => setLoupe(!loupeOn));
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const ZOOM = 2.6, D = 260;
   const hd = new Map();     // page src → { url, ready }
@@ -117,7 +125,7 @@ export function createReader({ onOpen, onClose } = {}) {
   function hideLoupe() { loupe.classList.remove('is-on'); book?.classList.remove('is-loupe'); }
   function moveLoupe(pt) {
     lastPtr = pt;
-    if (!fine.matches || !pf || down || flipState !== 'read' || el.classList.contains('is-drawer')) return hideLoupe();
+    if (!loupeOn || !fine.matches || !pf || down || flipState !== 'read' || el.classList.contains('is-drawer')) return hideLoupe();
     let hit = null, r = null;
     for (const pg of pages) {
       if (pg.style.display === 'none' || !pg.offsetWidth) continue;
@@ -206,7 +214,7 @@ export function createReader({ onOpen, onClose } = {}) {
   function close() {
     if (!isOpen) return;
     isOpen = false;
-    el.classList.remove('is-open'); setDrawer(false); hideLoupe(); lastPtr = null;
+    el.classList.remove('is-open'); setDrawer(false); setLoupe(false); lastPtr = null;
     document.documentElement.classList.remove('reader-open');
     setTimeout(() => { if (!isOpen) { pf?.destroy(); pf = null; stage.innerHTML = ''; } }, 400);
     onClose?.();
@@ -225,7 +233,8 @@ export function createReader({ onOpen, onClose } = {}) {
   stage.addEventListener('click', e => { if (e.target !== stage) return; if (el.classList.contains('is-drawer')) setDrawer(false); else close(); });
   addEventListener('keydown', e => {
     if (!isOpen) return;
-    if (e.key === 'Escape') { if (el.classList.contains('is-drawer')) setDrawer(false); else close(); }
+    if (e.key === 'Escape') { if (el.classList.contains('is-drawer')) setDrawer(false); else if (loupeOn) setLoupe(false); else close(); }
+    else if ((e.key === 'z' || e.key === 'Z') && fine.matches && !e.metaKey && !e.ctrlKey) setLoupe(!loupeOn);
     else if (e.key === 'ArrowRight') pf?.flipNext();
     else if (e.key === 'ArrowLeft') pf?.flipPrev();
   });
