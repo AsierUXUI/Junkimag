@@ -434,24 +434,21 @@ function init() {
 
   // World matrix of the zine in the detail hero for a given scroll position.
   // offsetVh moves it down (in viewport heights) for entering/leaving.
+  // The zine sits in the page's zine box (#zine-slot: right of the info on desktop, under the
+  // description on phones) and scrolls away with the page, turning a little as it goes.
+  // offsetVh moves it down (in viewport heights) for entering/leaving.
+  const zineSlot = $('zine-slot');
   function detailPose(sy, out, offsetVh = 0) {
-    const W = innerWidth, H = innerHeight, mobile = W < 768;
-    const H0 = mobile ? Math.min(0.7 * W / 0.705, 0.8 * H) : Math.min(0.569 * W, 0.85 * H);
-    const p = clamp(sy / (CONFIG.detailScrollRange * H), 0, 1);
-    // where the zine's top edge rests before scrolling: phones start it right under the order button
-    // where the zine's top edge rests before scrolling: on phones just under the order button
-    const s0 = mobile ? CONFIG.detailMobileScaleFrom : CONFIG.detailScaleFrom;
-    const btnBottom = mobile ? detail.heroButtonBottom() : 0;
-    const restCy = btnBottom ? btnBottom + CONFIG.detailMobileGap + H0 * s0 / 2 : (mobile ? CONFIG.detailMobileRestTop : 0.8) * H + H0 / 2;
-    const cyPage = restCy - CONFIG.detailRise * H * p + offsetVh * H;
-    const cyView = cyPage - sy;
-    const scale = lerp(mobile ? CONFIG.detailMobileScaleFrom : CONFIG.detailScaleFrom, mobile ? CONFIG.detailMobileScaleTo : CONFIG.detailScaleTo, p);
+    const W = innerWidth, H = innerHeight;
+    const r = zineSlot.getBoundingClientRect();
+    const box = r.height > 0 ? r : { left: W * 0.55, top: H * 0.15, width: W * 0.4, height: H * 0.7 };
+    const h = Math.min(box.height, box.width / 0.705);                 // the zine's height in px
+    const cx = box.left + box.width / 2, cy = box.top + box.height / 2 + offsetVh * H;
     const k = visH() / H;   // world units per CSS pixel on the z = 0 plane
-    _p.set(0, -(cyView - H / 2) * k, 0);
-    _qz.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -CONFIG.detailTilt * DEG * p);
-    _q.setFromEuler(_e.set(detailTilt.x, p * Math.PI * 2 + detailTilt.y, 0));
-    _q.premultiply(_qz);
-    _s.setScalar(H0 * scale * k / ZH);
+    const drift = clamp((cy - H / 2) / H, -1, 1);                       // -1 above the middle … 1 below
+    _p.set((cx - W / 2) * k, -(cy - H / 2) * k, 0);
+    _q.setFromEuler(_e.set(detailTilt.x + drift * 0.25, detailTilt.y - drift * 0.5, 0));
+    _s.setScalar(h * k / ZH);
     return out.compose(_p, _q, _s);
   }
 

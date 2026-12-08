@@ -104,18 +104,13 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
     ];
     $('zmeta-table').innerHTML = '<span class="zmeta__rule"></span>' + cols.map(([label, value]) =>
       `<div class="zmeta__col"><p class="label zmeta__label">${esc(label)}</p>${value}</div>`).join('');
-    $('order-btn').innerHTML = CART + (zine.price ? `Order a copy · ${window.junkiPrice(zine)}` : 'Order a copy');
 
     buildOthers(zine);
     slider.setZine(zine);
   }
 
-  for (const id of ['order-btn', 'hero-order']) $(id).addEventListener('click', () => current && window.JunkiOrder?.open(current.slug));
+  for (const id of ['hero-order']) $(id).addEventListener('click', () => current && window.JunkiOrder?.open(current.slug));
   // scroll hint: glide down to the details
-  $('scroll-hint').addEventListener('click', () => {
-    const y = $('zmeta').getBoundingClientRect().top + scroll() + innerHeight * 0.1;
-    if (lenis) lenis.scrollTo(y, { duration: 1.4 }); else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
-  });
 
   // ── Photo gallery: bending ribbon + lightbox (gallery.js) ──────────
   function mix(hex, amt) {
@@ -253,10 +248,7 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
     if (!visible) return;
     const sy = scroll();
     const range = CONFIG.scrollRange * innerHeight;
-    titleEl.style.setProperty('--title-y', (Math.min(Math.max(sy, 0), range) * CONFIG.titleCounter).toFixed(1) + 'px');
     logo.style.setProperty('--logo-s', lerp(1, 0.66, clamp(sy / 150, 0, 1)).toFixed(3));
-    // the description and button fade as the zine rises over them; the hint goes once you scroll
-    root.style.setProperty('--lead-o', (1 - clamp((sy - range * 0.35) / (range * 0.5), 0, 1)).toFixed(3));
     root.classList.toggle('is-scrolled', sy > 30);
     slider.tick(now);
     // scrolling through the pinned gallery section moves the ribbon
