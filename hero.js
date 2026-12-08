@@ -651,11 +651,12 @@ function init() {
   // scrolling past either end of the row moves on to the neighbouring page
   // (only once the row has rested at that end for a moment, so momentum doesn't carry you through)
   function edgeStep(dir) {
-    const atEnd = dir > 0 ? target === N - 1 : target === 0;
+    // only the far end leads on (to About); Home ↔ Zines is by click, not scroll
+    const atEnd = dir > 0 && target === N - 1;
     if (!atEnd) { step(dir); endSince = 0; return; }
     const now = performance.now();
     if (!endSince) { endSince = now; return; }
-    if (now - endSince > 450 && clock - viewSince > 1.2) go(dir > 0 ? 'about' : 'landing', { viaScroll: true });
+    if (now - endSince > 450 && clock - viewSince > 1.2) go('about');
   }
   const wheelSteps = createWheelStepper(CONFIG, dir => edgeStep(dir));
   addEventListener('wheel', e => {
@@ -769,7 +770,7 @@ function init() {
       }
     } else if (d.mode === 'page') {
       const dy = e.clientY - d.y0;
-      if (Math.abs(dy) > 70 && clock - viewSince > 0.8) go(dy < 0 ? 'about' : 'landing', { viaScroll: true });
+      if (dy < -70 && clock - viewSince > 0.8) go('about');
     } else if (d.mode === 'spin') {
       d.item.spinVel = d.vel;
     } else if (swipe) {
@@ -857,7 +858,8 @@ function init() {
 
   // ── Views: Home (landing) / Zines (carousel) / a zine / About ────────
   const html = document.documentElement;
-  const landing = createLanding({ root: $('landing'), jump: y => detail.jumpTo(y), glide: (y, d) => detail.glideTo(y, d), onScrolledIn: () => { if (mode === 'landing') go('zines'); }, onSection: v => { if (mode === 'landing') updateNav(v); } });
+  const landing = createLanding({ root: $('landing'), onEnter: () => { if (mode === 'landing') go('zines'); }, onSection: v => { if (mode === 'landing') updateNav(v); } });
+  let zooming = false;   // Home → Zines zoom playing
   const TITLES = { landing: 'Junki Magazine', home: 'Zines — Junki Magazine', about: 'About — Junki Magazine' };
   const viewOf = m => (m === 'home' || m === 'detail' ? 'zines' : m);
 
@@ -872,6 +874,7 @@ function init() {
 
   // leave Home or About (they scroll like a page; the carousel doesn't)
   function leavePage({ keepLanding = false } = {}) {
+    zooming = false;
     if (mode !== 'landing' && mode !== 'about') return;
     html.classList.remove('is-landing', 'is-about');
     if (!keepLanding) landing.hide();
@@ -901,12 +904,19 @@ function init() {
     if (slideIn && !reduce) { away = 0; slide = { dir: 1, start: clock }; marksDirty = true; }
   }
 
-  function switchView(view, { push = true, viaScroll = false } = {}) {
+  function switchView(view, { push = true } = {}) {
     viewSince = clock;
     if (view === 'zines') {
       if (mode === 'home') return;
       if (mode === 'detail') { closeDetail({ push }); return; }
       const fromHome = mode === 'landing', fromAbout = mode === 'about';
+      // Home → Zines: first play the zoom (into the eye, paper closing in to the hill), then switch
+      if (fromHome && !reduce && landing.progress < 0.99) {
+        if (zooming) return;
+        zooming = true; updateNav('zines');
+        landing.zoomIn(() => { if (zooming && mode === 'landing') { zooming = false; switchView('zines', { push }); } });
+        return;
+      }
       // Home → Zines: the drawing shrinks into the lime hill while the zines slide in
       if (fromHome) landing.leaveIntoHill();
       leavePage({ keepLanding: fromHome });
@@ -924,8 +934,8 @@ function init() {
       mode = view;
       html.classList.add(view === 'landing' ? 'is-landing' : 'is-about');
       if (view === 'about') { aboutEl.classList.remove('is-reveal'); void aboutEl.offsetWidth; aboutEl.classList.add('is-reveal'); }
-      detail.pageScroll(true);
-      if (view === 'landing') landing.show({ fromHill: hillToHome, atEnd: hillToHome && viaScroll });
+      detail.pageScroll(view === 'about');   // Home doesn't scroll
+      if (view === 'landing') landing.show({ fromHill: hillToHome });
       setPill(null);
       if (push) history.pushState({}, '', viewUrl(view));
     }

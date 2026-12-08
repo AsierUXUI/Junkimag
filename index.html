@@ -19,14 +19,14 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=41",
-        "./detail.js": "./detail.js?v=41",
-        "./covers.js": "./covers.js?v=41",
-        "./zine-mesh.js": "./zine-mesh.js?v=41",
-        "./wheel-steps.js": "./wheel-steps.js?v=41",
-        "./trail.js": "./trail.js?v=41",
-        "./gallery.js": "./gallery.js?v=41",
-        "./landing.js": "./landing.js?v=41"
+        "./hero.js": "./hero.js?v=42",
+        "./detail.js": "./detail.js?v=42",
+        "./covers.js": "./covers.js?v=42",
+        "./zine-mesh.js": "./zine-mesh.js?v=42",
+        "./wheel-steps.js": "./wheel-steps.js?v=42",
+        "./trail.js": "./trail.js?v=42",
+        "./gallery.js": "./gallery.js?v=42",
+        "./landing.js": "./landing.js?v=42"
       }
     }
   </script>
@@ -54,10 +54,10 @@
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; overflow: hidden; }
-    html.is-detail, html.is-detail body, html.is-landing, html.is-landing body, html.is-about, html.is-about body { height: auto; overflow: visible; }
-    html.is-detail body, html.is-landing body, html.is-about body { overflow-x: hidden; }
+    html.is-detail, html.is-detail body, html.is-about, html.is-about body { height: auto; overflow: visible; }
+    html.is-detail body, html.is-about body { overflow-x: hidden; }
     html.lenis, html.lenis body { height: auto; }
-    html:not(.is-detail):not(.is-landing):not(.is-about).lenis, html:not(.is-detail):not(.is-landing):not(.is-about).lenis body { height: 100%; }
+    html:not(.is-detail):not(.is-about).lenis, html:not(.is-detail):not(.is-about).lenis body { height: 100%; }
     .lenis.lenis-smooth { scroll-behavior: auto !important; }
     body {
       background: var(--paper);
@@ -498,7 +498,7 @@
     .site-footer__contact { text-align: right; }
     /* the Junki logo, printed pink: the PNG is used as a mask so it takes any ink */
     .site-footer__logo {
-      width: 92vw; aspect-ratio: 647 / 294; margin: 72px auto 28px; background: var(--pink);
+      width: 92vw; aspect-ratio: 1600 / 722; margin: 72px auto 28px; background: var(--pink);
       -webkit-mask: url(img/junki-logo.png) center / contain no-repeat; mask: url(img/junki-logo.png) center / contain no-repeat;
     }
 
@@ -541,13 +541,11 @@
     /* morphing into / out of the carousel's hill: the landing slips under the 3D zines
        so they can slide in over it, and its words step aside */
     #landing.is-morph { z-index: 1; pointer-events: none; transition: none; }
-    #landing.is-morph .mark, #landing.is-morph .tagline, #landing.is-morph .hint, #landing.is-morph .enter {
+    #landing.is-morph .mark, #landing.is-morph .tagline, #landing.is-morph .enter {
       opacity: 0 !important; transition: opacity .35s var(--ease-io);
     }
     #landing.is-snap, #landing.is-snap * { transition: none !important; }
     .is-morphing .stage-gl { opacity: 1 !important; transition: none; }
-    #landing-track { display: none; height: 300vh; height: 300svh; }
-    .is-landing #landing-track { display: block; }
     /* over the drawing: a soft paper fade behind the (standard) nav */
     .is-landing .site-header::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 110px; pointer-events: none;
       background: linear-gradient(var(--paper) 35%, rgba(242,240,235,0)); opacity: calc(1 - var(--hill, 0)); }
@@ -560,7 +558,7 @@
     /* the logo, printed in two inks slightly out of register, "boiling" */
     #landing .mark {
       position: fixed; left: 50%; top: 44%; z-index: 5; pointer-events: none;
-      width: min(78vw, 860px); aspect-ratio: 647 / 294;
+      width: min(78vw, 860px); aspect-ratio: 1600 / 722;
       transform: translate(-50%, -50%) scale(var(--mark-s, 1)); opacity: var(--mark-o, 1);
     }
     #landing .mark__ink {
@@ -571,15 +569,15 @@
     #landing .mark__ink--b { background: var(--blue); }   /* behind, offset: shows only as a misprinted edge */
     #landing .mark__ink--a { background: var(--pink); }
     #landing .tagline {
-      position: fixed; left: 50%; top: calc(44% + min(78vw, 860px) * 294 / 647 / 2 + 22px); z-index: 5;
+      position: fixed; left: 50%; top: calc(44% + min(78vw, 860px) * 722 / 1600 / 2 + 22px); z-index: 5;
       transform: translateX(-50%); white-space: nowrap; pointer-events: none;
       font-family: var(--label); font-size: clamp(10px, 1vw, 13px); letter-spacing: .22em; text-transform: uppercase;
       background: var(--paper); padding: 5px 10px; opacity: var(--mark-o, 1);
     }
 
-    /* "Enter the mind": plays the whole dive for you; gone once you start scrolling */
+    /* "Enter the mind": plays the zoom into the eye and on into the zines */
     #landing .enter {
-      position: fixed; left: 50%; z-index: 6; top: calc(44% + min(78vw, 860px) * 294 / 647 / 2 + 74px);
+      position: fixed; left: 50%; z-index: 6; top: calc(44% + min(78vw, 860px) * 722 / 1600 / 2 + 74px);
       transform: translateX(-50%) scale(calc(1 - var(--p, 0) * .4));
       display: inline-flex; align-items: center; gap: 10px; cursor: pointer; white-space: nowrap;
       font-family: var(--label); font-size: 12px; letter-spacing: .2em; text-transform: uppercase;
@@ -592,21 +590,13 @@
     #landing .enter:hover, #landing .enter:focus-visible { background: var(--pink); color: var(--ink); }
     #landing .enter:hover .px, #landing .enter:focus-visible .px { color: var(--ink); }
     @keyframes enter-in { from { opacity: 0; transform: translate(-50%, 10px); } }
-    #landing .hint {
-      position: fixed; left: 50%; bottom: 24px; z-index: 5; transform: translateX(-50%);
-      font-family: var(--label); font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
-      background: var(--paper); border: 1px solid var(--ink); border-radius: 500px; padding: 9px 14px;
-      opacity: calc(1 - var(--p, 0) * 6); pointer-events: none; white-space: nowrap;
-      animation: hint-in .8s var(--ease-out) 1.2s both;
-    }
-    @keyframes hint-in { from { opacity: 0; transform: translate(-50%, 10px); } }
 
     /* end of the dive */
 
     @media (max-width: 640px) {
       #landing .mark { top: 40%; width: 86vw; }
-      #landing .tagline { top: calc(40% + 86vw * 294 / 647 / 2 + 18px); font-size: 9.5px; letter-spacing: .16em; }
-      #landing .enter { top: calc(40% + 86vw * 294 / 647 / 2 + 62px); font-size: 11px; padding: 13px 20px; }
+      #landing .tagline { top: calc(40% + 86vw * 722 / 1600 / 2 + 18px); font-size: 9.5px; letter-spacing: .16em; }
+      #landing .enter { top: calc(40% + 86vw * 722 / 1600 / 2 + 62px); font-size: 11px; padding: 13px 20px; }
     }
 
     /* ════════ About view ════════ */
@@ -750,15 +740,13 @@
 
   <canvas class="stage-gl" id="gl" aria-hidden="true"></canvas>
 
-  <!-- Home view: the landing (landing.js). Its scroll track below drives the dive into the eye. -->
+  <!-- Home view: the landing (landing.js). "Enter the mind" (or the Zines link) plays the zoom into the zines. -->
   <div id="landing" aria-label="Junki Magazine">
     <canvas id="eye" aria-hidden="true"></canvas>
     <h1 class="mark" aria-label="Junki Magazine"><span class="mark__ink mark__ink--b"></span><span class="mark__ink mark__ink--a"></span></h1>
     <p class="tagline">Psychadelic Mysticism delivered by Mind Inc.</p>
-    <p class="hint">Scroll to look into the eye ↓</p>
     <button class="enter" type="button" id="enter-mind"><i class="px" style="--px:url(img/icons/pixel/interface-essential-view-eye.svg)" aria-hidden="true"></i>Enter the mind</button>
   </div>
-  <div id="landing-track" aria-hidden="true"></div>
 
   <!-- About view -->
   <section id="about" aria-label="About Junki">
@@ -859,9 +847,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=41"></script>
+  <script src="zines.js?v=42"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=41"></script>
+  <script src="order.js?v=42"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -870,6 +858,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=41"></script>
+  <script type="module" src="hero.js?v=42"></script>
 </body>
 </html>
