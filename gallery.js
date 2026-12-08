@@ -18,7 +18,7 @@ const CONFIG = {
   dent: 0.1,
   haze: 0.4,             // how far the far side fades toward the paper colour
   mobileBend: 0.45,      // ribbon strength on phones
-  scrollDistance: 2.4,   // × gallery width the ribbon travels while you scroll through the pinned section
+  scrollDistance: 0.9,   // × gallery width the ribbon travels while the gallery scrolls through the screen
   autoSpeed: 28,         // px per second of gentle drift when nobody is touching it (0 = off)
 };
 
