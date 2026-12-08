@@ -129,6 +129,18 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
     return `rgb(${c.join(',')})`;
   }
 
+  // canvas → image URL. toBlob encodes off the main thread; toDataURL froze the page
+  // for ~150 ms per picture (that was the hitch on the first scroll).
+  const toUrl = (c, q = 0.85) => new Promise(res => c.toBlob(b => res(b ? URL.createObjectURL(b) : ''), 'image/jpeg', q));
+  // a cover shrunk to card size before encoding
+  async function cardCover(z) {
+    const big = await makeCover(z, 'front', { cell: 9 });
+    const w = 420, h = Math.round(w * big.height / big.width);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(big, 0, 0, w, h);
+    return toUrl(c);
+  }
+
   async function sourcesFor(zine) {
     if (zine.spreads && zine.spreads.length) return zine.spreads;
     // Placeholders until real photos of the spreads are added in zines.js (spreads: [...])
@@ -136,7 +148,7 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
     const [front, back] = await Promise.all([makeCover(zine, 'front', { cell: 8 }), makeCover(zine, 'back', { cell: 8 })]);
     const SW = 1200, SH = 860, ch = 645, cw = ch * COVER_W / COVER_H;
     // one picture per frame, so building them never freezes the page
-    const make = async draw => { await new Promise(r => setTimeout(r, 16)); const c = document.createElement('canvas'); c.width = SW; c.height = SH; draw(c.getContext('2d')); return c.toDataURL('image/jpeg', 0.84); };
+    const make = async draw => { await new Promise(r => setTimeout(r, 16)); const c = document.createElement('canvas'); c.width = SW; c.height = SH; draw(c.getContext('2d')); return toUrl(c, 0.84); };
     const shadow = (ctx, fn) => { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.22)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18; fn(); ctx.restore(); };
     const out = [];
     for (const draw of [
@@ -182,7 +194,7 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
   // ── Other issues ───────────────────────────────────────────────────
   const row = $('others-row');
   const coverCache = new Map();
-  let othersIO = null;
+  let othersIO = null, othersT = 0;
   function buildOthers(zine) {
     const others = zines.filter(z => z.slug !== zine.slug);
     row.scrollLeft = 0;
@@ -194,15 +206,20 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
       </a>`).join('');
     // covers are generated when the row comes close to the screen
     othersIO?.disconnect();
-    othersIO = new IntersectionObserver(async entries => {
-      if (!entries.some(e => e.isIntersecting)) return;
-      othersIO.disconnect();
+    let filled = false;
+    const fill = async () => {
+      if (filled) return; filled = true; othersIO.disconnect();
       for (const card of row.querySelectorAll('.card')) {
         const z = others.find(o => o.slug === card.dataset.slug);
-        if (!coverCache.has(z.slug)) coverCache.set(z.slug, (await makeCover(z, 'front', { cell: 9 })).toDataURL('image/jpeg', 0.85));
-        card.querySelector('.card__cover').src = coverCache.get(z.slug);
+        if (!coverCache.has(z.slug)) coverCache.set(z.slug, cardCover(z));
+        card.querySelector('.card__cover').src = await coverCache.get(z.slug);
+        await new Promise(r => setTimeout(r, 16));   // one per frame
       }
-    }, { rootMargin: '600px 0px' });
+    };
+    othersIO = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) fill(); }, { rootMargin: '600px 0px' });
+    // usually done in idle time before you scroll there, so scrolling never waits on it
+    clearTimeout(othersT);
+    othersT = setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { if (current === zine) fill(); }, { timeout: 1500 }), 2200);
     othersIO.observe(row);
   }
   // drag to scroll with a mouse; a drag doesn't count as a click
