@@ -23,7 +23,8 @@
 //   intro         paragraph under the hero (falls back to description)
 //   pages         number of pages, shown in the details table, e.g. 24
 //   size          page size, e.g. '148 × 210 mm' (that's the default)
-//   printing      e.g. 'Risograph, 2 inks' (default: counts the inks)
+//   printing      how it was printed (default: cover in Risograph with its inks, insides on a regular office printer)
+//   soon          not out yet: shows this text instead of the price and can't be ordered, e.g. 'Coming soon 😈'
 //   edition       how many editions were printed, e.g. '3 editions' (shows "—" until set)
 //   formats       little round chips in the details table, e.g. ['A5', '24 pp']
 //   read          scanned pages for "Read the zine" (flipbook), e.g. { pages: 48, dir: 'img/zines/issue-01' }
@@ -42,8 +43,8 @@ window.JUNKI_ZINES = [
   { slug: 'issue-02', title: 'Issue 02', issue: 'Nº 02', contributors: ['Contributor A', 'Contributor C'], pages: 56, read: { pages: 56, dir: 'img/zines/issue-02' }, price: '€5', priceDkk: '37 kr', description: 'Placeholder description for issue 02.', intro: 'Placeholder intro for issue 02. A few lines about what is inside: the stories, the drawings, who made it and where it was printed. Replace this with the real text in zines.js.', year: 2023, front: 'img/zines/issue-02/pages/01.jpg', back: 'img/zines/issue-02/pages/56.jpg', inks: ['#FFE800', '#FF48B0'], edition: '3 editions', paper: 'uncoated' },
   { slug: 'issue-01', title: 'Issue 01', issue: 'Nº 01', contributors: ['Contributor A', 'Contributor B'], pages: 48, read: { pages: 48, dir: 'img/zines/issue-01' }, price: '€5', priceDkk: '37 kr', description: 'Placeholder description for issue 01.', intro: 'Placeholder intro for issue 01. A few lines about what is inside: the stories, the drawings, who made it and where it was printed. Replace this with the real text in zines.js.', year: 2023, front: 'img/zines/issue-01/pages/01.jpg', back: 'img/zines/issue-01/pages/48.jpg', inks: ['#FF48B0', '#0078BF'], edition: '3 editions', paper: 'uncoated' },
   // The box set: always keep it last.
-  { slug: 'box-set', kind: 'set', title: 'Box Set', issue: 'Nº 07', year: null, contributors: [], contents: ['Issues Nº 01–06', 'Poster', 'Stickers'], format: 'Slipcase, poster & stickers', formats: ['Slipcase', 'Poster', 'Stickers'], price: '€25', priceDkk: '186 kr', description: 'All six Junki zines in one slipcase, with a poster and a sheet of stickers.', front: '', back: '', inks: ['#FF48B0', '#0078BF'], paper: 'uncoated' },
+  { slug: 'box-set', kind: 'set', title: 'Box Set', issue: 'Nº 07', year: null, contributors: [], contents: ['Issues Nº 01–06', 'Poster', 'Stickers'], format: 'Slipcase, poster & stickers', formats: ['Slipcase', 'Poster', 'Stickers'], price: '', priceDkk: '', soon: 'Coming soon 😈', printing: '—', description: 'Coming soon 😈', intro: 'Coming soon 😈', front: '', back: '', inks: ['#FF48B0', '#0078BF'], paper: 'uncoated' },
 ];
 
 // "€5 / 37 kr": how a price is shown everywhere on the site
-window.junkiPrice = z => [z && z.price, z && z.priceDkk].filter(Boolean).join(' / ');
+window.junkiPrice = z => (z && z.soon) || [z && z.price, z && z.priceDkk].filter(Boolean).join(' / ');
