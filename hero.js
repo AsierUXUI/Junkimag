@@ -437,7 +437,19 @@ function init() {
 
     const detailKeyNow = mode === 'detail' ? [detail.scroll(), detailTilt.x, detailTilt.y, innerWidth, innerHeight].map(n => n.toFixed(3)).join() : '';
     const detailChanged = detailKeyNow !== lastDetailKey; lastDetailKey = detailKeyNow;
-    if (motion > 1e-5 || dirty || detailChanged) {
+    // scrolled down the zine page, past the zine: nothing on the canvas moves, so stop
+    // drawing it (after one last frame) and leave the frame time to the page and its gallery
+    const dz = mode === 'detail' ? items[detailIndex]?.override : null;
+    let hidden = false;
+    if (dz && dz.kind === 'detail' && clock - dz.start > dz.dur + 0.1 && !slide) {
+      const r = zineSlot.getBoundingClientRect();
+      hidden = r.bottom < -innerHeight * 0.15 || r.top > innerHeight * 1.15;
+    }
+    let draw = motion > 1e-5 || dirty || detailChanged;
+    if (!hidden) hiddenDrawn = false;
+    else if (hiddenDrawn) draw = false;
+    else if (draw) hiddenDrawn = true;
+    if (draw) {
       gallery.updateMatrixWorld(true);
       renderer.render(scene, camera);
       dirty = false;
@@ -447,7 +459,7 @@ function init() {
     maybeSwapMeta();
   }
   const pillPos = { x: -100, y: -100 };
-  let lastDetailKey = '';
+  let lastDetailKey = '', hiddenDrawn = false;
 
   // ── Detail view: where the open zine sits, driven by page scroll ───
   const visH = () => 2 * CONFIG.cameraDistance * Math.tan(CONFIG.cameraFOV * DEG / 2);
@@ -465,6 +477,7 @@ function init() {
   // you can also grab it and spin it by hand; it coasts to a stop and the idle turn carries on
   let userSpin = 0, userVel = 0, slotDrag = null;
   let slotHover = false, coverOpen = 0;
+  const OPEN_ANGLE = 1.45;   // ~83°, as in zine-mesh.js
   const easeOpen = t => 1 - Math.pow(1 - t, 2) + Math.sin(t * Math.PI) * 0.12;   // quick lift, soft landing
   function detailPose(sy, out, offsetVh = 0, extraSpin = 0) {
     const W = innerWidth, H = innerHeight;
@@ -479,18 +492,20 @@ function init() {
     _qz.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -CONFIG.detailTilt * DEG * Math.sin(p * Math.PI / 2));
     // and it keeps turning slowly on its own (a full turn every ~20 s), scroll or not
     const idle = idleAngle;
-    // hovered, it faces you and opens a little; it turns its open edge slightly toward you
-    // (the centring and fit below only matter if it opens past 90°)
-    const o = easeOpen(coverOpen), A = 0.9 * o;   // matches OPEN_ANGLE in zine-mesh.js
-    const spreadYaw = 0.45;   // a slight turn of the open edge toward you, so you can see in
-    _q.setFromEuler(_e.set(detailTilt.x * (1 - o), p * Math.PI * 2 + detailTilt.y * (1 - o) + extraSpin + idle + userSpin - spreadYaw * o, 0));
+    // hovered, it faces you and opens into a V (like a book stood up, half open): the spine
+    // turns away and the opening faces you, so you look straight in at both inside pages
+    const o = easeOpen(coverOpen), A = OPEN_ANGLE * o;   // the cover's angle (matches zine-mesh.js)
+    // turns the V's bisector to the camera (which sits off to the side of the slot, so aim at it)
+    const spreadYaw = ((Math.PI - A) / 2 + 0.7 * Math.atan2(_p.x, CONFIG.cameraDistance)) * o;
+    _q.setFromEuler(_e.set(detailTilt.x * (1 - o), p * Math.PI * 2 + detailTilt.y * (1 - o) + extraSpin + idle + userSpin - spreadYaw, 0));
     _q.premultiply(_qz);
-    const openW = Math.max(ZW, ZW / 2 - (-ZW / 2 + ZW * Math.cos(A)));            // width of the open zine
+    // seen down the bisector the open zine is 2·ZW·sin(A/2) wide; shrink it if the box is narrower
+    const openW = lerp(ZW, Math.max(ZW * 0.6, 2 * ZW * Math.sin(A / 2)), o);
     const fit = Math.min(1, box.width / (h * openW / ZH) * 0.92);
     _s.setScalar(h * k / ZH * (1 + (fit - 1) * o));
-    // centre of the open spread, in the zine's own units, moved onto the slot centre
-    const cxLocal = Math.min(0, ZW * Math.cos(A)) / 2;
-    _p.sub(new THREE.Vector3(cxLocal, 0, 0).multiply(_s).applyQuaternion(_q));
+    // keep the middle of the V (halfway from the spine to the open edges) on the slot centre
+    const cxLocal = lerp(0, (-ZW / 2 + ZW * Math.cos(A) / 2) / 2, o), czLocal = lerp(0, ZW * Math.sin(A) / 4, o);
+    _p.sub(new THREE.Vector3(cxLocal, 0, czLocal).multiply(_s).applyQuaternion(_q));
     return out.compose(_p, _q, _s);
   }
 

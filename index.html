@@ -20,15 +20,15 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=70",
-        "./detail.js": "./detail.js?v=70",
-        "./covers.js": "./covers.js?v=70",
-        "./zine-mesh.js": "./zine-mesh.js?v=70",
-        "./wheel-steps.js": "./wheel-steps.js?v=70",
-        "./trail.js": "./trail.js?v=70",
-        "./gallery.js": "./gallery.js?v=70",
-        "./landing.js": "./landing.js?v=70",
-        "./reader.js": "./reader.js?v=70"
+        "./hero.js": "./hero.js?v=71",
+        "./detail.js": "./detail.js?v=71",
+        "./covers.js": "./covers.js?v=71",
+        "./zine-mesh.js": "./zine-mesh.js?v=71",
+        "./wheel-steps.js": "./wheel-steps.js?v=71",
+        "./trail.js": "./trail.js?v=71",
+        "./gallery.js": "./gallery.js?v=71",
+        "./landing.js": "./landing.js?v=71",
+        "./reader.js": "./reader.js?v=71"
       }
     }
   </script>
@@ -503,12 +503,12 @@
       padding: 0 var(--gutter); margin-bottom: 8px; position: relative; z-index: 3;
     }
     .gallery-head h2 { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 3.4vw, 52px); letter-spacing: -0.04em; text-transform: uppercase; line-height: 1; }
-    /* the gallery is a normal section (no pinning: the page never stops under your scroll);
-       the photos drift sideways as it passes through the screen */
+    /* desktop: the gallery pins while you scroll, and the scroll runs the photos past
+       (detail.js sizes the section: one screen + the ribbon's travel) */
     .ribbon-pin { position: relative; margin-bottom: 96px; z-index: 3; }
     .ribbon-pin__sticky {
-      position: relative; box-sizing: border-box; padding-top: 28px;
-      display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden;
+      position: sticky; top: 0; height: 100vh; height: 100svh; box-sizing: border-box; padding-top: 28px;
+      display: flex; flex-direction: column; justify-content: center; overflow: hidden;
     }
     .slider.ribbon {
       position: relative; height: min(74vh, 62vw); z-index: 3;
@@ -596,10 +596,8 @@
     .site-footer__credits a { text-decoration: underline; text-underline-offset: 2px; }
     .site-footer__contact { text-align: right; }
     /* the Junki logo, printed pink: the PNG is used as a mask so it takes any ink */
-    .site-footer__logo {
-      width: 92vw; aspect-ratio: 1600 / 722; margin: 72px auto 28px; background: var(--pink);
-      -webkit-mask: url(img/junki-logo.png) center / contain no-repeat; mask: url(img/junki-logo.png) center / contain no-repeat;
-    }
+    /* the boiling-line logo (animated, transparent) */
+    .site-footer__logo { display: block; width: 92vw; height: auto; aspect-ratio: 1600 / 724; margin: 72px auto 28px; }
 
     /* ── Phones ── */
     @media (max-width: 767px) {
@@ -923,7 +921,7 @@
       </div>
     </section>
 
-    <!-- the ribbon stays pinned while you scroll through this section; scrolling moves the photos -->
+    <!-- desktop: the ribbon stays pinned while you scroll through this section; scrolling moves the photos -->
     <section class="ribbon-pin" id="ribbon-pin" aria-label="Gallery">
       <div class="ribbon-pin__sticky">
         <div class="gallery-head">
@@ -952,16 +950,16 @@
           <p class="site-footer__credits">Icons: <a href="https://www.streamlinehq.com/icons/pixel" target="_blank" rel="noopener">Pixel by Streamline</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p>
         </div>
       </div>
-      <div class="site-footer__logo" role="img" aria-label="Junki Magazine"></div>
+      <img class="site-footer__logo" src="img/elements/junki-logo-lineboiler.webp" alt="Junki Magazine" width="1600" height="724" loading="lazy" decoding="async">
     </footer>
   </div>
 
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=70"></script>
+  <script src="zines.js?v=71"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=70"></script>
+  <script src="order.js?v=71"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -970,6 +968,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=70"></script>
+  <script type="module" src="hero.js?v=71"></script>
 </body>
 </html>
