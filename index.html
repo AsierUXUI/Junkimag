@@ -20,15 +20,15 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=62",
-        "./detail.js": "./detail.js?v=62",
-        "./covers.js": "./covers.js?v=62",
-        "./zine-mesh.js": "./zine-mesh.js?v=62",
-        "./wheel-steps.js": "./wheel-steps.js?v=62",
-        "./trail.js": "./trail.js?v=62",
-        "./gallery.js": "./gallery.js?v=62",
-        "./landing.js": "./landing.js?v=62",
-        "./reader.js": "./reader.js?v=62"
+        "./hero.js": "./hero.js?v=67",
+        "./detail.js": "./detail.js?v=67",
+        "./covers.js": "./covers.js?v=67",
+        "./zine-mesh.js": "./zine-mesh.js?v=67",
+        "./wheel-steps.js": "./wheel-steps.js?v=67",
+        "./trail.js": "./trail.js?v=67",
+        "./gallery.js": "./gallery.js?v=67",
+        "./landing.js": "./landing.js?v=67",
+        "./reader.js": "./reader.js?v=67"
       }
     }
   </script>
@@ -57,7 +57,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; overflow: hidden; }
     html.is-detail, html.is-detail body, html.is-about, html.is-about body { height: auto; overflow: visible; }
-    html.is-detail body, html.is-about body { overflow-x: hidden; }
+    html.is-detail, html.is-about, html.is-detail body, html.is-about body { overflow-x: clip; }
     html.lenis, html.lenis body { height: auto; }
     html:not(.is-detail):not(.is-about).lenis, html:not(.is-detail):not(.is-about).lenis body { height: 100%; }
     .lenis.lenis-smooth { scroll-behavior: auto !important; }
@@ -400,39 +400,67 @@
     .btn[hidden] { display: none; }
     .btn.btn--line:hover, .btn.btn--line:focus-visible { background: var(--ink); color: var(--paper); }
     .reader {
-      position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column;
+      position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; overflow: hidden;
       background: #161513; color: var(--paper);
       opacity: 0; visibility: hidden; transition: opacity .35s var(--ease-io), visibility 0s .35s;
     }
     .reader.is-open { opacity: 1; visibility: visible; transition-delay: 0s; }
     .reader-open, .reader-open body { overflow: hidden; }
-    .reader__bar { height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--gutter); }
-    .reader__title { color: var(--paper); opacity: .8; }
-    .reader__close {
+    .reader__bar { height: 52px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 var(--gutter); }
+    .reader__title { color: var(--paper); opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reader__actions { display: flex; gap: 10px; flex: none; }
+    .reader__close, .reader__pages-btn {
       font-family: var(--label); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer;
       color: var(--ink); background: var(--paper); border: 0; border-radius: 500px; padding: 9px 16px;
-      box-shadow: 3px 3px 0 var(--pink); transition: box-shadow .3s var(--ease-io), transform .3s var(--ease-io);
+      box-shadow: 3px 3px 0 var(--pink); transition: box-shadow .3s var(--ease-io), transform .3s var(--ease-io), background .25s, color .25s;
     }
+    .reader__pages-btn { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--paper); box-shadow: inset 0 0 0 1px rgba(242,240,235,.35); }
+    .reader__grid { width: 12px; height: 12px; background:
+      linear-gradient(currentColor 0 0) 0 0 / 5px 5px no-repeat, linear-gradient(currentColor 0 0) 100% 0 / 5px 5px no-repeat,
+      linear-gradient(currentColor 0 0) 0 100% / 5px 5px no-repeat, linear-gradient(currentColor 0 0) 100% 100% / 5px 5px no-repeat; }
+    .reader.is-drawer .reader__pages-btn { background: var(--pink); color: var(--ink); box-shadow: none; }
     .reader__close:hover, .reader__close:focus-visible { box-shadow: 4px 4px 0 var(--blue); transform: translate(-1px, -1px); }
-    .reader__stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+    .reader__pages-btn:hover, .reader__pages-btn:focus-visible { box-shadow: inset 0 0 0 1px var(--pink); }
+    .reader__main { flex: 1; min-height: 0; position: relative; display: flex; align-items: center; }
+    .reader__stage { flex: 1; align-self: stretch; min-width: 0; display: flex; align-items: center; justify-content: center; }
     .reader__book { margin: 0 auto; }
     .reader__page { background: #fff; overflow: hidden; }
-    .reader__page img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-select: none; }
-    .reader__controls { height: 64px; flex: none; display: flex; align-items: center; justify-content: center; gap: 18px; }
-    .reader__count { min-width: 110px; text-align: center; color: var(--paper); }
+    .reader__page img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-select: none; pointer-events: none; }
+    .reader__book { cursor: grab; }
+    .reader__book:active { cursor: grabbing; }
+    .reader__count { height: 34px; flex: none; margin: 0; display: flex; align-items: flex-start; justify-content: center; color: var(--paper); opacity: .75; }
     .reader__nav {
-      width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(242,240,235,.3); background: transparent;
-      color: var(--pink); font-size: 18px; cursor: pointer; transition: background .25s var(--ease-io), color .25s var(--ease-io);
+      flex: none; margin: 0 16px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(242,240,235,.3); background: transparent;
+      color: var(--pink); font-size: 18px; cursor: pointer; transition: background .25s var(--ease-io), color .25s var(--ease-io), opacity .25s;
     }
     .reader__nav:hover:not(:disabled), .reader__nav:focus-visible { background: var(--pink); color: var(--ink); }
-    .reader__nav:disabled { opacity: .3; cursor: default; }
-    .reader__thumbs { height: 96px; flex: none; display: flex; gap: 8px; overflow-x: auto; padding: 8px var(--gutter) 14px; scrollbar-width: thin; }
-    .reader__thumbs button { flex: none; position: relative; padding: 0; border: 2px solid transparent; background: none; cursor: pointer; border-radius: 3px; opacity: .55; transition: opacity .2s, border-color .2s; }
+    .reader__nav:disabled { opacity: .2; cursor: default; }
+    /* page previews: a drawer over the bottom of the book */
+    .reader__drawer {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+      background: linear-gradient(to top, rgba(22,21,19,.97) 70%, rgba(22,21,19,0));
+      padding-top: 28px; transform: translateY(100%); opacity: 0; visibility: hidden;
+      transition: transform .4s var(--ease-io), opacity .3s, visibility 0s .4s;
+    }
+    .reader.is-drawer .reader__drawer { transform: none; opacity: 1; visibility: visible; transition-delay: 0s; }
+    .reader__thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 8px var(--gutter) 14px; scrollbar-width: thin; }
+    .reader__thumbs button { flex: none; position: relative; padding: 0; border: 2px solid transparent; background: none; cursor: pointer; border-radius: 3px; opacity: .6; transition: opacity .2s, border-color .2s; }
     .reader__thumbs button.is-on, .reader__thumbs button:hover { opacity: 1; }
     .reader__thumbs button.is-on { border-color: var(--pink); }
-    .reader__thumbs img { display: block; height: 66px; width: auto; border-radius: 1px; }
+    .reader__thumbs img { display: block; height: 96px; width: auto; border-radius: 1px; }
     .reader__thumbs span { position: absolute; left: 3px; bottom: 2px; font-family: var(--label); font-size: 9px; color: var(--ink); background: rgba(242,240,235,.85); padding: 0 3px; }
-    @media (max-width: 767px) { .reader__thumbs { display: none; } }
+    @media (max-width: 767px) {
+      /* phones: the arrows sit over the page edges, the button labels drop */
+      .reader__nav { position: absolute; top: 50%; z-index: 1; margin: -22px 0 0; background: rgba(22,21,19,.55); backdrop-filter: blur(4px); }
+      .reader__prev { left: 6px; } .reader__next { right: 6px; }
+      .reader__thumbs img { height: 80px; }
+      .reader__bar { padding: 0 12px; gap: 8px; }
+      .reader__title { font-size: 10px; letter-spacing: .12em; min-width: 0; }
+      .reader__actions { gap: 8px; }
+      .reader__pages-btn { padding: 9px 12px; }
+      .reader__pages-btn .reader__label { display: none; }
+      .reader__close { padding: 9px 13px; }
+    }
 
     /* ── Meta table ── */
     /* details: label on the left, value on the right, a hairline between rows */
@@ -931,9 +959,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=62"></script>
+  <script src="zines.js?v=67"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=62"></script>
+  <script src="order.js?v=67"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -942,6 +970,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=62"></script>
+  <script type="module" src="hero.js?v=67"></script>
 </body>
 </html>

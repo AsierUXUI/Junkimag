@@ -20,6 +20,23 @@ function loadLib() {
   return libPromise;
 }
 
+// StPageFlip folds a page from wherever the pointer is, so a grab in the middle of a
+// page made the corner jump to the cursor (only corner grabs felt right). Instead, a
+// grab anywhere holds the nearest corner: the corner follows the pointer's movement.
+function grabAnywhere(pf, book) {
+  let off = null;
+  const start = pf.startUserTouch.bind(pf), move = pf.userMove.bind(pf), stop = pf.userStop.bind(pf);
+  pf.startUserTouch = pos => {
+    const w = book.clientWidth, h = book.clientHeight;
+    const corner = { x: pos.x > w / 2 ? w - 2 : 2, y: pos.y > h / 2 ? h - 2 : 2 };
+    off = { x: corner.x - pos.x, y: corner.y - pos.y };
+    start(corner);
+  };
+  const shift = pos => off ? { x: pos.x + off.x, y: pos.y + off.y } : pos;
+  pf.userMove = (pos, isTouch) => move(shift(pos), isTouch);
+  pf.userStop = (pos, isSwipe) => { const p = shift(pos); off = null; stop(p, isSwipe); };
+}
+
 export function createReader({ onOpen, onClose } = {}) {
   const el = document.createElement('div');
   el.className = 'reader';
@@ -29,19 +46,29 @@ export function createReader({ onOpen, onClose } = {}) {
   el.innerHTML = `
     <div class="reader__bar">
       <p class="reader__title label"></p>
-      <button class="reader__close" type="button">Close <span aria-hidden="true">✕</span></button>
+      <div class="reader__actions">
+        <button class="reader__pages-btn" type="button" aria-expanded="false" aria-controls="reader-thumbs" aria-label="Pages"><span class="reader__grid" aria-hidden="true"></span><span class="reader__label">Pages</span></button>
+        <button class="reader__close" type="button">Close <span aria-hidden="true">✕</span></button>
+      </div>
     </div>
-    <div class="reader__stage"><div class="reader__book"></div></div>
-    <div class="reader__controls">
+    <div class="reader__main">
       <button class="reader__nav reader__prev" type="button" aria-label="Previous page"><span aria-hidden="true">←</span></button>
-      <p class="reader__count label" aria-live="polite"></p>
+      <div class="reader__stage"><div class="reader__book"></div></div>
       <button class="reader__nav reader__next" type="button" aria-label="Next page"><span aria-hidden="true">→</span></button>
+      <div class="reader__drawer" id="reader-thumbs"><div class="reader__thumbs" aria-label="Pages"></div></div>
     </div>
-    <div class="reader__thumbs" aria-label="Pages"></div>`;
+    <p class="reader__count label" aria-live="polite"></p>`;
   document.body.appendChild(el);
 
   const $ = s => el.querySelector(s);
   const stage = $('.reader__stage'), count = $('.reader__count'), thumbs = $('.reader__thumbs');
+  const pagesBtn = $('.reader__pages-btn');
+  // the page previews live in a drawer over the bottom of the book, closed by default
+  function setDrawer(on) {
+    el.classList.toggle('is-drawer', on);
+    pagesBtn.setAttribute('aria-expanded', String(on));
+    if (on) thumbs.querySelector('.is-on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
   let pf = null, book = null, zine = null, total = 0, pages = [], lastFocus = null, isOpen = false;
 
   const portrait = () => innerWidth < 768 && innerHeight > innerWidth;
@@ -64,8 +91,7 @@ export function createReader({ onOpen, onClose } = {}) {
     $('.reader__prev').disabled = i <= 0;
     $('.reader__next').disabled = i >= total - 1;
     thumbs.querySelectorAll('button').forEach((b, k) => b.classList.toggle('is-on', k === i || (!p && i > 0 && i < total - 1 && k === (i % 2 ? i + 1 : i - 1))));
-    const on = thumbs.querySelector('.is-on');
-    on?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    if (el.classList.contains('is-drawer')) thumbs.querySelector('.is-on')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     loadAround(i);
   }
 
@@ -74,9 +100,11 @@ export function createReader({ onOpen, onClose } = {}) {
     stage.innerHTML = '<div class="reader__book"></div>';
     book = $('.reader__book');
     const p = portrait();
-    const barH = 56, ctrlH = 64, thumbsH = p ? 0 : 96;
-    const availH = innerHeight - barH - ctrlH - thumbsH - 24;
-    const availW = innerWidth * (p ? 0.92 : 0.9);
+    // the book gets nearly the whole screen: a slim bar on top, the page count under it,
+    // the arrows beside it (on phones they sit over the page edges)
+    const barH = 52, countH = 34, sideW = p ? 0 : 2 * 76;
+    const availH = innerHeight - barH - countH - 16;
+    const availW = p ? innerWidth - 24 : innerWidth - sideW - 32;
     let pageW = p ? availW : availW / 2;
     let pageH = pageW * RATIO;
     if (pageH > availH) { pageH = availH; pageW = pageH / RATIO; }
@@ -101,6 +129,7 @@ export function createReader({ onOpen, onClose } = {}) {
       mobileScrollSupport: false, swipeDistance: 20, flippingTime: 700, startPage: startAt,
     });
     pf.loadFromHTML(pages);
+    grabAnywhere(pf, book);
     pf.on('flip', e => updateUi(e.data));
     updateUi(startAt);
   }
@@ -129,7 +158,7 @@ export function createReader({ onOpen, onClose } = {}) {
   function close() {
     if (!isOpen) return;
     isOpen = false;
-    el.classList.remove('is-open');
+    el.classList.remove('is-open'); setDrawer(false);
     document.documentElement.classList.remove('reader-open');
     setTimeout(() => { if (!isOpen) { pf?.destroy(); pf = null; stage.innerHTML = ''; } }, 400);
     onClose?.();
@@ -137,17 +166,18 @@ export function createReader({ onOpen, onClose } = {}) {
   }
 
   $('.reader__close').addEventListener('click', close);
+  pagesBtn.addEventListener('click', () => setDrawer(!el.classList.contains('is-drawer')));
   $('.reader__prev').addEventListener('click', () => pf?.flipPrev());
   $('.reader__next').addEventListener('click', () => pf?.flipNext());
   thumbs.addEventListener('click', e => {
     const b = e.target.closest('button[data-i]');
-    if (b && pf) { const i = Number(b.dataset.i); loadAround(i); pf.flip(i); }
+    if (b && pf) { const i = Number(b.dataset.i); loadAround(i); pf.flip(i); setDrawer(false); }
   });
   // click the dark around the book to close
-  stage.addEventListener('click', e => { if (e.target === stage) close(); });
+  stage.addEventListener('click', e => { if (e.target !== stage) return; if (el.classList.contains('is-drawer')) setDrawer(false); else close(); });
   addEventListener('keydown', e => {
     if (!isOpen) return;
-    if (e.key === 'Escape') close();
+    if (e.key === 'Escape') { if (el.classList.contains('is-drawer')) setDrawer(false); else close(); }
     else if (e.key === 'ArrowRight') pf?.flipNext();
     else if (e.key === 'ArrowLeft') pf?.flipPrev();
   });
