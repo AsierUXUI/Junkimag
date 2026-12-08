@@ -30,7 +30,10 @@ Filenames are lowercase with dashes (no spaces), so they work in URLs.
 | `junki-magazine.png` | Cover art: figure under the JUNKI logo (identical to the Drive's "gut sort hvid.png", kept once) |
 | `junki2.png` | Cover art: cowboy figure with smoke, JUNKI logo |
 | `mikegif.gif` | Figure surrounded by eyes, animated, transparent (15.7 MB; use `mikegif.webp` on the site) |
-| `mikegif.webp` | Web version of `mikegif.gif` (1000 px wide, keeps the transparency, 1.7 MB) |
+| `mikegif.webp` | Web version of `mikegif.gif` (1000 px wide, keeps the transparency, 1.7 MB). The loading screen uses a smaller copy, `img/falling-guy.webp` (360 px, 290 KB) |
+| `m-inc-1.png` … `m-inc-8.png` | Mind Inc. "M · inc." logo, eight hand-drawn variants (5: blue on pink, 7: framed) |
+| `mind-inc-black.png`, `mind-inc-white.png` | "Mind inc." wordmark, black and white versions |
+| `munki.png` | "MUNKI MAGAZINE" logo with paw prints |
 | `mind.png` | "Mind" figure with brain and bowls |
 | `richie.png` | Comic page |
 | `skilt.png` | JUNKI logo on a sign |

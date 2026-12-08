@@ -1045,8 +1045,10 @@ function init() {
   // ── Preload → intro ────────────────────────────────────────────────
   // Coming back in the same session (e.g. back from About us): no loading
   // screen, the zines just fan in again once their covers are ready.
+  // ?loader in the address: always show the loading screen, and hold it a few seconds (to look at it)
+  const holdLoader = new URLSearchParams(location.search).has('loader');
   let quick = false;
-  try { quick = sessionStorage.getItem('junki-visited') === '1'; sessionStorage.setItem('junki-visited', '1'); } catch (e) {}
+  if (!holdLoader) try { quick = sessionStorage.getItem('junki-visited') === '1'; sessionStorage.setItem('junki-visited', '1'); } catch (e) {}
   const initialView = viewFromUrl();
   const pageFirst = initialView === 'landing' || initialView === 'about';
   if (quick || pageFirst) preloader.classList.add('is-done');
@@ -1075,7 +1077,7 @@ function init() {
     }
   })();
   // opened on Zines or a zine: the loading screen and the fan-in as before
-  if (!pageFirst) ready.then(runIntro);
+  if (!pageFirst) ready.then(() => holdLoader ? setTimeout(runIntro, 6000) : runIntro());
 
   function runIntro() {
     const reveal = () => {
