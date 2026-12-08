@@ -109,7 +109,7 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-export function createGallery({ root, showPill, onLightbox }) {
+export function createGallery({ root, showPill, onLightbox, onMeasure }) {
   // ── DOM ────────────────────────────────────────────────────────────
   root.classList.add('ribbon');
   root.innerHTML = '';
@@ -157,7 +157,11 @@ export function createGallery({ root, showPill, onLightbox }) {
     for (const c of cards) { c.w = cardH * c.aspect; c.left = x; x += c.w + CONFIG.gap; }
     total = x;
     setW = cards.slice(0, baseN).reduce((t, c) => t + c.w + CONFIG.gap, 0);   // one pass through every photo
+    onMeasure?.();
   }
+  // how far the ribbon travels while the page scrolls through the (pinned) gallery:
+  // far enough that every photo has crossed the screen once
+  const travel = () => (W && setW ? Math.max(W * 0.5, setW - W * 0.4) * CONFIG.scrollDistance : 0);
 
   // CSS px rect (relative to the section) → plane position/scale in world space
   function pose(c, left) {
@@ -238,10 +242,11 @@ export function createGallery({ root, showPill, onLightbox }) {
     let busy = Math.abs(target - current) > 0.05;
     for (const c of cards) pose(c, wrappedLeft(c));
     if (busy || drifting) updateHover();
+    const kh = 1 - Math.pow(1 - 0.12, ratio);   // hover ease, the same speed at any frame rate
     for (const c of cards) {
       const a = now >= c.born ? 1 : 0;
       c.alpha += (a - c.alpha) * (reduce ? 1 : 0.08);
-      c.hover += ((hover >= 0 && cards[hover] === c ? 1 : 0) - c.hover) * (reduce ? 1 : 0.12);
+      c.hover += ((hover >= 0 && cards[hover] === c ? 1 : 0) - c.hover) * (reduce ? 1 : kh);
       c.mat.uniforms.uAlpha.value = c.alpha;
       c.mat.uniforms.uHover.value = c.hover;
       if (Math.abs(a - c.alpha) > 0.002 || c.hover > 0.002 && c.hover < 0.998) busy = true;
@@ -377,13 +382,13 @@ export function createGallery({ root, showPill, onLightbox }) {
     if (scrollP === null) { scrollP = p; return; }
     const d = p - scrollP; scrollP = p;
     if (Math.abs(d) < 1e-5 || !W) return;
-    // scrolling past the gallery runs the ribbon through every photo once
-    target += d * Math.max(W * 0.9, setW - W * 0.35) * CONFIG.scrollDistance;
+    // scrolling through the gallery runs the ribbon through every photo once
+    target += d * travel();
     wake();
   }
   function setPaused(on) { paused = on; wake(); }
 
-  return { setSources, setScrollProgress, setPaused, measure: () => { measure(); wake(); } };
+  return { setSources, setScrollProgress, setPaused, travel, measure: () => { measure(); wake(); } };
 }
 
 // ── Lightbox ─────────────────────────────────────────────────────────

@@ -177,7 +177,17 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
     onClose: () => { if (visible) lenis?.start(); gallery.setPaused(false); },
   });
   const pin = $('ribbon-pin');
-  const gallery = createGallery({ root: $('slider'), showPill, onLightbox: (srcs, i, from) => lightbox.open(srcs, i, from) });
+  // desktop: the gallery pins (sticky) while the page scrolls the ribbon through every photo;
+  // the section is one screen tall plus the scroll that takes. Phones just swipe it.
+  const pinMq = matchMedia('(min-width: 768px)');
+  const PIN_RATE = 0.8;   // px of page scroll per px of ribbon travel
+  function sizePin() {
+    const t = pinMq.matches && gallery ? gallery.travel() : 0;
+    pin.style.height = t ? Math.round(innerHeight + t * PIN_RATE) + 'px' : '';
+  }
+  let gallery = null;
+  gallery = createGallery({ root: $('slider'), showPill, onMeasure: () => sizePin(), onLightbox: (srcs, i, from) => lightbox.open(srcs, i, from) });
+  pinMq.addEventListener('change', sizePin);
   let galleryToken = 0, galleryT = 0;
   const sourceCache = new Map();
   const slider = {
@@ -289,9 +299,13 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
     logo.style.setProperty('--logo-s', lerp(1, 0.66, clamp(sy / 150, 0, 1)).toFixed(3));
     root.classList.toggle('is-scrolled', sy > 30);
     slider.tick(now);
-    // the ribbon drifts sideways while the gallery passes through the screen (0 entering → 1 leaving)
+    // the ribbon runs through its photos while the gallery is pinned (0 pinned → 1 released);
+    // on phones (no pin) it drifts a little while the gallery passes through the screen
     const pr = pin.getBoundingClientRect();
-    if (pr.bottom > 0 && pr.top < innerHeight) gallery.setScrollProgress(clamp((innerHeight - pr.top) / (innerHeight + pr.height), 0, 1));
+    if (pr.bottom > 0 && pr.top < innerHeight) {
+      const pinned = pr.height > innerHeight + 1;
+      gallery.setScrollProgress(pinned ? clamp(-pr.top / (pr.height - innerHeight), 0, 1) : clamp((innerHeight - pr.top) / (innerHeight + pr.height), 0, 1));
+    }
   }
 
   // Page-y (px) of the bottom of the "Order a copy" button in the zine hero, so phones can

@@ -38,3 +38,10 @@ Filenames are lowercase with dashes (no spaces), so they work in URLs.
 | `richie.png` | Comic page |
 | `skilt.png` | JUNKI logo on a sign |
 | `sprayrat.gif` | Spray-can rat, animated |
+| `junki-logo-lineboiler.gif` | JUNKI MAGAZINE logo with boiling lines, animated (original) |
+| `junki-logo-lineboiler.webp` | Web version of the above: pink on transparent, cropped, 1600 px wide. Used in the site footer |
+| `m-inc-7-lineboiler.gif` | Framed Mind Inc. logo with boiling lines, animated |
+| `mindgif.gif` | Mind Inc. animation (cropped to drop a watermark) |
+| `mind-inc-small-copyright.png`, `mind-inc-small-copyright-2.png` | Small Mind Inc. logo with copyright line, two versions |
+| `mindu.png` | Mind Inc. drawing |
+| `tabocco.png` | "Mind Tobacco" ad art (1600 px) |

@@ -36,7 +36,7 @@ export function createZineKit(renderer, { height = 2, thickness = 0.012, envInte
   // (setOpen(0..1)); under it sit the inside cover and the first page.
   const FT = ZT * 0.12;                                     // cover flap thickness
   const flapGeo = new THREE.BoxGeometry(ZW, ZH, FT); flapGeo.translate(ZW / 2, 0, FT / 2);
-  const OPEN_ANGLE = 0.9;                                   // radians at setOpen(1) (~50°): just a bit open, to peek inside
+  const OPEN_ANGLE = 1.45;                                  // radians at setOpen(1) (~83°): stood open in a V, not flat
   const insideMat = () => new THREE.MeshPhysicalMaterial({ color: 0xf3efe6, roughness: 1, metalness: 0, specularIntensity: 0.18, roughnessMap: grainTex, envMapIntensity: envIntensity });
   function build(zine) {
     const front = paperMaterial(zine), back = paperMaterial(zine);
