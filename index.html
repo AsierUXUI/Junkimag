@@ -20,15 +20,15 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=74",
-        "./detail.js": "./detail.js?v=74",
-        "./covers.js": "./covers.js?v=74",
-        "./zine-mesh.js": "./zine-mesh.js?v=74",
-        "./wheel-steps.js": "./wheel-steps.js?v=74",
-        "./trail.js": "./trail.js?v=74",
-        "./gallery.js": "./gallery.js?v=74",
-        "./landing.js": "./landing.js?v=74",
-        "./reader.js": "./reader.js?v=74"
+        "./hero.js": "./hero.js?v=75",
+        "./detail.js": "./detail.js?v=75",
+        "./covers.js": "./covers.js?v=75",
+        "./zine-mesh.js": "./zine-mesh.js?v=75",
+        "./wheel-steps.js": "./wheel-steps.js?v=75",
+        "./trail.js": "./trail.js?v=75",
+        "./gallery.js": "./gallery.js?v=75",
+        "./landing.js": "./landing.js?v=75",
+        "./reader.js": "./reader.js?v=75"
       }
     }
   </script>
@@ -419,7 +419,9 @@
     .reader__grid { width: 12px; height: 12px; background:
       linear-gradient(currentColor 0 0) 0 0 / 5px 5px no-repeat, linear-gradient(currentColor 0 0) 100% 0 / 5px 5px no-repeat,
       linear-gradient(currentColor 0 0) 0 100% / 5px 5px no-repeat, linear-gradient(currentColor 0 0) 100% 100% / 5px 5px no-repeat; }
-    .reader.is-drawer .reader__pages-btn { background: var(--pink); color: var(--ink); box-shadow: none; }
+    .reader.is-drawer .reader__pages-btn:not(.reader__zoom-btn), .reader.is-zoom .reader__zoom-btn { background: var(--pink); color: var(--ink); box-shadow: none; }
+    .reader__zoom-btn .px { width: 14px; height: 14px; }
+    @media (hover: none) { .reader__zoom-btn { display: none; } }
     .reader__close:hover, .reader__close:focus-visible { box-shadow: 4px 4px 0 var(--blue); transform: translate(-1px, -1px); }
     .reader__pages-btn:hover, .reader__pages-btn:focus-visible { box-shadow: inset 0 0 0 1px var(--pink); }
     .reader__main { flex: 1; min-height: 0; position: relative; display: flex; align-items: center; }
@@ -972,9 +974,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=74"></script>
+  <script src="zines.js?v=75"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=74"></script>
+  <script src="order.js?v=75"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -983,6 +985,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=74"></script>
+  <script type="module" src="hero.js?v=75"></script>
 </body>
 </html>
