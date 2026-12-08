@@ -19,14 +19,14 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=45",
-        "./detail.js": "./detail.js?v=45",
-        "./covers.js": "./covers.js?v=45",
-        "./zine-mesh.js": "./zine-mesh.js?v=45",
-        "./wheel-steps.js": "./wheel-steps.js?v=45",
-        "./trail.js": "./trail.js?v=45",
-        "./gallery.js": "./gallery.js?v=45",
-        "./landing.js": "./landing.js?v=45"
+        "./hero.js": "./hero.js?v=46",
+        "./detail.js": "./detail.js?v=46",
+        "./covers.js": "./covers.js?v=46",
+        "./zine-mesh.js": "./zine-mesh.js?v=46",
+        "./wheel-steps.js": "./wheel-steps.js?v=46",
+        "./trail.js": "./trail.js?v=46",
+        "./gallery.js": "./gallery.js?v=46",
+        "./landing.js": "./landing.js?v=46"
       }
     }
   </script>
@@ -350,33 +350,32 @@
     .zhero__cta { opacity: 0; transform: translateY(12px); transition: opacity .7s var(--ease-out) .45s, transform .7s var(--ease-out) .45s, background .3s var(--ease-io), color .3s var(--ease-io); }
     .zhero__cta.is-revealed { opacity: 1; transform: none; }
     .reduced .zhero__cta { opacity: 1; transform: none; }
-    /* scroll hint: a small pill at the bottom, gone once you scroll */
+    /* scroll cue: a round riso sticker slapped on the page, its text spinning around a
+       pixel arrow that keeps dropping down. Gone once you scroll; click it to glide down. */
     .scroll-hint {
-      position: absolute; left: 50%; bottom: 22px; z-index: 3; transform: translateX(-50%);
-      display: inline-flex; align-items: center; gap: 10px; cursor: pointer; white-space: nowrap;
-      font-family: var(--label); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--paper);
-      background: var(--ink); border: 1px solid var(--ink); border-radius: 500px; padding: 13px 20px;
-      transition: opacity .4s var(--ease-io), transform .4s var(--ease-io), background .3s var(--ease-io), color .3s var(--ease-io);
-      animation: hint-in .8s var(--ease-out) 1.1s both;
+      position: absolute; right: clamp(20px, 4vw, 56px); bottom: clamp(20px, 5vh, 48px); z-index: 3;
+      width: 128px; height: 128px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+      background: #E4FF5C; color: var(--ink);
+      box-shadow: 4px 4px 0 var(--pink), 0 10px 24px -12px rgba(17,17,17,.4);
+      transform: rotate(-8deg);
+      transition: opacity .4s var(--ease-io), transform .5s cubic-bezier(.3,1.6,.5,1), box-shadow .3s var(--ease-io);
+      animation: hint-in .7s cubic-bezier(.3,1.6,.5,1) 1.1s both;
     }
-    /* a ring that keeps pulsing out of the pill until you scroll */
-    .scroll-hint::before {
-      content: ''; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--pink);
-      animation: hint-pulse 2s var(--ease-out) 2s infinite; pointer-events: none;
-    }
-    @keyframes hint-pulse { from { opacity: .9; transform: scale(1); } 70%, to { opacity: 0; transform: scale(1.35, 1.8); } }
-    @keyframes hint-in { from { opacity: 0; transform: translate(-50%, 10px); } }
-    .scroll-hint__arrow { width: 2px; height: 16px; background: var(--pink); position: relative; animation: hint-bob 1.2s var(--ease-io) infinite; }
-    .scroll-hint__arrow::after {
-      content: ''; position: absolute; left: -3px; bottom: 0; width: 8px; height: 8px;
-      border-right: 2px solid var(--pink); border-bottom: 2px solid var(--pink); transform: rotate(45deg);
-    }
-    @keyframes hint-bob { 50% { transform: translateY(5px); } }
-    .scroll-hint:hover { background: var(--pink); color: var(--ink); }
-    .scroll-hint:hover .scroll-hint__arrow { background: var(--ink); }
-    .scroll-hint:hover .scroll-hint__arrow::after { border-color: var(--ink); }
-    .is-scrolled .scroll-hint { opacity: 0; transform: translate(-50%, 10px); pointer-events: none; }
-    .reduced .scroll-hint, .reduced .scroll-hint__arrow, .reduced .scroll-hint::before { animation: none; }
+    .scroll-hint__ring { position: absolute; inset: 0; width: 100%; height: 100%; animation: hint-spin 14s linear infinite; }
+    .scroll-hint__ring text { font-family: var(--label); font-size: 10.5px; letter-spacing: .26em; text-transform: uppercase; fill: var(--ink); }
+    /* the arrow window: the arrow falls through it and comes in again from the top */
+    .scroll-hint__well { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+      background: var(--ink); overflow: hidden; }
+    .scroll-hint__arrow { position: absolute; inset: 0; animation: hint-drop 1.6s cubic-bezier(.6,0,.4,1) infinite; }
+    .scroll-hint__arrow::before { content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px;
+      background: var(--pink); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v4h2v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h2z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v4h2v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h2z'/%3E%3C/svg%3E") center / contain no-repeat; }
+    @keyframes hint-drop { 0% { transform: translateY(-100%); } 35%, 60% { transform: none; } 100% { transform: translateY(100%); } }
+    @keyframes hint-spin { to { transform: rotate(360deg); } }
+    @keyframes hint-in { from { opacity: 0; transform: rotate(-40deg) scale(.4); } }
+    .scroll-hint:hover { transform: rotate(4deg) scale(1.06); box-shadow: 6px 6px 0 var(--blue), 0 10px 24px -12px rgba(17,17,17,.4); }
+    .scroll-hint:hover .scroll-hint__ring { animation-duration: 5s; }
+    .is-scrolled .scroll-hint { opacity: 0; transform: rotate(-30deg) scale(.6); pointer-events: none; }
+    .reduced .scroll-hint, .reduced .scroll-hint__ring, .reduced .scroll-hint__arrow { animation: none; }
 
     /* ── Meta table ── */
     .zmeta { position: relative; z-index: 3; padding: 380px 0 140px; }
@@ -528,7 +527,10 @@
       .zhero__stage { height: 94vh; height: 94svh; }
       .zmeta { padding-top: 24px; padding-bottom: 32px; }
       .zmeta__cta { margin-top: 36px; }
-      .scroll-hint { bottom: 72px; }
+      .scroll-hint { width: 100px; height: 100px; right: 16px; bottom: 84px; }
+      .scroll-hint__ring text { font-size: 10px; }
+      .scroll-hint__well { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+      .scroll-hint__arrow::before { width: 18px; height: 18px; margin: -9px 0 0 -9px; }
       .zhero__back { top: 20px; }
       .zmeta__table { width: auto; margin: 0 var(--gutter); grid-template-columns: 1fr; }
       .zmeta__col { padding: 20px 0; }
@@ -584,13 +586,13 @@
       transform: translate(var(--jx, 0px), var(--jy, 0px)) rotate(var(--jr, 0deg));
     }
     #landing .mark__ink--b { background: var(--blue); }
-    /* the logo says hello: a speech bubble popping up to the left of the J */
+    /* the logo says hello: a speech bubble popping up over the J */
     #landing .mark__hello {
-      position: absolute; left: -17%; top: -14%; width: 21%; height: auto; transform-origin: 12% 92%;
+      position: absolute; left: -9%; top: -9%; width: 21%; height: auto; transform-origin: 12% 92%;
       animation: hello-pop .7s cubic-bezier(.3, 1.6, .5, 1) 1.4s both;
     }
     @keyframes hello-pop { from { transform: scale(0) rotate(-12deg); opacity: 0; } 60% { opacity: 1; } }
-    @media (max-width: 640px) { #landing .mark__hello { left: -4%; top: -64%; width: 32%; } }
+    @media (max-width: 640px) { #landing .mark__hello { left: 2%; top: -50%; width: 32%; } }
     @media (prefers-reduced-motion: reduce) { #landing .mark__hello { animation: none; } }   /* behind, offset: shows only as a misprinted edge */
     #landing .mark__ink--a { background: var(--pink); }
     #landing .tagline {
@@ -824,9 +826,9 @@
           <i class="px zhero__back-icon" style="--px:url(img/icons/pixel/interface-essential-navigation-left-circle-2.svg)" aria-hidden="true"></i>
           <span>Back</span>
         </a>
-        <button class="scroll-hint" type="button" id="scroll-hint">
-          <span>Scroll to look inside</span>
-          <span class="scroll-hint__arrow" aria-hidden="true"></span>
+        <button class="scroll-hint" type="button" id="scroll-hint" aria-label="Scroll down to look inside">
+          <svg class="scroll-hint__ring" viewBox="0 0 128 128" aria-hidden="true"><defs><path id="hint-circle" d="M64,64 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"/></defs><text><textPath href="#hint-circle" textLength="292">Scroll · look inside · scroll · look inside · </textPath></text></svg>
+          <span class="scroll-hint__well" aria-hidden="true"><span class="scroll-hint__arrow"></span></span>
         </button>
       </div>
     </section>
@@ -872,9 +874,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=45"></script>
+  <script src="zines.js?v=46"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=45"></script>
+  <script src="order.js?v=46"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -883,6 +885,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=45"></script>
+  <script type="module" src="hero.js?v=46"></script>
 </body>
 </html>

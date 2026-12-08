@@ -110,20 +110,6 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
   }
 
   for (const id of ['order-btn', 'hero-order']) $(id).addEventListener('click', () => current && window.JunkiOrder?.open(current.slug));
-  // peek: if you haven't scrolled a few seconds after opening a zine, the page dips
-  // down a little and settles back, to show there's more below (once per zine)
-  let peekT = 0, touched = false;
-  for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(ev, () => { touched = true; }, { passive: true });
-  function schedulePeek(zine) {
-    clearTimeout(peekT); touched = false;
-    if (reduce || !lenis) return;
-    peekT = setTimeout(() => {
-      if (!visible || current !== zine || touched || scroll() > 4) return;
-      lenis.scrollTo(Math.min(140, innerHeight * 0.16), { duration: 0.75, easing: t => 1 - Math.pow(1 - t, 3),
-        onComplete: () => { if (!touched && visible && current === zine) lenis.scrollTo(0, { duration: 0.9 }); } });
-    }, 2600);
-  }
-
   // scroll hint: glide down to the details
   $('scroll-hint').addEventListener('click', () => {
     const y = $('zmeta').getBoundingClientRect().top + scroll() + innerHeight * 0.1;
@@ -246,11 +232,9 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
     setupReveals();
     lenis?.start();
     jumpTop();
-    schedulePeek(zine);
   }
 
   function hide() {
-    clearTimeout(peekT);
     jumpTop();
     visible = false;
     current = null;
