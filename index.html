@@ -20,15 +20,15 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=55",
-        "./detail.js": "./detail.js?v=55",
-        "./covers.js": "./covers.js?v=55",
-        "./zine-mesh.js": "./zine-mesh.js?v=55",
-        "./wheel-steps.js": "./wheel-steps.js?v=55",
-        "./trail.js": "./trail.js?v=55",
-        "./gallery.js": "./gallery.js?v=55",
-        "./landing.js": "./landing.js?v=55",
-        "./reader.js": "./reader.js?v=55"
+        "./hero.js": "./hero.js?v=56",
+        "./detail.js": "./detail.js?v=56",
+        "./covers.js": "./covers.js?v=56",
+        "./zine-mesh.js": "./zine-mesh.js?v=56",
+        "./wheel-steps.js": "./wheel-steps.js?v=56",
+        "./trail.js": "./trail.js?v=56",
+        "./gallery.js": "./gallery.js?v=56",
+        "./landing.js": "./landing.js?v=56",
+        "./reader.js": "./reader.js?v=56"
       }
     }
   </script>
@@ -388,9 +388,9 @@
 
     /* ── Read the zine: flipbook overlay (reader.js) ── */
     .zhero__cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
-    .btn--line { background: transparent; color: var(--ink); }
-    .btn--line .btn__icon { color: var(--pink); }
-    .btn--line:hover, .btn--line:focus-visible { background: var(--ink); color: var(--paper); }
+    .btn.btn--line { background: transparent; color: var(--ink); }
+    .btn.btn--line .btn__icon { color: var(--pink); }
+    .btn.btn--line:hover, .btn.btn--line:focus-visible { background: var(--ink); color: var(--paper); }
     .reader {
       position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column;
       background: #161513; color: var(--paper);
@@ -758,6 +758,8 @@
     /* Pixel icons (Streamline, CC BY 4.0): drawn in the current text colour */
     .px { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; background: currentColor;
           -webkit-mask: var(--px) center / contain no-repeat; mask: var(--px) center / contain no-repeat; flex: none; }
+    /* buttons: bold, a touch bigger and tighter, so the labels read easily */
+    .btn, #landing .enter, .see-more, .zhero__back, .reader__close { font-weight: 700; font-size: 13px; letter-spacing: .14em; }
   </style>
 </head>
 <body>
@@ -921,9 +923,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=55"></script>
+  <script src="zines.js?v=56"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=55"></script>
+  <script src="order.js?v=56"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -932,6 +934,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=55"></script>
+  <script type="module" src="hero.js?v=56"></script>
 </body>
 </html>
