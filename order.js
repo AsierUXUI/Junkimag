@@ -154,7 +154,8 @@
             <legend>Delivery</legend>
             <div class="choices">${radios('delivery', [
               { value: 'Post', label: 'Post', hint: POSTAGE ? '+ ' + money(POSTAGE, POSTAGE_DKK) + ' postage' : 'Free postage' },
-              { value: 'Pick up', label: 'Pick up', hint: 'Free' },
+              { value: 'Pick up in Copenhagen', label: 'Pick up · Copenhagen', hint: 'Free' },
+              { value: 'Pick up in Madrid', label: 'Pick up · Madrid', hint: 'Free' },
             ])}</div>
             <div class="when-post">
               <label class="lbl" for="order-address">Delivery address</label>
@@ -231,7 +232,7 @@
 
   function summaryHTML(o) {
     return '<div><span>' + o.qty + ' × ' + esc(o.zine.title) + '</span><span>' + money(o.subtotal, o.subtotalDkk) + '</span></div>' +
-      '<div><span>' + (o.delivery === 'Post' ? 'Postage' : 'Pick up') + '</span><span>' + (o.postage ? money(o.postage, o.postageDkk) : 'Free') + '</span></div>' +
+      '<div><span>' + (o.delivery === 'Post' ? 'Postage' : o.delivery) + '</span><span>' + (o.postage ? money(o.postage, o.postageDkk) : 'Free') + '</span></div>' +
       '<div class="total"><span>Total</span><span>' + money(o.total, o.totalDkk) + '</span></div>';
   }
 
@@ -270,14 +271,14 @@
     if (!form.checkValidity()) { form.reportValidity(); return; }
     var o = read();
     var summary = o.qty + ' × ' + o.zine.title + ' (' + money(o.subtotal, o.subtotalDkk) + ')' +
-      (o.delivery === 'Post' ? ', postage ' + (o.postage ? money(o.postage, o.postageDkk) : 'free') : ', pick up') + '. Total ' + money(o.total, o.totalDkk) + '.';
+      (o.delivery === 'Post' ? ', postage ' + (o.postage ? money(o.postage, o.postageDkk) : 'free') : ', ' + o.delivery.replace('Pick', 'pick')) + '. Total ' + money(o.total, o.totalDkk) + '.';
     var params = {
       customer_name: form.customer_name.value.trim(),
       customer_email: form.customer_email.value.trim(),
       issue: o.zine.title,
       quantity: String(o.qty),
       delivery: o.delivery,
-      customer_address: o.delivery === 'Post' ? form.customer_address.value.trim() : '(pick up)',
+      customer_address: o.delivery === 'Post' ? form.customer_address.value.trim() : '(' + o.delivery + ')',
       payment_method: o.payment,
       notes: form.notes.value.trim() || '—',
       order_summary: summary,
