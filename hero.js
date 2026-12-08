@@ -411,6 +411,14 @@ function init() {
       detailTilt.x += (pointer.ny * 0.06 - detailTilt.x) * damp(5, dt);
       detailTilt.y += (pointer.nx * 0.08 - detailTilt.y) * damp(5, dt);
     }
+    // hovering the zine on its page lifts the front cover a little
+    const openGoal = mode === 'detail' && slotHover && !slotDrag && !reduce ? 1 : 0;
+    if (Math.abs(openGoal - coverOpen) > 1e-4) {
+      coverOpen += (openGoal - coverOpen) * damp(openGoal ? 7 : 9, dt);
+      if (Math.abs(openGoal - coverOpen) < 1e-3) coverOpen = openGoal;
+      motion += 1e-3;
+    }
+    for (const it of items) it.setOpen?.(mode === 'detail' && it === items[detailIndex] ? easeOpen(coverOpen) : 0);
     for (const it of items) if (it.override) { applyOverride(it); motion += 1e-3; }
     renderer.toneMappingExposure = lerp(CONFIG.exposure, CONFIG.detailExposure, away);
     detailKey.intensity = CONFIG.detailKeyIntensity * away;
@@ -443,6 +451,8 @@ function init() {
   let detailSince = 0;   // clock time the zine page opened (the idle spin starts from there)
   // you can also grab it and spin it by hand; it coasts to a stop and the idle turn carries on
   let userSpin = 0, userVel = 0, slotDrag = null;
+  let slotHover = false, coverOpen = 0;
+  const easeOpen = t => 1 - Math.pow(1 - t, 2) + Math.sin(t * Math.PI) * 0.12;   // quick lift, soft landing
   function detailPose(sy, out, offsetVh = 0, extraSpin = 0) {
     const W = innerWidth, H = innerHeight;
     const r = zineSlot.getBoundingClientRect();
@@ -456,7 +466,7 @@ function init() {
     _qz.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -CONFIG.detailTilt * DEG * Math.sin(p * Math.PI / 2));
     // and it keeps turning slowly on its own (a full turn every ~20 s), scroll or not
     const idle = reduce ? 0 : Math.max(0, clock - detailSince) * CONFIG.detailIdleSpin;
-    _q.setFromEuler(_e.set(detailTilt.x, p * Math.PI * 2 + detailTilt.y + extraSpin + idle + userSpin, 0));
+    _q.setFromEuler(_e.set(detailTilt.x, p * Math.PI * 2 + detailTilt.y + extraSpin + idle + userSpin - coverOpen * 0.4, 0));   // turns its open edge a little toward you to show the inside
     _q.premultiply(_qz);
     _s.setScalar(h * k / ZH);
     return out.compose(_p, _q, _s);
@@ -782,8 +792,8 @@ function init() {
 
   // ── The zine on its page: drag to spin it, click to read it ────────
   const slotPill = () => (ZINES[detailIndex]?.read ? 'Read this zine' : 'Drag to spin');
-  zineSlot.addEventListener('pointerenter', () => { if (mode === 'detail' && !slotDrag) showPill(slotPill()); });
-  zineSlot.addEventListener('pointerleave', () => { if (!slotDrag) showPill(null); });
+  zineSlot.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') slotHover = true; if (mode === 'detail' && !slotDrag) showPill(slotPill()); });
+  zineSlot.addEventListener('pointerleave', () => { slotHover = false; if (!slotDrag) showPill(null); });
   zineSlot.addEventListener('pointerdown', e => {
     if (mode !== 'detail' || e.button > 0) return;
     slotDrag = { x0: e.clientX, start: userSpin, moved: false, lastX: e.clientX, lastT: performance.now(), vel: 0 };
