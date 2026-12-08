@@ -22,19 +22,36 @@ function loadLib() {
 
 // StPageFlip folds a page from wherever the pointer is, so a grab in the middle of a
 // page made the corner jump to the cursor (only corner grabs felt right). Instead, a
-// grab anywhere holds the nearest corner: the corner follows the pointer's movement.
+// grab anywhere holds the nearest corner, and the corner moves faster than the pointer.
+// A short pull is enough to turn the page: let go after ~70px toward the spine and it
+// finishes the turn; less than that and it falls back.
+const DRAG_GAIN = 2.2, TURN_PX = 70;
 function grabAnywhere(pf, book) {
-  let off = null;
+  let g = null;
   const start = pf.startUserTouch.bind(pf), move = pf.userMove.bind(pf), stop = pf.userStop.bind(pf);
   pf.startUserTouch = pos => {
     const w = book.clientWidth, h = book.clientHeight;
     const corner = { x: pos.x > w / 2 ? w - 2 : 2, y: pos.y > h / 2 ? h - 2 : 2 };
-    off = { x: corner.x - pos.x, y: corner.y - pos.y };
+    g = { corner, from: pos, right: pos.x > w / 2 };
     start(corner);
   };
-  const shift = pos => off ? { x: pos.x + off.x, y: pos.y + off.y } : pos;
+  const shift = pos => g ? { x: g.corner.x + (pos.x - g.from.x) * DRAG_GAIN, y: g.corner.y + (pos.y - g.from.y) * DRAG_GAIN } : pos;
   pf.userMove = (pos, isTouch) => move(shift(pos), isTouch);
-  pf.userStop = (pos, isSwipe) => { const p = shift(pos); off = null; stop(p, isSwipe); };
+  pf.userStop = (pos, isSwipe) => {
+    if (!g) return stop(pos, isSwipe);
+    const dx = pos.x - g.from.x, w = book.clientWidth, from = shift(pos), right = g.right;
+    g = null;
+    // pulled far enough toward the spine: glide the corner past it (the library only
+    // finishes a turn whose fold has crossed the middle), then let go so it lands
+    if (isSwipe || !(right ? dx < -TURN_PX : dx > TURN_PX)) return stop(from, isSwipe);
+    const to = { x: right ? w / 2 - w * 0.08 : w / 2 + w * 0.08, y: from.y }, t0 = performance.now();
+    const step = now => {
+      const t = Math.min(1, (now - t0) / 110), e = 1 - (1 - t) ** 2;
+      move({ x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e }, false);
+      if (t < 1) requestAnimationFrame(step); else stop(to, false);
+    };
+    requestAnimationFrame(step);
+  };
 }
 
 export function createReader({ onOpen, onClose } = {}) {
