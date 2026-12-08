@@ -123,7 +123,7 @@
   `;
 
   function optionsHTML() {
-    return ZINES.map(function (z) { return '<option value="' + esc(z.slug) + '">' + esc(z.title) + (z.price ? ' · ' + esc(window.junkiPrice(z)) : '') + '</option>'; }).join('');
+    return ZINES.filter(function (z) { return !z.soon; }).map(function (z) { return '<option value="' + esc(z.slug) + '">' + esc(z.title) + (z.price ? ' · ' + esc(window.junkiPrice(z)) : '') + '</option>'; }).join('');
   }
   function radios(name, items) {
     return items.map(function (it, i) {

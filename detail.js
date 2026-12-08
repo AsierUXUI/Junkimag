@@ -95,7 +95,8 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
     titleEl.dataset.text = zine.title;
     $('hero-desc').dataset.src = esc(zine.intro || zine.description || '');
     $('hero-read').hidden = !zine.read;
-    $('hero-order').innerHTML = CART + (zine.price ? `Order a copy · ${window.junkiPrice(zine)}` : 'Order a copy');
+    $('hero-order').innerHTML = zine.soon ? esc(zine.soon) : CART + (zine.price ? `Order a copy · ${window.junkiPrice(zine)}` : 'Order a copy');
+    $('hero-order').disabled = !!zine.soon;
 
     const val = v => `<div class="zmeta__value">${v}</div>`;
     const inks = (zine.inks || []).map(c => `<i class="swatch" style="background:${esc(c)}"></i>`).join('');
@@ -107,7 +108,7 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
       ['Format', `<div class="chips">${(zine.formats || ['A5', 'Stapled']).map(f => `<span class="chip">${esc(f)}</span>`).join('')}</div>`],
       ['Size', val(esc(zine.size || '148 × 210 mm'))],
       ['Pages', val(zine.pages ? esc(String(zine.pages)) : '—')],
-      ['Printing', val(`${inks}${esc(zine.printing || `Risograph, ${(zine.inks || []).length || 2} inks`)}`)],
+      ['Printing', val(zine.printing ? esc(zine.printing) : `Cover: ${inks}Risograph, ${(zine.inks || []).length || 2} inks<br>Inside: office printer`)],
       ['Paper', val(esc(zine.paper ? zine.paper[0].toUpperCase() + zine.paper.slice(1) : '—'))],
       ['Edition', val(esc(zine.edition || '—'))],
     ];
@@ -119,7 +120,7 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
     clearTimeout(galleryT); galleryT = setTimeout(() => { if (current === zine) slider.setZine(zine); }, 950);
   }
 
-  for (const id of ['hero-order']) $(id).addEventListener('click', () => current && window.JunkiOrder?.open(current.slug));
+  for (const id of ['hero-order']) $(id).addEventListener('click', () => current && !current.soon && window.JunkiOrder?.open(current.slug));
   // scroll hint: glide down to the details
 
   // ── Photo gallery: bending ribbon + lightbox (gallery.js) ──────────
