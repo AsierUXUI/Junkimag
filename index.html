@@ -20,14 +20,15 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=53",
-        "./detail.js": "./detail.js?v=53",
-        "./covers.js": "./covers.js?v=53",
-        "./zine-mesh.js": "./zine-mesh.js?v=53",
-        "./wheel-steps.js": "./wheel-steps.js?v=53",
-        "./trail.js": "./trail.js?v=53",
-        "./gallery.js": "./gallery.js?v=53",
-        "./landing.js": "./landing.js?v=53"
+        "./hero.js": "./hero.js?v=55",
+        "./detail.js": "./detail.js?v=55",
+        "./covers.js": "./covers.js?v=55",
+        "./zine-mesh.js": "./zine-mesh.js?v=55",
+        "./wheel-steps.js": "./wheel-steps.js?v=55",
+        "./trail.js": "./trail.js?v=55",
+        "./gallery.js": "./gallery.js?v=55",
+        "./landing.js": "./landing.js?v=55",
+        "./reader.js": "./reader.js?v=55"
       }
     }
   </script>
@@ -384,6 +385,47 @@
     .zhero__cta.is-revealed { opacity: 1; transform: none; }
     .reduced .zhero__cta { opacity: 1; transform: none; }
 
+
+    /* ── Read the zine: flipbook overlay (reader.js) ── */
+    .zhero__cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn--line { background: transparent; color: var(--ink); }
+    .btn--line .btn__icon { color: var(--pink); }
+    .btn--line:hover, .btn--line:focus-visible { background: var(--ink); color: var(--paper); }
+    .reader {
+      position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column;
+      background: #161513; color: var(--paper);
+      opacity: 0; visibility: hidden; transition: opacity .35s var(--ease-io), visibility 0s .35s;
+    }
+    .reader.is-open { opacity: 1; visibility: visible; transition-delay: 0s; }
+    .reader-open, .reader-open body { overflow: hidden; }
+    .reader__bar { height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--gutter); }
+    .reader__title { color: var(--paper); opacity: .8; }
+    .reader__close {
+      font-family: var(--label); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer;
+      color: var(--ink); background: var(--paper); border: 0; border-radius: 500px; padding: 9px 16px;
+      box-shadow: 3px 3px 0 var(--pink); transition: box-shadow .3s var(--ease-io), transform .3s var(--ease-io);
+    }
+    .reader__close:hover, .reader__close:focus-visible { box-shadow: 4px 4px 0 var(--blue); transform: translate(-1px, -1px); }
+    .reader__stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+    .reader__book { margin: 0 auto; }
+    .reader__page { background: #fff; overflow: hidden; }
+    .reader__page img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-select: none; }
+    .reader__controls { height: 64px; flex: none; display: flex; align-items: center; justify-content: center; gap: 18px; }
+    .reader__count { min-width: 110px; text-align: center; color: var(--paper); }
+    .reader__nav {
+      width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(242,240,235,.3); background: transparent;
+      color: var(--pink); font-size: 18px; cursor: pointer; transition: background .25s var(--ease-io), color .25s var(--ease-io);
+    }
+    .reader__nav:hover:not(:disabled), .reader__nav:focus-visible { background: var(--pink); color: var(--ink); }
+    .reader__nav:disabled { opacity: .3; cursor: default; }
+    .reader__thumbs { height: 96px; flex: none; display: flex; gap: 8px; overflow-x: auto; padding: 8px var(--gutter) 14px; scrollbar-width: thin; }
+    .reader__thumbs button { flex: none; position: relative; padding: 0; border: 2px solid transparent; background: none; cursor: pointer; border-radius: 3px; opacity: .55; transition: opacity .2s, border-color .2s; }
+    .reader__thumbs button.is-on, .reader__thumbs button:hover { opacity: 1; }
+    .reader__thumbs button.is-on { border-color: var(--pink); }
+    .reader__thumbs img { display: block; height: 66px; width: auto; border-radius: 1px; }
+    .reader__thumbs span { position: absolute; left: 3px; bottom: 2px; font-family: var(--label); font-size: 9px; color: var(--ink); background: rgba(242,240,235,.85); padding: 0 3px; }
+    @media (max-width: 767px) { .reader__thumbs { display: none; } }
+
     /* ── Meta table ── */
     /* details: label on the left, value on the right, a hairline between rows */
     .zmeta { grid-area: meta; position: relative; z-index: 3; width: 100%; max-width: 640px; }
@@ -425,9 +467,11 @@
       padding: 0 var(--gutter); margin-bottom: 8px; position: relative; z-index: 3;
     }
     .gallery-head h2 { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 3.4vw, 52px); letter-spacing: -0.04em; text-transform: uppercase; line-height: 1; }
-    .ribbon-pin { position: relative; height: 260vh; margin-bottom: 120px; z-index: 3; }
+    /* the gallery is a normal section (no pinning: the page never stops under your scroll);
+       the photos drift sideways as it passes through the screen */
+    .ribbon-pin { position: relative; margin-bottom: 96px; z-index: 3; }
     .ribbon-pin__sticky {
-      position: sticky; top: 0; height: 100vh; height: 100svh; box-sizing: border-box; padding-top: 28px;
+      position: relative; box-sizing: border-box; padding-top: 28px;
       display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden;
     }
     .slider.ribbon {
@@ -836,6 +880,7 @@
         </div>
         <div class="zhero__cta-row">
           <button class="btn zhero__cta" type="button" id="hero-order" data-reveal-self><i class="px btn__icon" style="--px:url(img/icons/pixel/shopping-shipping-cart.svg)" aria-hidden="true"></i>Order a copy</button>
+          <button class="btn btn--line zhero__cta zhero__read" type="button" id="hero-read" data-reveal-self hidden><i class="px btn__icon" style="--px:url(img/icons/pixel/content-files-open-book.svg)" aria-hidden="true"></i>Read the zine</button>
         </div>
       </div>
     </section>
@@ -876,9 +921,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=53"></script>
+  <script src="zines.js?v=55"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=53"></script>
+  <script src="order.js?v=55"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -887,6 +932,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=53"></script>
+  <script type="module" src="hero.js?v=55"></script>
 </body>
 </html>

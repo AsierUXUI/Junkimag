@@ -3,6 +3,7 @@
 
 import { makeCover, COVER_W, COVER_H } from './covers.js';
 import { createGallery, createLightbox } from './gallery.js';
+import { createReader } from './reader.js';
 
 const CONFIG = {
   titleCounter: 1.05,       // the title counter-scrolls so it looks pinned
@@ -93,6 +94,7 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
 
     titleEl.dataset.text = zine.title;
     $('hero-desc').dataset.src = esc(zine.intro || zine.description || '');
+    $('hero-read').hidden = !zine.read;
     $('hero-order').innerHTML = CART + (zine.price ? `Order a copy · ${window.junkiPrice(zine)}` : 'Order a copy');
 
     const val = v => `<div class="zmeta__value">${v}</div>`;
@@ -152,6 +154,12 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
     ]) out.push(await make(draw));
     return out;
   }
+
+  const reader = createReader({
+    onOpen: () => { lenis?.stop(); gallery.setPaused(true); },
+    onClose: () => { if (visible) lenis?.start(); gallery.setPaused(false); },
+  });
+  $('hero-read').addEventListener('click', () => current && reader.open(current));
 
   const lightbox = createLightbox({
     onOpen: () => { lenis?.stop(); gallery.setPaused(true); },
@@ -265,10 +273,9 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
     logo.style.setProperty('--logo-s', lerp(1, 0.66, clamp(sy / 150, 0, 1)).toFixed(3));
     root.classList.toggle('is-scrolled', sy > 30);
     slider.tick(now);
-    // scrolling through the pinned gallery section moves the ribbon
+    // the ribbon drifts sideways while the gallery passes through the screen (0 entering → 1 leaving)
     const pr = pin.getBoundingClientRect();
-    // only while the section is pinned (desktop); on phones it's a normal section you swipe
-    if (pr.height > innerHeight + 10) gallery.setScrollProgress(clamp(-pr.top / (pr.height - innerHeight), 0, 1));
+    if (pr.bottom > 0 && pr.top < innerHeight) gallery.setScrollProgress(clamp((innerHeight - pr.top) / (innerHeight + pr.height), 0, 1));
   }
 
   // Page-y (px) of the bottom of the "Order a copy" button in the zine hero, so phones can

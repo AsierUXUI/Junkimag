@@ -26,13 +26,15 @@
 //   printing      e.g. 'Risograph, 2 inks' (default: counts the inks)
 //   edition       print run, e.g. '100 copies' (shows "—" until set)
 //   formats       little round chips in the details table, e.g. ['A5', '24 pp']
+//   read          scanned pages for "Read the zine" (flipbook), e.g. { pages: 48, dir: 'img/zines/issue-01' }
+//                 pages go in <dir>/pages/01.jpg … (1000 × 1414 px) and thumbnails in <dir>/thumbs/01.jpg (120 px wide)
 //   spreads       photos for the ribbon gallery (click to enlarge), e.g. ['img/issue-01/spread-1.jpg', ...]
 //                 any shape works: wide spreads, single pages, photos. Until then it shows
 //                 placeholder images built from the covers
 //
 // Everything below is placeholder copy. Replace it with the real issues.
 window.JUNKI_ZINES = [
-  { slug: 'issue-01', title: 'Issue 01', issue: 'Nº 01', contributors: ['Contributor A', 'Contributor B'], pages: 24, price: '€5', priceDkk: '37 kr', description: 'Placeholder description for issue 01.', intro: 'Placeholder intro for issue 01. A few lines about what is inside: the stories, the drawings, who made it and where it was printed. Replace this with the real text in zines.js.', year: null, front: '', back: '', inks: ['#FF48B0', '#0078BF'], paper: 'uncoated' },
+  { slug: 'issue-01', title: 'Issue 01', issue: 'Nº 01', contributors: ['Contributor A', 'Contributor B'], pages: 48, read: { pages: 48, dir: 'img/zines/issue-01' }, price: '€5', priceDkk: '37 kr', description: 'Placeholder description for issue 01.', intro: 'Placeholder intro for issue 01. A few lines about what is inside: the stories, the drawings, who made it and where it was printed. Replace this with the real text in zines.js.', year: null, front: 'img/zines/issue-01/pages/01.jpg', back: 'img/zines/issue-01/pages/48.jpg', inks: ['#FF48B0', '#0078BF'], paper: 'uncoated' },
   { slug: 'issue-02', title: 'Issue 02', issue: 'Nº 02', contributors: ['Contributor A', 'Contributor C'], pages: 24, price: '€5', priceDkk: '37 kr', description: 'Placeholder description for issue 02.', intro: 'Placeholder intro for issue 02. A few lines about what is inside: the stories, the drawings, who made it and where it was printed. Replace this with the real text in zines.js.', year: null, front: '', back: '', inks: ['#FFE800', '#FF48B0'], paper: 'uncoated' },
   { slug: 'issue-03', title: 'Issue 03', issue: 'Nº 03', contributors: ['Contributor B'], pages: 24, price: '€5', priceDkk: '37 kr', description: 'Placeholder description for issue 03.', intro: 'Placeholder intro for issue 03. A few lines about what is inside: the stories, the drawings, who made it and where it was printed. Replace this with the real text in zines.js.', year: null, front: '', back: '', inks: ['#00A95C', '#FF6C2F'], paper: 'glossy' },
   { slug: 'issue-04', title: 'Issue 04', issue: 'Nº 04', contributors: ['Contributor D', 'Contributor E', 'Contributor F'], pages: 24, price: '€5', priceDkk: '37 kr', description: 'Placeholder description for issue 04.', intro: 'Placeholder intro for issue 04. A few lines about what is inside: the stories, the drawings, who made it and where it was printed. Replace this with the real text in zines.js.', year: null, front: '', back: '', inks: ['#0078BF', '#FFE800'], paper: 'uncoated' },

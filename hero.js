@@ -52,6 +52,7 @@ const CONFIG = {
   slideDistance: 11, slideInTime: 0.6, slideOutTime: 0.45, slideStagger: 0.03,
   openDuration: 0.8, closeDuration: 0.65, othersRecede: 4, othersDrop: 2.5, othersRate: 4, othersOpenRate: 11, othersHideAt: 0.45,
   // detail hero choreography (scroll-driven)
+  detailIdleSpin: 0.32,   // radians per second the zine turns on its page when left alone
   detailScrollRange: 0.45, detailRise: 0.24, detailTilt: 20,
   detailScaleFrom: 1.25, detailScaleTo: 0.8, detailMobileScaleFrom: 1.1, detailMobileScaleTo: 0.75, detailMobileRestTop: 0.52, detailMobileGap: 36,
   detailExposure: 1.0, detailKeyIntensity: 1.3,
@@ -438,6 +439,7 @@ function init() {
   // description on phones) and scrolls away with the page, turning a little as it goes.
   // offsetVh moves it down (in viewport heights) for entering/leaving.
   const zineSlot = $('zine-slot');
+  let detailSince = 0;   // clock time the zine page opened (the idle spin starts from there)
   function detailPose(sy, out, offsetVh = 0, extraSpin = 0) {
     const W = innerWidth, H = innerHeight;
     const r = zineSlot.getBoundingClientRect();
@@ -449,7 +451,9 @@ function init() {
     const p = clamp(sy / (0.85 * H), 0, 1);
     _p.set((cx - W / 2) * k, -(cy - H / 2) * k, 0);
     _qz.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -CONFIG.detailTilt * DEG * Math.sin(p * Math.PI / 2));
-    _q.setFromEuler(_e.set(detailTilt.x, p * Math.PI * 2 + detailTilt.y + extraSpin, 0));
+    // and it keeps turning slowly on its own (a full turn every ~20 s), scroll or not
+    const idle = reduce ? 0 : Math.max(0, clock - detailSince) * CONFIG.detailIdleSpin;
+    _q.setFromEuler(_e.set(detailTilt.x, p * Math.PI * 2 + detailTilt.y + extraSpin + idle, 0));
     _q.premultiply(_qz);
     _s.setScalar(h * k / ZH);
     return out.compose(_p, _q, _s);
@@ -790,7 +794,7 @@ function init() {
     hovered = null; setPill(null); hero.classList.remove('is-hovering', 'is-grabbing'); drag = null; swipe = null;
     gallery.updateMatrixWorld(true);
     const from = fromBelow ? detailPose(0, new THREE.Matrix4(), 0.7) : currentWorld(it);
-    mode = 'detail'; detailIndex = index;
+    mode = 'detail'; detailIndex = index; detailSince = clock;
     it.spin = 0; it.spinVel = 0;
     it.override = { kind: 'detail', from, start: clock, dur: reduce ? 0 : CONFIG.openDuration };
     if (push) history.pushState({ zine: ZINES[index].slug }, '', detailUrl(ZINES[index]));
@@ -824,7 +828,7 @@ function init() {
     const it = items[index];
     if (!it.loaded) loadTextures(it);
     target = index; x = index; v = 0;
-    detailIndex = index;
+    detailIndex = index; detailSince = clock + 0.15;
     it.spin = 0; it.spinVel = 0;
     it.override = { kind: 'detail', from: detailPose(0, new THREE.Matrix4(), 0.9), start: clock + (reduce ? 0 : 0.15), dur: reduce ? 0 : CONFIG.openDuration };
     history.pushState({ zine: ZINES[index].slug }, '', detailUrl(ZINES[index]));
