@@ -20,15 +20,15 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=72",
-        "./detail.js": "./detail.js?v=72",
-        "./covers.js": "./covers.js?v=72",
-        "./zine-mesh.js": "./zine-mesh.js?v=72",
-        "./wheel-steps.js": "./wheel-steps.js?v=72",
-        "./trail.js": "./trail.js?v=72",
-        "./gallery.js": "./gallery.js?v=72",
-        "./landing.js": "./landing.js?v=72",
-        "./reader.js": "./reader.js?v=72"
+        "./hero.js": "./hero.js?v=73",
+        "./detail.js": "./detail.js?v=73",
+        "./covers.js": "./covers.js?v=73",
+        "./zine-mesh.js": "./zine-mesh.js?v=73",
+        "./wheel-steps.js": "./wheel-steps.js?v=73",
+        "./trail.js": "./trail.js?v=73",
+        "./gallery.js": "./gallery.js?v=73",
+        "./landing.js": "./landing.js?v=73",
+        "./reader.js": "./reader.js?v=73"
       }
     }
   </script>
@@ -429,6 +429,20 @@
     .reader__page img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-select: none; pointer-events: none; }
     .reader__book { cursor: grab; }
     .reader__book:active { cursor: grabbing; }
+    /* magnifier (reader.js): a round close-up that follows the mouse over the pages */
+    .reader__book.is-loupe, .reader__book.is-loupe * { cursor: none; }
+    .reader__loupe {
+      position: fixed; left: 0; top: 0; width: 260px; height: 260px; border-radius: 50%; z-index: 5;
+      pointer-events: none; background-color: #fff; background-repeat: no-repeat;
+      box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px rgba(17,17,17,.35), 0 18px 50px rgba(0,0,0,.45);
+      opacity: 0; scale: .6; transition: opacity .18s var(--ease-out), scale .25s var(--ease-out);
+    }
+    .reader__loupe.is-on { opacity: 1; scale: 1; }
+    .reader__loupe::after {   /* a small crosshair where the cursor is */
+      content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px;
+      border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(255,72,176,.9);
+    }
+    @media (hover: none) { .reader__loupe { display: none; } }
     .reader__count { height: 34px; flex: none; margin: 0; display: flex; align-items: flex-start; justify-content: center; color: var(--paper); opacity: .75; }
     .reader__nav {
       flex: none; margin: 0 16px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(242,240,235,.3); background: transparent;
@@ -958,9 +972,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=72"></script>
+  <script src="zines.js?v=73"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=72"></script>
+  <script src="order.js?v=73"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -969,6 +983,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=72"></script>
+  <script type="module" src="hero.js?v=73"></script>
 </body>
 </html>
