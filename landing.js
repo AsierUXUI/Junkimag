@@ -75,6 +75,7 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
     uniform float uFill;    // 1 on phones: the hill continues as a solid block below
     uniform vec2 uPoly[32]; // the hill outline, in SVG units (1030 × 440)
     uniform float uReach;   // device px from the hill to the farthest screen corner
+    uniform float uBend;    // 0..1: barrel "bend" lens + prism split while diving in
     out vec4 o;
     const vec3 PAPER = vec3(0.949, 0.941, 0.922);
     const vec3 INK   = vec3(0.067);
@@ -106,14 +107,23 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
     float ink(vec2 p) { return texture(uTex, p * uTile + 0.5).a; }
 
     void main() {
-      vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+      vec2 p0 = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+      // bend: a barrel lens that swells the middle and curls the edges, like looking through glass
+      float rb = dot(p0, p0);
+      float bend = uBend * (1.0 - smoothstep(0.0, 1.0, uMorph));
+      vec2 p = p0 * mix(1.0, 0.6 + 0.85 * rb, bend);
+      // prism: each colour bends a little differently
+      vec2 pr = p0 * mix(1.0, 0.6 + 0.85 * rb * 1.06, bend);
+      vec2 pb = p0 * mix(1.0, 0.6 + 0.85 * rb * 0.94, bend);
       // dive: zoom toward the lens
       vec2 q = uLens + (p - uLens) / uZoom;
       // breathing + slow liquid flow
       float t = uTime;
       vec2 warp = vec2(fbm(q * 1.6 + vec2(t * 0.05, 0.0)), fbm(q * 1.6 + vec2(7.3, -t * 0.04))) - 0.5;
-      q += warp * 0.035;
-      q *= 1.0 + sin(t * 0.35) * 0.012;
+      float breathe = 1.0 + sin(t * 0.35) * 0.012;
+      q = (q + warp * 0.035) * breathe;
+      vec2 qr = (uLens + (pr - uLens) / uZoom + warp * 0.035) * breathe;
+      vec2 qb = (uLens + (pb - uLens) / uZoom + warp * 0.035) * breathe;
 
       // the third-eye lens
       float d = length(p - uLens);
@@ -123,8 +133,10 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
       vec2 ql = uLens + (q - uLens) * mix(0.62, 1.0, smoothstep(0.0, r, d));
 
       // outside: black linework on paper
-      float a0 = ink(q);
+      vec3 a0 = bend > 0.001 ? vec3(ink(qr), ink(q), ink(qb)) : vec3(ink(q));
       vec3 col = mix(PAPER, INK, a0 * 0.78);
+      // a soft vignette rides the curled edges
+      col *= 1.0 - bend * smoothstep(0.25, 1.1, rb) * 0.35;
 
       // inside: the same lines split into riso layers, slightly out of register
       float wob = sin(t * 1.3) * 0.0025;
@@ -193,7 +205,7 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
     const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const U = n => gl.getUniformLocation(prog, n);
     const u = { tex: U('uTex'), res: U('uRes'), time: U('uTime'), tile: U('uTile'), r: U('uR'), zoom: U('uZoom'), lens: U('uLens'), dpr: U('uDpr'),
-      morph: U('uMorph'), reach: U('uReach'), hill: U('uHill'), fill: U('uFill'), poly: U('uPoly') };
+      morph: U('uMorph'), bend: U('uBend'), reach: U('uReach'), hill: U('uHill'), fill: U('uFill'), poly: U('uPoly') };
 
     // the carousel's hill: its outline (sampled once from the SVG path) and where it sits now
     const shapeSvg = document.getElementById('shape');
@@ -261,6 +273,7 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
       gl.uniform2f(u.lens, lens[0] * (1 - ease), lens[1] * (1 - ease));
       gl.uniform1f(u.dpr, dpr);
       gl.uniform1f(u.morph, m);
+      gl.uniform1f(u.bend, reduce ? 0 : Math.sin(Math.PI * Math.min(1, dive)));
       const hin = Math.min(1, Math.max(0, (m - 0.62) / 0.3));
       document.documentElement.style.setProperty('--hill-in', (hin * hin * (3 - 2 * hin)).toFixed(3));
       if (m > 0 && shapeSvg) {
