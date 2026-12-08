@@ -1,18 +1,19 @@
 // Landing: Jonas's drawing, alive. Full-screen WebGL2: the drawing breathes and
 // flows; the pointer is a "third eye" lens that splits the linework into riso
-// layers; scrolling dives into the eye. The brush logo boils on top.
+// layers; clicking "Enter the mind" dives into the eye and closes into the
+// zines' hill (and going back plays it in reverse). The brush logo boils on top.
 // Used by the single-page site (index.html) as the Home view.
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function createLanding({ root, jump = y => scrollTo(0, y), glide = (y, dur) => scrollTo({ top: y, behavior: 'smooth' }), onScrolledIn = () => {}, onSection = () => {} }) {
+export function createLanding({ root, onEnter = () => {}, onSection = () => {} }) {
   const canvas = root.querySelector('#eye');
   const inks = root.querySelectorAll('.mark__ink');
-  const track = document.getElementById('landing-track');
   let active = false, progress = 0, boilTimer = 0, rafId = 0, morph = 0, morphAnim = null;
-  // scroll: the first half dives into the eye, the second half closes the paper in around the hill
+  // the zoom (played on click, not scroll): progress 0 = the logo, 1 = the zines' hill.
+  // The first part dives into the eye, the rest closes the paper in around the hill.
   const DIVE_END = 0.45, HILL_END = 0.97;
-  let dive = 0, scrollMorph = 0, handedOff = false;
+  let dive = 0, scrollMorph = 0, zoom = null;
   const gl = canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: true, alpha: true });
   if (!gl) root.classList.add('no-gl');
 
@@ -27,11 +28,9 @@ export function createLanding({ root, jump = y => scrollTo(0, y), glide = (y, du
   }
   if (reduce) inks[0].style.setProperty('--jx', '4px');
 
-  // ── Scroll: dive into the eye (over the landing track) ──────────────
-  function onScroll() {
-    if (!active || morphAnim) return;   // frozen while morphing into / out of the hill
-    const max = Math.max(1, track.offsetHeight - innerHeight);
-    progress = Math.min(1, Math.max(0, scrollY / max));
+  // ── Zoom: dive into the eye and close into the hill ────────────────
+  function setProgress(p) {
+    progress = Math.min(1, Math.max(0, p));
     dive = Math.min(1, progress / DIVE_END);
     scrollMorph = Math.min(1, Math.max(0, (progress - DIVE_END) / (HILL_END - DIVE_END)));
     document.documentElement.style.setProperty('--hill', scrollMorph.toFixed(3));
@@ -39,21 +38,25 @@ export function createLanding({ root, jump = y => scrollTo(0, y), glide = (y, du
     root.style.setProperty('--enter-pe', dive < 0.15 ? 'auto' : 'none');
     root.style.setProperty('--mark-s', (1 + dive * 1.6).toFixed(3));
     root.style.setProperty('--mark-o', Math.max(0, 1 - dive * 2.2).toFixed(3));
+    // coming back out: once the words are due, the landing steps back on top of the zines
+    if (progress < 0.5 && !morphAnim && root.classList.contains('is-morph')) root.classList.remove('is-morph');
     // the nav follows: once the hill is taking shape, we're in the zines
     onSection(scrollMorph > 0.35 ? 'zines' : 'landing');
-    // scrolled all the way: the hill is formed, hand over to the zines
-    if (progress >= 0.985 && !handedOff) { handedOff = true; onScrolledIn(); }
-    if (progress < 0.97) handedOff = false;
   }
-  addEventListener('scroll', onScroll, { passive: true });
+  const easeSine = k => 0.5 - Math.cos(Math.PI * k) / 2;
+  function animateZoom(to, dur, done) {
+    zoom = { from: progress, to, start: performance.now(), dur: reduce || !gl ? 0.001 : dur, done };
+  }
+  function stepZoom(now) {
+    if (!zoom) return;
+    const k = Math.min(1, (now - zoom.start) / (zoom.dur * 1000));
+    setProgress(zoom.from + (zoom.to - zoom.from) * easeSine(k));
+    if (k >= 1) { const done = zoom.done; zoom = null; done && done(); }
+  }
 
-  // "Enter the mind": glide through the whole dive and into the zines
+  // "Enter the mind"
   const enterBtn = root.querySelector('#enter-mind');
-  if (enterBtn) enterBtn.addEventListener('click', () => {
-    if (reduce) { onScrolledIn(); return; }
-    const max = Math.max(1, track.offsetHeight - innerHeight);
-    glide(max, 3.2);
-  });
+  if (enterBtn) enterBtn.addEventListener('click', () => onEnter());
 
   // ── The drawing (WebGL2) ────────────────────────────────────────────
   let draw = () => {};
@@ -276,7 +279,7 @@ export function createLanding({ root, jump = y => scrollTo(0, y), glide = (y, du
     };
   }
 
-  function loop(now) { if (!active) return; rafId = requestAnimationFrame(loop); draw(now); }
+  function loop(now) { if (!active) return; rafId = requestAnimationFrame(loop); stepZoom(now); draw(now); }
 
   function animateMorph(to, dur, done) {
     morphAnim = { from: morph, to, start: performance.now(), dur: reduce || !gl ? 0.001 : dur, done };
@@ -284,42 +287,33 @@ export function createLanding({ root, jump = y => scrollTo(0, y), glide = (y, du
   }
 
   return {
-    // fromHill: arrive by growing out of the carousel's hill
-    // atEnd: scrolled back up from the zines — start at the bottom of the scroll, hill formed, and let scrolling undo it
-    show({ fromHill = false, atEnd = false } = {}) {
+    // fromHill: arrive from the zines — start as the hill and zoom back out to the logo
+    show({ fromHill = false } = {}) {
       if (active && !fromHill) return;
       const wasActive = active;
-      active = true;
-      // arriving from the hill: hide the words at once (no fade-out flash), then fade them in at the end
-      if (fromHill && !atEnd) { root.classList.add('is-morph', 'is-snap'); void root.offsetWidth; root.classList.remove('is-snap'); }
+      active = true; zoom = null; morph = 0; morphAnim = null;
+      // under the zines while they slide away; words hidden at once (no fade-out flash)
+      if (fromHill) { root.classList.add('is-morph', 'is-snap'); void root.offsetWidth; root.classList.remove('is-snap'); }
       root.classList.add('is-on');
-      progress = 0; dive = 0; scrollMorph = 0; handedOff = false;
-      document.documentElement.style.setProperty('--hill', '0');
-      document.documentElement.style.setProperty('--hill-in', fromHill || atEnd ? '1' : '0');
-      if (atEnd) {
-        const max = Math.max(1, track.offsetHeight - innerHeight);
-        jump(Math.round(max * 0.955));
-        handedOff = true;
-        onScroll();
-      } else if (fromHill) {
-        // come back up to the bottom of the dive (inside the eye), then the hill grows back out
-        const max = Math.max(1, track.offsetHeight - innerHeight);
-        jump(Math.round(max * DIVE_END * 0.96));
-        progress = DIVE_END * 0.96; dive = 0.96;
-        morph = 1;
-        animateMorph(0, 0.95, () => { root.classList.remove('is-morph'); onScroll(); });
-      } else onScroll();
+      document.documentElement.style.setProperty('--hill-in', fromHill ? '1' : '0');
+      setProgress(fromHill ? 1 : 0);
+      if (fromHill) animateZoom(0, 2.4);
       if (!reduce && !boilTimer) boilTimer = setInterval(boil, 100);
       if (!wasActive) rafId = requestAnimationFrame(loop);
+    },
+    // click: dive into the eye and close into the hill, then call done
+    zoomIn(done) {
+      if (!active) { done && done(); return; }
+      animateZoom(1, 2.6, done);
     },
     // shrink into the carousel's hill, then step away
     leaveIntoHill(done) {
       if (!active) { done && done(); return; }
-      morph = Math.max(morph, scrollMorph);   // already partly (or fully) formed by scrolling
+      morph = Math.max(morph, scrollMorph);   // already partly (or fully) formed by the zoom
       animateMorph(1, 0.95 * (1 - morph) + 0.05, () => { this.hide(); done && done(); });
     },
     hide() {
-      active = false; morph = 0; morphAnim = null; scrollMorph = 0;
+      active = false; morph = 0; morphAnim = null; scrollMorph = 0; zoom = null;
       document.documentElement.style.setProperty('--hill', '0');
       const snap = root.classList.contains('is-morph');   // ending a morph: vanish at once, don't fade back on top
       if (snap) root.classList.add('is-snap');
@@ -327,7 +321,8 @@ export function createLanding({ root, jump = y => scrollTo(0, y), glide = (y, du
       if (snap) { void root.offsetWidth; root.classList.remove('is-snap'); }
       clearInterval(boilTimer); boilTimer = 0; cancelAnimationFrame(rafId);
     },
-    refresh() { onScroll(); },
+    refresh() { setProgress(progress); },
+    get progress() { return progress; },
     get active() { return active; },
   };
 }

@@ -279,12 +279,5 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
     jumpTop();
   }
 
-  // a slow, even glide (used by Home's "Enter the mind")
-  const glideTo = (y, dur) => {
-    if (!lenis) { window.scrollTo({ top: y, behavior: 'smooth' }); return; }
-    lenis.resize();
-    lenis.scrollTo(y, { duration: dur, force: true, easing: t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2) });
-  };
-  const jumpTo = y => { if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }); } else window.scrollTo(0, y); };
-  return { show, hide, tick, scroll, heroButtonBottom, pageScroll, jumpTo, glideTo, get zine() { return current; } };
+  return { show, hide, tick, scroll, heroButtonBottom, pageScroll, get zine() { return current; } };
 }
