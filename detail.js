@@ -106,7 +106,8 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
       `<div class="zmeta__col"><p class="label zmeta__label">${esc(label)}</p>${value}</div>`).join('');
 
     buildOthers(zine);
-    slider.setZine(zine);
+    // the gallery is heavy to build (placeholder images, textures): wait until the zine has landed
+    clearTimeout(galleryT); galleryT = setTimeout(() => { if (current === zine) slider.setZine(zine); }, 950);
   }
 
   for (const id of ['hero-order']) $(id).addEventListener('click', () => current && window.JunkiOrder?.open(current.slug));
@@ -124,21 +125,24 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
     // Placeholders until real photos of the spreads are added in zines.js (spreads: [...])
     const inkA = zine.inks?.[0] || '#FF48B0', inkB = zine.inks?.[1] || '#0078BF';
     const [front, back] = await Promise.all([makeCover(zine, 'front', { cell: 8 }), makeCover(zine, 'back', { cell: 8 })]);
-    const SW = 1600, SH = 1146, ch = 860, cw = ch * COVER_W / COVER_H;
-    const make = draw => { const c = document.createElement('canvas'); c.width = SW; c.height = SH; draw(c.getContext('2d')); return c.toDataURL('image/jpeg', 0.86); };
+    const SW = 1200, SH = 860, ch = 645, cw = ch * COVER_W / COVER_H;
+    // one picture per frame, so building them never freezes the page
+    const make = async draw => { await new Promise(r => setTimeout(r, 16)); const c = document.createElement('canvas'); c.width = SW; c.height = SH; draw(c.getContext('2d')); return c.toDataURL('image/jpeg', 0.84); };
     const shadow = (ctx, fn) => { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.22)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18; fn(); ctx.restore(); };
-    return [
-      make(ctx => { ctx.fillStyle = mix(inkA, 0.22); ctx.fillRect(0, 0, SW, SH);
+    const out = [];
+    for (const draw of [
+      (ctx => { ctx.fillStyle = mix(inkA, 0.22); ctx.fillRect(0, 0, SW, SH);
         shadow(ctx, () => { ctx.drawImage(back, SW / 2 - cw, (SH - ch) / 2, cw, ch); ctx.drawImage(front, SW / 2, (SH - ch) / 2, cw, ch); }); }),
-      make(ctx => { ctx.fillStyle = mix(inkB, 0.25); ctx.fillRect(0, 0, SW, SH);
+      (ctx => { ctx.fillStyle = mix(inkB, 0.25); ctx.fillRect(0, 0, SW, SH);
         ctx.translate(SW / 2, SH / 2); ctx.rotate(-0.08); shadow(ctx, () => ctx.drawImage(front, -cw / 2, -ch / 2, cw, ch)); }),
-      make(ctx => { ctx.fillStyle = '#F4F1EA'; ctx.fillRect(0, 0, SW, SH);
-        ctx.fillStyle = inkB; for (let y = 20; y < SH; y += 26) for (let x = 20 + (y / 26 % 2) * 13; x < SW; x += 26) { const r = 9 * (x / SW); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
-        ctx.fillStyle = '#111'; ctx.font = '700 44px "Space Mono", monospace'; ctx.textAlign = 'center';
+      (ctx => { ctx.fillStyle = '#F4F1EA'; ctx.fillRect(0, 0, SW, SH);
+        ctx.fillStyle = inkB; for (let y = 15; y < SH; y += 20) for (let x = 15 + (y / 20 % 2) * 10; x < SW; x += 20) { const r = 7 * (x / SW); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = '#111'; ctx.font = '700 33px "Space Mono", monospace'; ctx.textAlign = 'center';
         ctx.fillText('SPREAD PHOTOS COMING SOON', SW / 2, SH / 2 + 15); }),
-      make(ctx => { ctx.fillStyle = mix(inkA, 0.4); ctx.fillRect(0, 0, SW, SH);
+      (ctx => { ctx.fillStyle = mix(inkA, 0.4); ctx.fillRect(0, 0, SW, SH);
         ctx.translate(SW / 2, SH / 2); ctx.rotate(0.06); shadow(ctx, () => ctx.drawImage(back, -cw / 2, -ch / 2, cw, ch)); }),
-    ];
+    ]) out.push(await make(draw));
+    return out;
   }
 
   const lightbox = createLightbox({
@@ -147,11 +151,13 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
   });
   const pin = $('ribbon-pin');
   const gallery = createGallery({ root: $('slider'), showPill, onLightbox: (srcs, i, from) => lightbox.open(srcs, i, from) });
-  let galleryToken = 0;
+  let galleryToken = 0, galleryT = 0;
+  const sourceCache = new Map();
   const slider = {
     async setZine(zine) {
       const my = ++galleryToken;
-      const srcs = await sourcesFor(zine);
+      if (!sourceCache.has(zine.slug)) sourceCache.set(zine.slug, sourcesFor(zine));
+      const srcs = await sourceCache.get(zine.slug);
       if (my === galleryToken) gallery.setSources(srcs);
     },
     tick() {},

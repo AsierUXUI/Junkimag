@@ -438,16 +438,19 @@ function init() {
   // description on phones) and scrolls away with the page, turning a little as it goes.
   // offsetVh moves it down (in viewport heights) for entering/leaving.
   const zineSlot = $('zine-slot');
-  function detailPose(sy, out, offsetVh = 0) {
+  function detailPose(sy, out, offsetVh = 0, extraSpin = 0) {
     const W = innerWidth, H = innerHeight;
     const r = zineSlot.getBoundingClientRect();
     const box = r.height > 0 ? r : { left: W * 0.55, top: H * 0.15, width: W * 0.4, height: H * 0.7 };
     const h = Math.min(box.height, box.width / 0.705);                 // the zine's height in px
     const cx = box.left + box.width / 2, cy = box.top + box.height / 2 + offsetVh * H;
     const k = visH() / H;   // world units per CSS pixel on the z = 0 plane
-    const drift = clamp((cy - H / 2) / H, -1, 1);                       // -1 above the middle … 1 below
+    // scrolling down: it tips over and spins a full turn as it leaves the screen
+    const p = clamp(sy / (0.85 * H), 0, 1);
     _p.set((cx - W / 2) * k, -(cy - H / 2) * k, 0);
-    _q.setFromEuler(_e.set(detailTilt.x + drift * 0.25, detailTilt.y - drift * 0.5, 0));
+    _qz.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -CONFIG.detailTilt * DEG * Math.sin(p * Math.PI / 2));
+    _q.setFromEuler(_e.set(detailTilt.x, p * Math.PI * 2 + detailTilt.y + extraSpin, 0));
+    _q.premultiply(_qz);
     _s.setScalar(h * k / ZH);
     return out.compose(_p, _q, _s);
   }
@@ -473,7 +476,8 @@ function init() {
     const o = it.override;
     const t = o.dur > 0 ? clamp((clock - o.start) / o.dur, 0, 1) : 1;
     const e = easeCubicInOut(t);
-    if (o.kind === 'detail') detailPose(detail.scroll(), _target);
+    // arriving on its page: it lands with a turn that winds down as it settles
+    if (o.kind === 'detail') detailPose(detail.scroll(), _target, 0, t < 1 && !reduce ? -1.4 * Math.pow(1 - t, 2) : 0);
     else if (o.kind === 'exit') detailPose(0, _target, 1.25);
     else naturalWorld(it, _target);
     if (o.from && t < 1) blendMatrix(o.from, _target, e, _world); else _world.copy(_target);
@@ -1074,7 +1078,12 @@ function init() {
     }
   })();
   // opened on Zines or a zine: the loading screen and the fan-in as before
-  if (!pageFirst) ready.then(() => holdLoader ? setTimeout(runIntro, 6000) : runIntro());
+  // the falling guy gets at least one full fall (20 frames × 200 ms) before the zines come in
+  const MIN_LOADER_MS = 4000;
+  if (!pageFirst) ready.then(() => {
+    const wait = quick || reduce ? 0 : Math.max(0, (holdLoader ? 8000 : MIN_LOADER_MS) - performance.now());
+    wait ? setTimeout(runIntro, wait) : runIntro();
+  });
 
   function runIntro() {
     const reveal = () => {
