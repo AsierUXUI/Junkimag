@@ -31,17 +31,49 @@ export function createZineKit(renderer, { height = 2, thickness = 0.012, envInte
     });
   }
 
-  // Returns { inner, mesh, front, back }: `inner` is the group to rotate/position.
+  // Returns { inner, mesh, front, back, setOpen }: `inner` is the group to rotate/position.
+  // The front cover is its own flap hinged at the spine, so the zine can open a little
+  // (setOpen(0..1)); under it sit the inside cover and the first page.
+  const FT = ZT * 0.12;                                     // cover flap thickness
+  const flapGeo = new THREE.BoxGeometry(ZW, ZH, FT); flapGeo.translate(ZW / 2, 0, FT / 2);
+  const OPEN_ANGLE = 0.7;                                   // radians at setOpen(1) (~40°)
+  const insideMat = () => new THREE.MeshPhysicalMaterial({ color: 0xf3efe6, roughness: 1, metalness: 0, specularIntensity: 0.18, roughnessMap: grainTex, envMapIntensity: envIntensity });
   function build(zine) {
     const front = paperMaterial(zine), back = paperMaterial(zine);
+    const insideCover = insideMat(), firstPage = insideMat();
     const spine = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(zine.inks?.[0] || '#ddd'), roughness: 0.85 });
     // box faces: +x fore edge, -x spine, +y top, -y bottom, +z front, -z back
-    const mesh = new THREE.Mesh(boxGeo, [edgeMatV, spine, edgeMatH, edgeMatH, front, back]);
+    const mesh = new THREE.Mesh(boxGeo, [edgeMatV, spine, edgeMatH, edgeMatH, firstPage, back]);
     const inner = new THREE.Group(); inner.add(mesh);
+    const hinge = new THREE.Group(); hinge.position.set(-ZW / 2, 0, ZT / 2); inner.add(hinge);
+    const flap = new THREE.Mesh(flapGeo, [edgeMatV, spine, edgeMatH, edgeMatH, front, insideCover]);
+    hinge.add(flap);
     for (const y of [-ZH / 4, ZH / 4]) {
-      const s = new THREE.Mesh(stapleGeo, stapleMat); s.position.set(-ZW / 2 - ZH * 0.00075, y, 0); inner.add(s);
+      const s = new THREE.Mesh(stapleGeo, stapleMat); s.position.set(-ZW / 2 - ZH * 0.00075, y, FT / 2); inner.add(s);
     }
-    return { inner, mesh, front, back, loaded: false, dims: { w: ZW, h: ZH, d: ZT } };
+    let insideLoaded = false, open = 0;
+    const item = { inner, mesh, flap, front, back, loaded: false, dims: { w: ZW, h: ZH, d: ZT + 2 * FT } };
+    item.setOpen = a => {
+      if (a === open) return; open = a;
+      hinge.rotation.y = -OPEN_ANGLE * a;
+      // the page under the cover is in its shade until the cover lifts
+      firstPage.color.setScalar(0.62 + 0.38 * Math.min(1, a * 1.6));
+      if (a > 0 && !insideLoaded) { insideLoaded = true; loadInside(zine, insideCover, firstPage); }
+    };
+    firstPage.color.setScalar(0.62);
+    return item;
+  }
+  // real scans: the inside cover is page 2, the first page under it is page 3
+  function loadInside(zine, insideCover, firstPage) {
+    const dir = zine.read?.dir; if (!dir) return;
+    const loader = new THREE.TextureLoader();
+    for (const [mat, n] of [[insideCover, '02'], [firstPage, '03']]) {
+      loader.load(`${dir}/pages/${n}.jpg`, t => {
+        t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
+        if (mat === insideCover) mat.color.set(0xffffff);
+        mat.map = t; mat.needsUpdate = true;
+      });
+    }
   }
 
   // ── Box set: a slipcase holding every zine, a poster and a sticker sheet ──

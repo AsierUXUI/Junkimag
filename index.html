@@ -20,15 +20,15 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=60",
-        "./detail.js": "./detail.js?v=60",
-        "./covers.js": "./covers.js?v=60",
-        "./zine-mesh.js": "./zine-mesh.js?v=60",
-        "./wheel-steps.js": "./wheel-steps.js?v=60",
-        "./trail.js": "./trail.js?v=60",
-        "./gallery.js": "./gallery.js?v=60",
-        "./landing.js": "./landing.js?v=60",
-        "./reader.js": "./reader.js?v=60"
+        "./hero.js": "./hero.js?v=62",
+        "./detail.js": "./detail.js?v=62",
+        "./covers.js": "./covers.js?v=62",
+        "./zine-mesh.js": "./zine-mesh.js?v=62",
+        "./wheel-steps.js": "./wheel-steps.js?v=62",
+        "./trail.js": "./trail.js?v=62",
+        "./gallery.js": "./gallery.js?v=62",
+        "./landing.js": "./landing.js?v=62",
+        "./reader.js": "./reader.js?v=62"
       }
     }
   </script>
@@ -397,6 +397,7 @@
     .zhero__cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
     .btn.btn--line { background: transparent; color: var(--ink); }
     .btn.btn--line .btn__icon { color: var(--pink); }
+    .btn[hidden] { display: none; }
     .btn.btn--line:hover, .btn.btn--line:focus-visible { background: var(--ink); color: var(--paper); }
     .reader {
       position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column;
@@ -930,9 +931,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=60"></script>
+  <script src="zines.js?v=62"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=60"></script>
+  <script src="order.js?v=62"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -941,6 +942,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=60"></script>
+  <script type="module" src="hero.js?v=62"></script>
 </body>
 </html>
