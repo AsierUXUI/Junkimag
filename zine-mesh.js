@@ -21,9 +21,11 @@ export function createZineKit(renderer, { height = 2, thickness = 0.012, envInte
   function paperMaterial(zine) {
     const glossy = zine.paper === 'glossy';
     return new THREE.MeshPhysicalMaterial({
-      color: 0xffffff, roughness: glossy ? 0.6 : 0.85, metalness: 0,
-      clearcoat: glossy ? 0.35 : 0, clearcoatRoughness: 0.3,
-      sheen: 0.15, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xffffff),
+      // printed paper is matte: no sheen, and a weak specular so turning it
+      // doesn't wash the cover in a white glare (glossy issues keep a faint coat)
+      color: 0xffffff, roughness: glossy ? 0.7 : 1, metalness: 0,
+      specularIntensity: glossy ? 0.5 : 0.18,
+      clearcoat: glossy ? 0.2 : 0, clearcoatRoughness: 0.45,
       roughnessMap: grainTex, bumpMap: grainTex, bumpScale: 0.25,
       envMapIntensity: envIntensity,
     });
@@ -79,7 +81,7 @@ export function createZineKit(renderer, { height = 2, thickness = 0.012, envInte
 
   function buildSet(set, zines) {
     const inner = new THREE.Group();
-    const paper = c => new THREE.MeshPhysicalMaterial({ color: new THREE.Color(c), roughness: 0.85, metalness: 0, sheen: 0.15, sheenRoughness: 0.8, roughnessMap: grainTex, bumpMap: grainTex, bumpScale: 0.25, envMapIntensity: envIntensity });
+    const paper = c => new THREE.MeshPhysicalMaterial({ color: new THREE.Color(c), roughness: 1, metalness: 0, specularIntensity: 0.18, roughnessMap: grainTex, bumpMap: grainTex, bumpScale: 0.25, envMapIntensity: envIntensity });
     const front = paperMaterial(set), back = paperMaterial(set);
     const edge = paper('#ece8df');
     const fp = new THREE.Mesh(panelGeometry(), [front, edge]); fp.position.z = BD / 2 - WALL; inner.add(fp);
