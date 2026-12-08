@@ -411,8 +411,20 @@ function init() {
       detailTilt.x += (pointer.ny * 0.06 - detailTilt.x) * damp(5, dt);
       detailTilt.y += (pointer.nx * 0.08 - detailTilt.y) * damp(5, dt);
     }
-    // hovering the zine on its page lifts the front cover a little
-    const openGoal = mode === 'detail' && slotHover && !slotDrag && !reduce ? 1 : 0;
+    // hovering the zine on its page: it stops turning, swings round to face you,
+    // then lifts its front cover a little. Let go and it turns on from there.
+    const hoverOn = mode === 'detail' && slotHover && !slotDrag && !reduce;
+    if (mode === 'detail' && !reduce && clock > detailSince) idleAngle += dt * CONFIG.detailIdleSpin * (hoverOn ? 0 : 1 - coverOpen);
+    let facing = true;
+    if (hoverOn) {
+      const p = clamp(detail.scroll() / (0.85 * innerHeight), 0, 1);
+      const base = p * Math.PI * 2 + idleAngle + userSpin, TAU = Math.PI * 2;
+      const off = Math.round(base / TAU) * TAU - base;
+      userSpin += off * damp(6, dt); userVel = 0;
+      facing = Math.abs(off) < 0.7;
+      if (Math.abs(off) > 1e-4) motion += 1e-3;
+    }
+    const openGoal = hoverOn && facing ? 1 : 0;
     if (Math.abs(openGoal - coverOpen) > 1e-4) {
       coverOpen += (openGoal - coverOpen) * damp(openGoal ? 7 : 9, dt);
       if (Math.abs(openGoal - coverOpen) < 1e-3) coverOpen = openGoal;
@@ -449,6 +461,7 @@ function init() {
   // offsetVh moves it down (in viewport heights) for entering/leaving.
   const zineSlot = $('zine-slot');
   let detailSince = 0;   // clock time the zine page opened (the idle spin starts from there)
+  let idleAngle = 0;     // how far the idle spin has turned it (pauses while you hover it)
   // you can also grab it and spin it by hand; it coasts to a stop and the idle turn carries on
   let userSpin = 0, userVel = 0, slotDrag = null;
   let slotHover = false, coverOpen = 0;
@@ -465,7 +478,7 @@ function init() {
     _p.set((cx - W / 2) * k, -(cy - H / 2) * k, 0);
     _qz.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -CONFIG.detailTilt * DEG * Math.sin(p * Math.PI / 2));
     // and it keeps turning slowly on its own (a full turn every ~20 s), scroll or not
-    const idle = reduce ? 0 : Math.max(0, clock - detailSince) * CONFIG.detailIdleSpin;
+    const idle = idleAngle;
     _q.setFromEuler(_e.set(detailTilt.x, p * Math.PI * 2 + detailTilt.y + extraSpin + idle + userSpin - coverOpen * 0.4, 0));   // turns its open edge a little toward you to show the inside
     _q.premultiply(_qz);
     _s.setScalar(h * k / ZH);
@@ -839,7 +852,7 @@ function init() {
     hovered = null; setPill(null); hero.classList.remove('is-hovering', 'is-grabbing'); drag = null; swipe = null;
     gallery.updateMatrixWorld(true);
     const from = fromBelow ? detailPose(0, new THREE.Matrix4(), 0.7) : currentWorld(it);
-    mode = 'detail'; detailIndex = index; detailSince = clock; userSpin = 0; userVel = 0;
+    mode = 'detail'; detailIndex = index; detailSince = clock; idleAngle = 0; userSpin = 0; userVel = 0;
     it.spin = 0; it.spinVel = 0;
     it.override = { kind: 'detail', from, start: clock, dur: reduce ? 0 : CONFIG.openDuration };
     if (push) history.pushState({ zine: ZINES[index].slug }, '', detailUrl(ZINES[index]));
@@ -873,7 +886,7 @@ function init() {
     const it = items[index];
     if (!it.loaded) loadTextures(it);
     target = index; x = index; v = 0;
-    detailIndex = index; detailSince = clock + 0.15; userSpin = 0; userVel = 0;
+    detailIndex = index; detailSince = clock + 0.15; idleAngle = 0; userSpin = 0; userVel = 0;
     it.spin = 0; it.spinVel = 0;
     it.override = { kind: 'detail', from: detailPose(0, new THREE.Matrix4(), 0.9), start: clock + (reduce ? 0 : 0.15), dur: reduce ? 0 : CONFIG.openDuration };
     history.pushState({ zine: ZINES[index].slug }, '', detailUrl(ZINES[index]));
