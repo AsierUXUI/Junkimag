@@ -83,7 +83,7 @@ function halftone(ctx, tint, ink, cell, offX, offY) {
   ctx.restore();
 }
 
-// Paper grain, light creases, scuffed corners.
+// Paper grain and light creases.
 function paperFinish(ctx, rand, amount = 1) {
   const w = ctx.canvas.width, h = ctx.canvas.height;
   const g = canvas(256, 256), gx = g.getContext('2d');
@@ -107,16 +107,6 @@ function paperFinish(ctx, rand, amount = 1) {
     ctx.beginPath(); ctx.moveTo(w * 0.55, y); ctx.lineTo(w, y + tilt); ctx.stroke();
     ctx.globalAlpha = 0.08 * amount; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(w * 0.55, y + 3); ctx.lineTo(w, y + tilt + 3); ctx.stroke();
-  }
-  // corner wear: soft paper-coloured scuffs where the ink rubbed off
-  ctx.fillStyle = PAPER;
-  for (const [cx, cy] of [[w, 0], [w, h], [0, h], [0, 0]]) {
-    for (let k = 0; k < 14; k++) {
-      ctx.globalAlpha = (0.15 + rand() * 0.3) * amount;
-      ctx.beginPath();
-      ctx.arc(cx + (rand() - 0.5) * 60, cy + (rand() - 0.5) * 60, 4 + rand() * 18, 0, Math.PI * 2);
-      ctx.fill();
-    }
   }
   ctx.restore();
 }
