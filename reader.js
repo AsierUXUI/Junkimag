@@ -57,7 +57,8 @@ export function createReader({ onOpen, onClose } = {}) {
       <button class="reader__nav reader__next" type="button" aria-label="Next page"><span aria-hidden="true">→</span></button>
       <div class="reader__drawer" id="reader-thumbs"><div class="reader__thumbs" aria-label="Pages"></div></div>
     </div>
-    <p class="reader__count label" aria-live="polite"></p>`;
+    <p class="reader__count label" aria-live="polite"></p>
+    <div class="reader__loupe" aria-hidden="true"></div>`;
   document.body.appendChild(el);
 
   const $ = s => el.querySelector(s);
@@ -66,6 +67,7 @@ export function createReader({ onOpen, onClose } = {}) {
   // the page previews live in a drawer over the bottom of the book, closed by default
   function setDrawer(on) {
     el.classList.toggle('is-drawer', on);
+    if (on) loupe?.classList.remove('is-on');
     pagesBtn.setAttribute('aria-expanded', String(on));
     if (on) thumbs.querySelector('.is-on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
@@ -94,6 +96,49 @@ export function createReader({ onOpen, onClose } = {}) {
     if (el.classList.contains('is-drawer')) thumbs.querySelector('.is-on')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     loadAround(i);
   }
+
+  // ── Magnifier: with a mouse, a round loupe follows the cursor over the pages and shows
+  // that spot close up (from a sharper copy of the page, <dir>/hd/NN.jpg). It steps aside
+  // while a page is being grabbed or turned, and outside the pages.
+  const loupe = $('.reader__loupe');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const ZOOM = 2.6, D = 260;
+  const hd = new Map();     // page src → { url, ready }
+  let flipState = 'read', down = false, lastPtr = null;
+  function hdFor(img) {
+    const src = img.dataset.src; let e = hd.get(src);
+    if (!e) {
+      e = { url: src.replace('/pages/', '/hd/'), ready: false };
+      const im = new Image(); im.onload = () => { e.ready = true; if (lastPtr) moveLoupe(lastPtr); }; im.src = e.url;
+      hd.set(src, e);
+    }
+    return e.ready ? e.url : img.src;
+  }
+  function hideLoupe() { loupe.classList.remove('is-on'); book?.classList.remove('is-loupe'); }
+  function moveLoupe(pt) {
+    lastPtr = pt;
+    if (!fine.matches || !pf || down || flipState !== 'read' || el.classList.contains('is-drawer')) return hideLoupe();
+    let hit = null, r = null;
+    for (const pg of pages) {
+      if (pg.style.display === 'none' || !pg.offsetWidth) continue;
+      const b = pg.getBoundingClientRect();
+      if (pt.x >= b.left && pt.x <= b.right && pt.y >= b.top && pt.y <= b.bottom) { hit = pg; r = b; }
+    }
+    const img = hit?.querySelector('img');
+    if (!img || !img.src) return hideLoupe();
+    const fx = (pt.x - r.left) / r.width, fy = (pt.y - r.top) / r.height;
+    const bw = r.width * ZOOM, bh = r.height * ZOOM;
+    const url = hdFor(img);
+    if (loupe.dataset.url !== url) { loupe.style.backgroundImage = `url("${url}")`; loupe.dataset.url = url; }
+    loupe.style.backgroundSize = `${bw}px ${bh}px`;
+    loupe.style.backgroundPosition = `${D / 2 - fx * bw}px ${D / 2 - fy * bh}px`;
+    loupe.style.transform = `translate(${pt.x - D / 2}px, ${pt.y - D / 2}px)`;
+    loupe.classList.add('is-on'); book.classList.add('is-loupe');
+  }
+  stage.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') moveLoupe({ x: e.clientX, y: e.clientY }); });
+  stage.addEventListener('pointerleave', () => { lastPtr = null; hideLoupe(); });
+  stage.addEventListener('pointerdown', () => { down = true; hideLoupe(); });
+  addEventListener('pointerup', () => { if (!down) return; down = false; if (lastPtr) moveLoupe(lastPtr); });
 
   function build(startAt = 0) {
     pf?.destroy(); pf = null;
@@ -131,6 +176,9 @@ export function createReader({ onOpen, onClose } = {}) {
     pf.loadFromHTML(pages);
     grabAnywhere(pf, book);
     pf.on('flip', e => updateUi(e.data));
+    // the loupe waits while a corner is folded or a page turns, and comes back when it lands
+    pf.on('changeState', e => { flipState = e.data; if (flipState === 'read' && lastPtr) moveLoupe(lastPtr); else if (flipState !== 'read') hideLoupe(); });
+    flipState = 'read';
     updateUi(startAt);
   }
 
@@ -158,7 +206,7 @@ export function createReader({ onOpen, onClose } = {}) {
   function close() {
     if (!isOpen) return;
     isOpen = false;
-    el.classList.remove('is-open'); setDrawer(false);
+    el.classList.remove('is-open'); setDrawer(false); hideLoupe(); lastPtr = null;
     document.documentElement.classList.remove('reader-open');
     setTimeout(() => { if (!isOpen) { pf?.destroy(); pf = null; stage.innerHTML = ''; } }, 400);
     onClose?.();
