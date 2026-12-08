@@ -108,7 +108,7 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
       ['Format', `<div class="chips">${(zine.formats || ['A5', 'Stapled']).map(f => `<span class="chip">${esc(f)}</span>`).join('')}</div>`],
       ['Size', val(esc(zine.size || '148 × 210 mm'))],
       ['Pages', val(zine.pages ? esc(String(zine.pages)) : '—')],
-      ['Printing', val(zine.printing ? esc(zine.printing) : `Cover: ${inks}Risograph, ${(zine.inks || []).length || 2} inks<br>Inside: office printer`)],
+      ['Printing', val(zine.printing ? esc(zine.printing) : `Cover: ${inks}Risograph, ${(zine.inks || []).length || 2} inks<br>Inside: Laser toner`)],
       ['Paper', val(esc(zine.paper ? zine.paper[0].toUpperCase() + zine.paper.slice(1) : '—'))],
       ['Edition', val(esc(zine.edition || '—'))],
     ];
