@@ -110,7 +110,6 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
       ['Printing', val(`${inks}${esc(zine.printing || `Risograph, ${(zine.inks || []).length || 2} inks`)}`)],
       ['Paper', val(esc(zine.paper ? zine.paper[0].toUpperCase() + zine.paper.slice(1) : '—'))],
       ['Edition', val(esc(zine.edition || '—'))],
-      ['Price', val(esc(window.junkiPrice(zine) || '—'))],
     ];
     $('zmeta-table').innerHTML = '<span class="zmeta__rule"></span>' + cols.map(([label, value]) =>
       `<div class="zmeta__col"><p class="label zmeta__label">${esc(label)}</p>${value}</div>`).join('');

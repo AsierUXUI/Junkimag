@@ -91,7 +91,7 @@
     .order-summary .total { font-family: 'Bricolage Grotesque', 'Arial Black', sans-serif; font-weight: 800; font-size: 22px;
       text-transform: uppercase; letter-spacing: -0.03em; padding-top: 8px; }
     .order-modal button[type=submit] { width: 100%; margin-top: 18px; padding: 15px; border: 1px solid #111; border-radius: 500px;
-      background: #111; color: #F2F0EB; font-family: 'Space Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: .2em;
+      background: #111; color: #F2F0EB; font-family: 'Space Mono', ui-monospace, monospace; font-size: 13px; font-weight: 700; letter-spacing: .14em;
       text-transform: uppercase; cursor: pointer; transition: background .25s, color .25s; }
     .order-modal button[type=submit]:hover:not(:disabled) { background: #FF48B0; color: #111; }
     .order-modal button[type=submit]:disabled { opacity: .5; cursor: not-allowed; }
