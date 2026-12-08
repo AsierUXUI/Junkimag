@@ -20,15 +20,15 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=57",
-        "./detail.js": "./detail.js?v=57",
-        "./covers.js": "./covers.js?v=57",
-        "./zine-mesh.js": "./zine-mesh.js?v=57",
-        "./wheel-steps.js": "./wheel-steps.js?v=57",
-        "./trail.js": "./trail.js?v=57",
-        "./gallery.js": "./gallery.js?v=57",
-        "./landing.js": "./landing.js?v=57",
-        "./reader.js": "./reader.js?v=57"
+        "./hero.js": "./hero.js?v=58",
+        "./detail.js": "./detail.js?v=58",
+        "./covers.js": "./covers.js?v=58",
+        "./zine-mesh.js": "./zine-mesh.js?v=58",
+        "./wheel-steps.js": "./wheel-steps.js?v=58",
+        "./trail.js": "./trail.js?v=58",
+        "./gallery.js": "./gallery.js?v=58",
+        "./landing.js": "./landing.js?v=58",
+        "./reader.js": "./reader.js?v=58"
       }
     }
   </script>
@@ -127,16 +127,20 @@
     .shape-layer__fill {
       display: block; position: absolute; left: 50%; bottom: 0; background: #8EE000;   /* continues the lime gradient's end colour */
       overflow: hidden;
-      width: calc(77vw * 0.96); top: calc(52% + 77vw * 440 / 1030 * 0.96 - 2px);
+      --u: calc(77vw * 0.96 / 1030);   /* one SVG unit of the hill */
+      width: calc(var(--u) * 982.8); top: calc(52% + var(--u) * 440 - 2px);
       transform: translate(-50%, var(--shape-y, 0px));
     }
+    /* the fish drawing carries on below the shape, lined up with the part inside it */
     .shape-layer__fill::after {
-      content: ''; position: absolute; inset: 0; background: var(--ink); opacity: .13;
-      -webkit-mask-image: url(img/jonas-drawing.webp); mask-image: url(img/jonas-drawing.webp);
-      -webkit-mask-size: calc(77vw * 0.96) auto; mask-size: calc(77vw * 0.96) auto; -webkit-mask-repeat: repeat; mask-repeat: repeat;
+      content: ''; position: absolute; inset: 0; background: var(--ink); opacity: .2;
+      -webkit-mask-image: url(img/fish-ink.webp); mask-image: url(img/fish-ink.webp);
+      -webkit-mask-size: calc(var(--u) * 1030) auto; mask-size: calc(var(--u) * 1030) auto;
+      -webkit-mask-position: calc(var(--u) * -23.6) calc(var(--u) * -408); mask-position: calc(var(--u) * -23.6) calc(var(--u) * -408);
+      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
     }
     .shape-layer__badge {
-      position: absolute; left: 50%; top: calc(52% - 6vw); width: 90vw; height: 90vw;
+      position: absolute; left: 50%; top: calc(52% + 77vw * 0.96 / 1030 * 532 - 45vw); width: 90vw; height: 90vw;
       margin-left: -45vw;
       transform: rotate(var(--badge-rot, 0deg));
       will-change: transform;
@@ -308,9 +312,8 @@
       .social { display: none; }
       .see-more { display: flex; }
       .shape-layer__shape { width: 150vw; top: 62%; }
-      .shape-layer__fill { display: block; width: calc(150vw * 0.96); top: calc(62% + 150vw * 440 / 1030 * 0.96 - 2px); }
-      .shape-layer__fill::after { -webkit-mask-size: 144vw auto; mask-size: 144vw auto; }
-      .shape-layer__badge { width: 170vw; height: 170vw; margin-left: -85vw; top: calc(62% - 12vw); }
+      .shape-layer__fill { display: block; --u: calc(150vw * 0.96 / 1030); top: calc(62% + var(--u) * 440 - 2px); }
+      .shape-layer__badge { width: 170vw; height: 170vw; margin-left: -85vw; top: calc(62% + 150vw * 0.96 / 1030 * 532 - 85vw); }
     }
 
 
@@ -797,12 +800,12 @@
             <stop offset="0" stop-color="#E4FF5C"/>
             <stop offset="1" stop-color="#8EE000"/>
           </linearGradient>
-          <clipPath id="shape-clip"><path d="M70 150 Q80 110 120 100 L380 52 Q515 22 650 52 L910 100 Q950 110 960 150 L1010 330 Q1030 400 1030 440 L0 440 Q0 400 20 330 Z"/></clipPath>
+          <clipPath id="shape-clip"><path d="M23.6 440 A500 500 0 0 1 1006.4 440 Z"/></clipPath>
         </defs>
-        <path fill="url(#shape-lime)" d="M70 150 Q80 110 120 100 L380 52 Q515 22 650 52 L910 100 Q950 110 960 150 L1010 330 Q1030 400 1030 440 L0 440 Q0 400 20 330 Z"/>
-        <!-- Jonas's drawing, very faint, only inside the shape -->
-        <image href="img/jonas-drawing.webp" x="0" y="-90" width="1030" height="1030" preserveAspectRatio="xMidYMin slice"
-               clip-path="url(#shape-clip)" opacity="0.13"/>
+        <path fill="url(#shape-lime)" d="M23.6 440 A500 500 0 0 1 1006.4 440 Z"/>
+        <!-- Jonas's fish drawing, faint, only inside the shape -->
+        <image href="img/fish-ink.webp" x="0" y="32" width="1030" height="735" preserveAspectRatio="xMidYMin slice"
+               clip-path="url(#shape-clip)" opacity="0.2"/>
       </svg>
       <svg class="shape-layer__badge" id="badge" viewBox="0 0 1000 1000">
         <defs><path id="badge-circle" d="M500,500 m-430,0 a430,430 0 1,1 860,0 a430,430 0 1,1 -860,0"/></defs>
@@ -927,9 +930,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=57"></script>
+  <script src="zines.js?v=58"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=57"></script>
+  <script src="order.js?v=58"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -938,6 +941,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=57"></script>
+  <script type="module" src="hero.js?v=58"></script>
 </body>
 </html>

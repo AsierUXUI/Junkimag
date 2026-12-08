@@ -8,7 +8,7 @@ Filenames are lowercase with dashes (no spaces), so they work in URLs.
 | File | What it is |
 | --- | --- |
 | `aaatju-frame.png` | Comic panel, "AATJUUUUU!!!" sneeze |
-| `appl.gif` | Apple core with roots, animated (has a small imgflip watermark, bottom left) |
+| `appl.gif` | Apple core with roots, animated (cropped to 470×470 to drop the imgflip watermark) |
 | `brain.png` | Brain on a black-and-white checkerboard |
 | `brev.png` | Typed letter with a pink "M" (US Letter page) |
 | `click.gif` | "Click Here" handwritten, animated |
