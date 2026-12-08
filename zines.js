@@ -23,7 +23,7 @@
 //   intro         paragraph under the hero (falls back to description)
 //   pages         number of pages, shown in the details table, e.g. 24
 //   size          page size, e.g. '148 × 210 mm' (that's the default)
-//   printing      how it was printed (default: cover in Risograph with its inks, insides on a regular office printer)
+//   printing      how it was printed (default: cover in Risograph with its inks, insides in laser toner)
 //   soon          not out yet: shows this text instead of the price and can't be ordered, e.g. 'Coming soon 😈'
 //   edition       how many editions were printed, e.g. '3 editions' (shows "—" until set)
 //   formats       little round chips in the details table, e.g. ['A5', '24 pp']
