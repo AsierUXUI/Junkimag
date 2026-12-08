@@ -18,7 +18,7 @@ const CONFIG = {
   dent: 0.1,
   haze: 0.4,             // how far the far side fades toward the paper colour
   mobileBend: 0.45,      // ribbon strength on phones
-  scrollDistance: 0.9,   // × gallery width the ribbon travels while the gallery scrolls through the screen
+  scrollDistance: 1,     // × the length of one set of photos the ribbon travels while the gallery scrolls through the screen
   autoSpeed: 28,         // px per second of gentle drift when nobody is touching it (0 = off)
 };
 
@@ -139,7 +139,7 @@ export function createGallery({ root, showPill, onLightbox }) {
   };
   const loader = new THREE.TextureLoader();
 
-  let cards = [], sources = [], W = 0, H = 0, cardH = 0, total = 0;
+  let cards = [], sources = [], W = 0, H = 0, cardH = 0, total = 0, setW = 0, baseN = 0;
   let target = 0, current = 0, vel = 0, hover = -1, visible = false, running = false, token = 0;
   let drag = null, justDragged = false, scrollP = null, paused = false;
 
@@ -156,6 +156,7 @@ export function createGallery({ root, showPill, onLightbox }) {
     let x = 0;
     for (const c of cards) { c.w = cardH * c.aspect; c.left = x; x += c.w + CONFIG.gap; }
     total = x;
+    setW = cards.slice(0, baseN).reduce((t, c) => t + c.w + CONFIG.gap, 0);   // one pass through every photo
   }
 
   // CSS px rect (relative to the section) → plane position/scale in world space
@@ -189,6 +190,7 @@ export function createGallery({ root, showPill, onLightbox }) {
     // fewer photos than ~2.5 screens wide: repeat them so the loop has no gaps
     const base = imgs.map((im, i) => ({ im, i })).filter(o => o.im);
     if (!base.length) return;
+    baseN = base.length;
     let pool = base.slice();
     const estW = () => pool.reduce((s, o) => s + (root.clientHeight * CONFIG.cardHeight) * (o.im.width / o.im.height) + CONFIG.gap, 0);
     while (estW() < root.clientWidth * 2.6 && pool.length < 40) pool = pool.concat(base);
@@ -234,8 +236,9 @@ export function createGallery({ root, showPill, onLightbox }) {
     shared.uLeanA.value = halfW * CONFIG.lean * bend;
 
     let busy = Math.abs(target - current) > 0.05;
+    for (const c of cards) pose(c, wrappedLeft(c));
+    if (busy || drifting) updateHover();
     for (const c of cards) {
-      pose(c, wrappedLeft(c));
       const a = now >= c.born ? 1 : 0;
       c.alpha += (a - c.alpha) * (reduce ? 1 : 0.08);
       c.hover += ((hover >= 0 && cards[hover] === c ? 1 : 0) - c.hover) * (reduce ? 1 : 0.12);
@@ -260,16 +263,63 @@ export function createGallery({ root, showPill, onLightbox }) {
     wake();
   }
 
-  // ── Hit testing (flat rects; the bend is small near the middle) ────
+  // ── Hit testing ────────────────────────────────────────────────────
+  // The cards are drawn bent, banked and leaning (vertex shader above), so hits are
+  // tested against the same shape: each card's outline goes through the same
+  // deformation in JS, is projected to the screen, and the pointer is tested inside it.
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const BANK = -0.16, DIAG = 0.03, REAR_Y = 0.10, REAR_Z = 0.20, VTWIST = 1.6, TAIL = 1.0, SHIFT = -0.2;
+  const _v = new THREE.Vector3();
+  function deform(x, y, z) {
+    const sw = shared.uSheetW.value, sd = shared.uSheetD.value, st = shared.uSheetT.value, P = shared.uSheetP.value, V = shared.uSheetV.value, LA = shared.uLeanA.value;
+    const q = x / Math.max(sw, 1e-4) * st + SHIFT, g = Math.exp(-TAIL * q * q);
+    let a = sw < 1e-3 ? 0 : BANK * ((Math.PI * Math.cos(Math.PI * q) - 2 * TAIL * q * Math.sin(Math.PI * q)) * g) / Math.PI * P;
+    if (V > 1e-3 && sw > 1e-3) { const qe = x / sw; a += VTWIST * V * smooth(0.3, 0.9, Math.abs(qe)) * Math.sign(qe) * P; }
+    const sn = Math.sin(a), cs = Math.cos(a);
+    let yy = y * cs - z * sn, zz = y * sn + z * cs;
+    zz += -sd * Math.sin(Math.PI * q) * g * P;
+    if (sw > 1e-3) {
+      const qw = x / sw, m = 1 - smooth(-1, 0.3, qw), r = clamp(qw, -1, 1);
+      yy += DIAG * x * P + REAR_Y * sw * V * m * P;
+      zz += REAR_Z * sw * V * m * P + LA * r * (1.5 - 0.5 * r * r) * P;
+    }
+    _v.set(x, yy, zz).project(camera);
+    return [(_v.x + 1) / 2 * W, (1 - _v.y) / 2 * H * 1.5 - H * 0.25];   // section px
+  }
+  function outline(c) {
+    const m = c.mesh, pts = [], N = 6;
+    const at = (u, v) => pts.push(deform(m.position.x + (u - 0.5) * m.scale.x, m.position.y + (v - 0.5) * m.scale.y, 0));
+    for (let i = 0; i < N; i++) at(i / N, 1);
+    for (let i = 0; i < N; i++) at(1, 1 - i / N);
+    for (let i = 0; i < N; i++) at(1 - i / N, 0);
+    for (let i = 0; i < N; i++) at(0, i / N);
+    return pts;
+  }
+  function inside(pts, x, y) {
+    let hit = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) hit = !hit;
+    }
+    return hit;
+  }
   function cardAt(clientX, clientY) {
+    if (!W || !H) return -1;
     const r = root.getBoundingClientRect();
-    const x = clientX - r.left, y = clientY - r.top, top = (H - cardH) / 2;
-    if (y < top || y > top + cardH) return -1;
-    for (let k = 0; k < cards.length; k++) {
-      const l = wrappedLeft(cards[k]);
-      if (x >= l && x <= l + cards[k].w) return k;
+    const x = clientX - r.left, y = clientY - r.top;
+    for (let k = cards.length - 1; k >= 0; k--) {
+      const c = cards[k], l = wrappedLeft(c);
+      if (l + c.w < -W * 0.3 || l > W * 1.3) continue;   // well off screen
+      if (inside(outline(c), x, y)) return k;
     }
     return -1;
+  }
+  // the pointer, so hover can be re-checked while the ribbon moves under a still mouse
+  const ptr = { x: 0, y: 0, in: false };
+  function updateHover() {
+    if (!ptr.in || drag || !finePointer) return;
+    const h = cardAt(ptr.x, ptr.y);
+    if (h !== hover) { hover = h; showPill(h >= 0 ? 'View' : 'Drag'); }
   }
 
   // ── Input ──────────────────────────────────────────────────────────
@@ -290,7 +340,8 @@ export function createGallery({ root, showPill, onLightbox }) {
       }
       return;
     }
-    if (!finePointer || !root.contains(e.target)) return;
+    if (!finePointer || !root.contains(e.target)) { ptr.in = false; return; }
+    ptr.x = e.clientX; ptr.y = e.clientY; ptr.in = true;
     const h = cardAt(e.clientX, e.clientY);
     if (h !== hover) { hover = h; wake(); }
     showPill(h >= 0 ? 'View' : 'Drag');
@@ -304,7 +355,7 @@ export function createGallery({ root, showPill, onLightbox }) {
   };
   addEventListener('pointerup', end);
   addEventListener('pointercancel', end);
-  root.addEventListener('pointerleave', () => { hover = -1; wake(); showPill(null); });
+  root.addEventListener('pointerleave', () => { ptr.in = false; hover = -1; wake(); showPill(null); });
   root.addEventListener('click', e => {
     if (justDragged) return;
     const k = cardAt(e.clientX, e.clientY);
@@ -326,7 +377,8 @@ export function createGallery({ root, showPill, onLightbox }) {
     if (scrollP === null) { scrollP = p; return; }
     const d = p - scrollP; scrollP = p;
     if (Math.abs(d) < 1e-5 || !W) return;
-    target += d * W * CONFIG.scrollDistance;
+    // scrolling past the gallery runs the ribbon through every photo once
+    target += d * Math.max(W * 0.9, setW - W * 0.35) * CONFIG.scrollDistance;
     wake();
   }
   function setPaused(on) { paused = on; wake(); }

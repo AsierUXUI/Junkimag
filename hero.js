@@ -479,9 +479,18 @@ function init() {
     _qz.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -CONFIG.detailTilt * DEG * Math.sin(p * Math.PI / 2));
     // and it keeps turning slowly on its own (a full turn every ~20 s), scroll or not
     const idle = idleAngle;
-    _q.setFromEuler(_e.set(detailTilt.x, p * Math.PI * 2 + detailTilt.y + extraSpin + idle + userSpin - coverOpen * 0.4, 0));   // turns its open edge a little toward you to show the inside
+    // hovered, it faces you and opens a little; it turns its open edge slightly toward you
+    // (the centring and fit below only matter if it opens past 90°)
+    const o = easeOpen(coverOpen), A = 0.9 * o;   // matches OPEN_ANGLE in zine-mesh.js
+    const spreadYaw = 0.45;   // a slight turn of the open edge toward you, so you can see in
+    _q.setFromEuler(_e.set(detailTilt.x * (1 - o), p * Math.PI * 2 + detailTilt.y * (1 - o) + extraSpin + idle + userSpin - spreadYaw * o, 0));
     _q.premultiply(_qz);
-    _s.setScalar(h * k / ZH);
+    const openW = Math.max(ZW, ZW / 2 - (-ZW / 2 + ZW * Math.cos(A)));            // width of the open zine
+    const fit = Math.min(1, box.width / (h * openW / ZH) * 0.92);
+    _s.setScalar(h * k / ZH * (1 + (fit - 1) * o));
+    // centre of the open spread, in the zine's own units, moved onto the slot centre
+    const cxLocal = Math.min(0, ZW * Math.cos(A)) / 2;
+    _p.sub(new THREE.Vector3(cxLocal, 0, 0).multiply(_s).applyQuaternion(_q));
     return out.compose(_p, _q, _s);
   }
 
