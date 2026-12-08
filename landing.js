@@ -5,7 +5,7 @@
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function createLanding({ root, jump = y => scrollTo(0, y), onScrolledIn = () => {}, onSection = () => {} }) {
+export function createLanding({ root, jump = y => scrollTo(0, y), glide = (y, dur) => scrollTo({ top: y, behavior: 'smooth' }), onScrolledIn = () => {}, onSection = () => {} }) {
   const canvas = root.querySelector('#eye');
   const inks = root.querySelectorAll('.mark__ink');
   const track = document.getElementById('landing-track');
@@ -36,6 +36,7 @@ export function createLanding({ root, jump = y => scrollTo(0, y), onScrolledIn =
     scrollMorph = Math.min(1, Math.max(0, (progress - DIVE_END) / (HILL_END - DIVE_END)));
     document.documentElement.style.setProperty('--hill', scrollMorph.toFixed(3));
     root.style.setProperty('--p', dive.toFixed(3));
+    root.style.setProperty('--enter-pe', dive < 0.15 ? 'auto' : 'none');
     root.style.setProperty('--mark-s', (1 + dive * 1.6).toFixed(3));
     root.style.setProperty('--mark-o', Math.max(0, 1 - dive * 2.2).toFixed(3));
     // the nav follows: once the hill is taking shape, we're in the zines
@@ -45,6 +46,14 @@ export function createLanding({ root, jump = y => scrollTo(0, y), onScrolledIn =
     if (progress < 0.97) handedOff = false;
   }
   addEventListener('scroll', onScroll, { passive: true });
+
+  // "Enter the mind": glide through the whole dive and into the zines
+  const enterBtn = root.querySelector('#enter-mind');
+  if (enterBtn) enterBtn.addEventListener('click', () => {
+    if (reduce) { onScrolledIn(); return; }
+    const max = Math.max(1, track.offsetHeight - innerHeight);
+    glide(max, 3.2);
+  });
 
   // ── The drawing (WebGL2) ────────────────────────────────────────────
   let draw = () => {};
