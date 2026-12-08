@@ -292,5 +292,5 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
     jumpTop();
   }
 
-  return { show, hide, tick, scroll, heroButtonBottom, pageScroll, get zine() { return current; } };
+  return { show, hide, tick, scroll, heroButtonBottom, pageScroll, read: () => current && reader.open(current), get zine() { return current; } };
 }

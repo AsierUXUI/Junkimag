@@ -406,6 +406,7 @@ function init() {
 
     // zines on their way into / out of / sitting in the detail view
     gallery.updateMatrixWorld(true);
+    if (mode === 'detail' && !slotDrag && Math.abs(userVel) > 1e-4) { userSpin += userVel * dt; userVel *= Math.exp(-2.2 * dt); }
     if (mode === 'detail' && !coarse && !reduce) {
       detailTilt.x += (pointer.ny * 0.06 - detailTilt.x) * damp(5, dt);
       detailTilt.y += (pointer.nx * 0.08 - detailTilt.y) * damp(5, dt);
@@ -440,6 +441,8 @@ function init() {
   // offsetVh moves it down (in viewport heights) for entering/leaving.
   const zineSlot = $('zine-slot');
   let detailSince = 0;   // clock time the zine page opened (the idle spin starts from there)
+  // you can also grab it and spin it by hand; it coasts to a stop and the idle turn carries on
+  let userSpin = 0, userVel = 0, slotDrag = null;
   function detailPose(sy, out, offsetVh = 0, extraSpin = 0) {
     const W = innerWidth, H = innerHeight;
     const r = zineSlot.getBoundingClientRect();
@@ -453,7 +456,7 @@ function init() {
     _qz.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -CONFIG.detailTilt * DEG * Math.sin(p * Math.PI / 2));
     // and it keeps turning slowly on its own (a full turn every ~20 s), scroll or not
     const idle = reduce ? 0 : Math.max(0, clock - detailSince) * CONFIG.detailIdleSpin;
-    _q.setFromEuler(_e.set(detailTilt.x, p * Math.PI * 2 + detailTilt.y + extraSpin + idle, 0));
+    _q.setFromEuler(_e.set(detailTilt.x, p * Math.PI * 2 + detailTilt.y + extraSpin + idle + userSpin, 0));
     _q.premultiply(_qz);
     _s.setScalar(h * k / ZH);
     return out.compose(_p, _q, _s);
@@ -701,7 +704,7 @@ function init() {
   function showPill(text) {
     if (coarse) return;
     pill.classList.toggle('is-visible', !!text);
-    if (text) { pillText.textContent = text; pill.classList.toggle('is-peep', text === 'Peep this'); }
+    if (text) { pillText.textContent = text; pill.classList.toggle('is-peep', text === 'Peep this'); pill.classList.toggle('is-read', text === 'Read this zine'); }
   }
   addEventListener('pointermove', e => {
     pointer.x = e.clientX; pointer.y = e.clientY;
@@ -777,6 +780,38 @@ function init() {
   hero.addEventListener('pointercancel', endPointer);
   hero.addEventListener('pointerleave', e => { if (!drag) { hovered = null; setPill(null); hero.classList.remove('is-hovering'); } });
 
+  // ── The zine on its page: drag to spin it, click to read it ────────
+  const slotPill = () => (ZINES[detailIndex]?.read ? 'Read this zine' : 'Drag to spin');
+  zineSlot.addEventListener('pointerenter', () => { if (mode === 'detail' && !slotDrag) showPill(slotPill()); });
+  zineSlot.addEventListener('pointerleave', () => { if (!slotDrag) showPill(null); });
+  zineSlot.addEventListener('pointerdown', e => {
+    if (mode !== 'detail' || e.button > 0) return;
+    slotDrag = { x0: e.clientX, start: userSpin, moved: false, lastX: e.clientX, lastT: performance.now(), vel: 0 };
+    userVel = 0;
+    zineSlot.setPointerCapture(e.pointerId);
+  });
+  zineSlot.addEventListener('pointermove', e => {
+    if (!slotDrag) return;
+    const dx = e.clientX - slotDrag.x0, now = performance.now();
+    if (!slotDrag.moved && Math.abs(dx) > 5) { slotDrag.moved = true; zineSlot.classList.add('is-grabbing'); showPill(null); }
+    if (!slotDrag.moved) return;
+    userSpin = slotDrag.start + dx * 0.012;
+    const dt = Math.max(1, now - slotDrag.lastT);
+    slotDrag.vel = (e.clientX - slotDrag.lastX) * 0.012 / (dt / 1000);
+    slotDrag.lastX = e.clientX; slotDrag.lastT = now;
+    dirty = true;
+  });
+  const endSlotDrag = e => {
+    if (!slotDrag) return;
+    const d = slotDrag; slotDrag = null;
+    zineSlot.classList.remove('is-grabbing');
+    if (d.moved) { userVel = performance.now() - d.lastT < 100 ? clamp(d.vel, -14, 14) : 0; }
+    else if (e.type === 'pointerup' && ZINES[detailIndex]?.read) { showPill(null); detail.read(); return; }
+    if (e.type === 'pointerup' && zineSlot.matches(':hover')) showPill(slotPill());
+  };
+  zineSlot.addEventListener('pointerup', endSlotDrag);
+  zineSlot.addEventListener('pointercancel', endSlotDrag);
+
   // ── Open / close a zine (no page load) ─────────────────────────────
   const detail = createDetailView({
     zines: ZINES,
@@ -794,7 +829,7 @@ function init() {
     hovered = null; setPill(null); hero.classList.remove('is-hovering', 'is-grabbing'); drag = null; swipe = null;
     gallery.updateMatrixWorld(true);
     const from = fromBelow ? detailPose(0, new THREE.Matrix4(), 0.7) : currentWorld(it);
-    mode = 'detail'; detailIndex = index; detailSince = clock;
+    mode = 'detail'; detailIndex = index; detailSince = clock; userSpin = 0; userVel = 0;
     it.spin = 0; it.spinVel = 0;
     it.override = { kind: 'detail', from, start: clock, dur: reduce ? 0 : CONFIG.openDuration };
     if (push) history.pushState({ zine: ZINES[index].slug }, '', detailUrl(ZINES[index]));
@@ -828,7 +863,7 @@ function init() {
     const it = items[index];
     if (!it.loaded) loadTextures(it);
     target = index; x = index; v = 0;
-    detailIndex = index; detailSince = clock + 0.15;
+    detailIndex = index; detailSince = clock + 0.15; userSpin = 0; userVel = 0;
     it.spin = 0; it.spinVel = 0;
     it.override = { kind: 'detail', from: detailPose(0, new THREE.Matrix4(), 0.9), start: clock + (reduce ? 0 : 0.15), dur: reduce ? 0 : CONFIG.openDuration };
     history.pushState({ zine: ZINES[index].slug }, '', detailUrl(ZINES[index]));
