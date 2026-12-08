@@ -49,8 +49,8 @@ const CONFIG = {
   preloadSpin: 1.1, preloadRiseFrom: 3, preloadRiseDepth: 0.7, preloadFanDuration: 1.15, preloadStagger: 0.07,
   // opening a zine: the others drop back out of view, the chosen one moves into the detail hero
   // Home ↔ Zines: the row slides in from / out to the right (gallery units)
-  slideDistance: 11, slideInTime: 1.15, slideOutTime: 0.75, slideStagger: 0.06,
-  openDuration: 1.1, closeDuration: 0.9, othersRecede: 4, othersDrop: 2.5, othersRate: 4, othersOpenRate: 11, othersHideAt: 0.45,
+  slideDistance: 11, slideInTime: 0.8, slideOutTime: 0.5, slideStagger: 0.04,
+  openDuration: 0.8, closeDuration: 0.65, othersRecede: 4, othersDrop: 2.5, othersRate: 4, othersOpenRate: 11, othersHideAt: 0.45,
   // detail hero choreography (scroll-driven)
   detailScrollRange: 0.45, detailRise: 0.24, detailTilt: 20,
   detailScaleFrom: 1.25, detailScaleTo: 0.8, detailMobileScaleFrom: 1.1, detailMobileScaleTo: 0.75, detailMobileRestTop: 0.52, detailMobileGap: 36,
@@ -979,18 +979,18 @@ function init() {
     const io = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     if (toAbout) {
       // out of the carousel's hill, or up from below
-      await wipeTo(mode === 'home' ? 'hill' : 'below', 'full', 0.42, io);
+      await wipeTo(mode === 'home' ? 'hill' : 'below', 'full', 0.3, io);
       switchView(view, opts); scrollTo(0, 0);
-      await wipeTo('full', 'above', 0.42, easeCubicIn);
+      await wipeTo('full', 'above', 0.3, easeCubicIn);
     } else {
-      await wipeTo('below', 'full', 0.4, io);
+      await wipeTo('below', 'full', 0.28, io);
       switchView(view, opts); scrollTo(0, 0);
       if (mode === 'home') {
         // sink back into the hill, then let the real hill take over
-        await wipeTo('full', 'hill', 0.5, io);
-        wipeEl.style.transition = 'opacity .2s'; wipeEl.style.opacity = 0;
-        await new Promise(r => setTimeout(r, 200)); wipeEl.style.transition = '';
-      } else await wipeTo('full', 'above', 0.42, easeCubicIn);
+        await wipeTo('full', 'hill', 0.36, io);
+        wipeEl.style.transition = 'opacity .15s'; wipeEl.style.opacity = 0;
+        await new Promise(r => setTimeout(r, 150)); wipeEl.style.transition = '';
+      } else await wipeTo('full', 'above', 0.3, easeCubicIn);
     }
     wipeEl.classList.remove('is-on');
     wiping = false;

@@ -297,14 +297,14 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
       root.classList.add('is-on');
       document.documentElement.style.setProperty('--hill-in', fromHill ? '1' : '0');
       setProgress(fromHill ? 1 : 0);
-      if (fromHill) animateZoom(0, 2.4);
+      if (fromHill) animateZoom(0, 1.4);
       if (!reduce && !boilTimer) boilTimer = setInterval(boil, 100);
       if (!wasActive) rafId = requestAnimationFrame(loop);
     },
     // click: dive into the eye and close into the hill, then call done
     zoomIn(done) {
       if (!active) { done && done(); return; }
-      animateZoom(1, 2.6, done);
+      animateZoom(1, 1.5, done);
     },
     // shrink into the carousel's hill, then step away
     leaveIntoHill(done) {
