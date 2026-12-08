@@ -20,15 +20,15 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=56",
-        "./detail.js": "./detail.js?v=56",
-        "./covers.js": "./covers.js?v=56",
-        "./zine-mesh.js": "./zine-mesh.js?v=56",
-        "./wheel-steps.js": "./wheel-steps.js?v=56",
-        "./trail.js": "./trail.js?v=56",
-        "./gallery.js": "./gallery.js?v=56",
-        "./landing.js": "./landing.js?v=56",
-        "./reader.js": "./reader.js?v=56"
+        "./hero.js": "./hero.js?v=57",
+        "./detail.js": "./detail.js?v=57",
+        "./covers.js": "./covers.js?v=57",
+        "./zine-mesh.js": "./zine-mesh.js?v=57",
+        "./wheel-steps.js": "./wheel-steps.js?v=57",
+        "./trail.js": "./trail.js?v=57",
+        "./gallery.js": "./gallery.js?v=57",
+        "./landing.js": "./landing.js?v=57",
+        "./reader.js": "./reader.js?v=57"
       }
     }
   </script>
@@ -259,6 +259,9 @@
     .cursor-pill.is-peep .cursor-pill__inner::before {
       width: 16px; height: 16px; transform: none; -webkit-mask: url(img/icons/pixel/interface-essential-view-eye.svg) center / contain no-repeat; mask: url(img/icons/pixel/interface-essential-view-eye.svg) center / contain no-repeat;
     }
+    .cursor-pill.is-read .cursor-pill__inner::before {
+      width: 16px; height: 16px; transform: none; -webkit-mask: url(img/icons/pixel/content-files-open-book.svg) center / contain no-repeat; mask: url(img/icons/pixel/content-files-open-book.svg) center / contain no-repeat;
+    }
     .cursor-pill.is-visible .cursor-pill__inner { transform: translate(18px, -16px) scale(1); opacity: 1; }
     @media (hover: none) { .cursor-pill { display: none; } }
 
@@ -347,7 +350,8 @@
       text-transform: uppercase; color: var(--pink); text-wrap: balance;
     }
     .zhero__desc { grid-area: desc; font-size: clamp(16px, 1.35vw, 21px); line-height: 1.4; letter-spacing: -0.02em; max-width: 34em; margin: 0 0 32px; }
-    .zhero__zine { grid-area: zine; height: min(60vh, 42vw); align-self: center; pointer-events: none; position: relative; }
+    .zhero__zine { grid-area: zine; height: min(60vh, 42vw); align-self: center; position: relative; cursor: grab; touch-action: pan-y; }
+    .zhero__zine.is-grabbing { cursor: grabbing; }
     /* a riso halftone "sun" behind the zine, in its two inks, printed slightly out of register */
     .zhero__zine::before, .zhero__zine::after {
       content: ''; position: absolute; left: 50%; top: 50%; height: 118%; aspect-ratio: 1; z-index: 0;
@@ -923,9 +927,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=56"></script>
+  <script src="zines.js?v=57"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=56"></script>
+  <script src="order.js?v=57"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -934,6 +938,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=56"></script>
+  <script type="module" src="hero.js?v=57"></script>
 </body>
 </html>
