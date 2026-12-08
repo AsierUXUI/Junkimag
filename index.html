@@ -7,6 +7,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
   <link rel="icon" type="image/png" sizes="512x512" href="img/icon-512.png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preload" as="image" href="img/falling-guy.webp">
   <meta name="description" content="Junki Magazine: zines. Scroll through the issues and order a copy.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,14 +20,14 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=48",
-        "./detail.js": "./detail.js?v=48",
-        "./covers.js": "./covers.js?v=48",
-        "./zine-mesh.js": "./zine-mesh.js?v=48",
-        "./wheel-steps.js": "./wheel-steps.js?v=48",
-        "./trail.js": "./trail.js?v=48",
-        "./gallery.js": "./gallery.js?v=48",
-        "./landing.js": "./landing.js?v=48"
+        "./hero.js": "./hero.js?v=49",
+        "./detail.js": "./detail.js?v=49",
+        "./covers.js": "./covers.js?v=49",
+        "./zine-mesh.js": "./zine-mesh.js?v=49",
+        "./wheel-steps.js": "./wheel-steps.js?v=49",
+        "./trail.js": "./trail.js?v=49",
+        "./gallery.js": "./gallery.js?v=49",
+        "./landing.js": "./landing.js?v=49"
       }
     }
   </script>
@@ -263,11 +264,18 @@
     /* ── Preloader ── */
     .preloader { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
     .preloader__bg { position: absolute; inset: 0; background: var(--paper); }
-    .preloader__count {
-      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      font-family: var(--display); font-weight: 800; font-size: 9vw; line-height: 1;
-      letter-spacing: -0.04em; color: var(--pink);
+    /* the guy falling into the eyes (Jonas's mikegif), with the percentage under him */
+    .preloader__fall {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -56%);
+      width: min(300px, 62vw); height: auto; display: block;
     }
+    .preloader__count {
+      position: absolute; left: 50%; top: calc(50% + min(150px, 31vw) + 6px); transform: translateX(-50%);
+      font-family: var(--label); font-size: 12px; letter-spacing: .24em; text-transform: uppercase;
+      color: var(--ink); white-space: nowrap;
+    }
+    .preloader__count b { color: var(--pink); font-weight: 400; }
+    .preloader.is-revealing .preloader__fall { opacity: 0; }
     .preloader__panel {
       position: absolute; inset: 0; background: var(--pink); transform: translateY(100%);
       transition: transform .6s cubic-bezier(0.65, 0, 0.35, 1);
@@ -720,7 +728,8 @@
 <body>
   <div class="preloader" id="preloader" aria-hidden="true">
     <div class="preloader__bg"></div>
-    <div class="preloader__count" id="preloader-count">0%</div>
+    <img class="preloader__fall" src="img/falling-guy.webp" alt="" width="360" height="345">
+    <div class="preloader__count">Falling in <b id="preloader-count">0%</b></div>
     <div class="preloader__panel"></div>
   </div>
 
@@ -880,9 +889,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=48"></script>
+  <script src="zines.js?v=49"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=48"></script>
+  <script src="order.js?v=49"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -891,6 +900,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=48"></script>
+  <script type="module" src="hero.js?v=49"></script>
 </body>
 </html>
