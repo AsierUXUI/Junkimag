@@ -8,7 +8,12 @@
   // ── Settings: change these ───────────────────────────────────────────
   var POSTAGE = 2.5;       // placeholder flat postage per order, in euros. 0 = free.
   var POSTAGE_DKK = 19;    // the same postage in Danish kroner
-  var PAYMENT_METHODS = ['Bizum', 'Bank transfer', 'PayPal'];
+  // logo: shown instead of the name in the choice (paths relative to the page)
+  var PAYMENT_METHODS = [
+    { value: 'MobilePay', logo: 'img/pay/mobilepay.png', logoH: 32 },   // its tall phone icon makes the word small, so it gets more height
+    { value: 'PayPal', logo: 'img/pay/paypal.png', logoH: 21 },
+    { value: 'Bank transfer' },
+  ];
   var PICKUP_NOTE = "We'll email you to arrange a time and place.";   // placeholder
   var MAX_QTY = 10;
   var CONTACT_EMAIL = 'junkimagazine@comic.com';   // shown if an order fails to send
@@ -24,7 +29,7 @@
   //      {{order_summary}} {{total}}
   //    Template 2, automatic reply TO THE BUYER. Set its "To Email" to {{customer_email}}.
   //      Thank them, repeat {{order_summary}}, then write the payment details for
-  //      each method you accept (Bizum number, IBAN, PayPal address) and ask them
+  //      each method you accept (MobilePay number, IBAN, PayPal address) and ask them
   //      to put their name in the payment note.
   // 4. Account → API Keys → copy your Public Key
   // Then replace the four placeholder strings below.
@@ -99,6 +104,21 @@
     .order-done .order-summary { margin-bottom: 20px; }
     .order-done button { width: 100%; padding: 14px; border: 1px solid #111; border-radius: 500px; background: transparent; cursor: pointer;
       font-family: 'Space Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
+    .order-modal .choices--pay .choice { justify-content: center; min-height: 50px; }
+    .order-modal .choice-logo { display: block; height: 22px; width: auto; max-width: 100%; object-fit: contain; object-position: left center; }
+    /* centred when it fits, scrolls when it doesn't */
+    .order-modal { margin: auto 0; }
+    /* desktop: two columns, so the whole order (and Send) fits on screen */
+    @media (min-width: 880px) {
+      .order-overlay { padding: 24px; }
+      .order-modal { max-width: 940px; padding: 32px 36px 28px; }
+      .order-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+      .order-col > fieldset:first-child { margin-top: 10px; }
+      .order-modal .sub { margin-bottom: 4px; }
+      .order-modal textarea { min-height: 64px; }
+      .order-modal #order-notes { min-height: 52px; }
+      .order-summary { margin-top: 16px; }
+    }
     @media (max-width: 480px) { .order-modal { padding: 26px 18px 22px; } .order-modal .row { grid-template-columns: 1fr 96px; } }
   `;
 
@@ -108,7 +128,8 @@
   function radios(name, items) {
     return items.map(function (it, i) {
       return '<label class="choice"><input type="radio" name="' + name + '" value="' + esc(it.value) + '"' + (i === 0 ? ' checked' : '') + ' required>' +
-        '<span>' + esc(it.label) + '</span>' + (it.hint ? '<small>' + esc(it.hint) + '</small>' : '') + '</label>';
+        (it.logo ? '<img class="choice-logo" src="' + esc(it.logo) + '" alt="' + esc(it.label) + '"' + (it.logoH ? ' style="height:' + it.logoH + 'px"' : '') + '>' : '<span>' + esc(it.label) + '</span>') +
+        (it.hint ? '<small>' + esc(it.hint) + '</small>' : '') + '</label>';
     }).join('');
   }
 
@@ -119,6 +140,8 @@
         <h2 id="order-title">Order a copy</h2>
         <p class="sub">Nothing to pay yet. Send your order and we'll email you how to pay.</p>
         <form novalidate>
+         <div class="order-cols">
+          <div class="order-col">
           <fieldset>
             <legend>Your zine</legend>
             <div class="row">
@@ -142,9 +165,11 @@
 
           <fieldset>
             <legend>How you'd like to pay</legend>
-            <div class="choices">${radios('payment_method', PAYMENT_METHODS.map(function (m) { return { value: m, label: m }; }))}</div>
+            <div class="choices choices--pay">${radios('payment_method', PAYMENT_METHODS.map(function (m) { return { value: m.value, label: m.value, logo: m.logo, logoH: m.logoH }; }))}</div>
           </fieldset>
 
+          </div>
+          <div class="order-col">
           <fieldset>
             <legend>Your details</legend>
             <label class="lbl" for="order-name" style="margin-top:0;clear:both">Name</label>
@@ -159,6 +184,8 @@
           <button type="submit">Send order</button>
           <p class="fine">We'll reply by email with payment details.</p>
           <div class="order-status" role="alert" hidden></div>
+          </div>
+         </div>
         </form>
       </div>
       <div class="order-done" hidden>
