@@ -975,9 +975,12 @@ function init() {
   const aboutEl = $('about'), wipeEl = $('wipe');
   aboutEl.querySelectorAll(':is(h1, .lead, .crew .label, .crew__list li, .crew__note, .row, .credits)')
     .forEach((el, i) => el.style.setProperty('--i', i));
-  const hillD = document.querySelector('#shape path[fill]').getAttribute('d');
-  const hillNums = hillD.match(/-?[\d.]+/g).map(Number);
-  const hillCmds = hillD.replace(/-?[\d.]+/g, '#');
+  // the hill is a circle arc (centre 515, 532, radius 500 in its SVG units): sampled into points
+  // so the wipe can stretch it, plus the two bottom corners
+  const hillNums = [];
+  { const a0 = Math.asin(92 / 500);   // the arc meets the shape's bottom (y 440) at this angle
+    for (let i = 0; i <= 24; i++) { const a = Math.PI - a0 - (Math.PI - 2 * a0) * i / 24; hillNums.push(515 + 500 * Math.cos(a), 532 - 500 * Math.sin(a)); } }
+  const hillCmds = 'M# #' + ' L# #'.repeat(hillNums.length / 2 - 1) + ' Z';
   // the hill's outline in screen px: where it sits ('hill'), blown up past the
   // screen edges ('full'), or that big shape parked just below / above the screen
   function wipePts(state) {
@@ -987,7 +990,7 @@ function init() {
       const ox = r.left + (r.width - 1030 * k) / 2;
       for (let i = 0; i < hillNums.length; i += 2) {
         const y = r.top + hillNums[i + 1] * k;
-        out.push(ox + hillNums[i] * k, hillNums[i + 1] >= 440 ? Math.max(y, H + 2) : y);
+        out.push(ox + hillNums[i] * k, hillNums[i + 1] >= 439.5 ? Math.max(y, H + 2) : y);
       }
       return out;
     }
