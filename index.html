@@ -19,14 +19,14 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=47",
-        "./detail.js": "./detail.js?v=47",
-        "./covers.js": "./covers.js?v=47",
-        "./zine-mesh.js": "./zine-mesh.js?v=47",
-        "./wheel-steps.js": "./wheel-steps.js?v=47",
-        "./trail.js": "./trail.js?v=47",
-        "./gallery.js": "./gallery.js?v=47",
-        "./landing.js": "./landing.js?v=47"
+        "./hero.js": "./hero.js?v=48",
+        "./detail.js": "./detail.js?v=48",
+        "./covers.js": "./covers.js?v=48",
+        "./zine-mesh.js": "./zine-mesh.js?v=48",
+        "./wheel-steps.js": "./wheel-steps.js?v=48",
+        "./trail.js": "./trail.js?v=48",
+        "./gallery.js": "./gallery.js?v=48",
+        "./landing.js": "./landing.js?v=48"
       }
     }
   </script>
@@ -569,6 +569,7 @@
       opacity: 0 !important; transition: opacity .35s var(--ease-io);
     }
     #landing.is-snap, #landing.is-snap * { transition: none !important; }
+    #landing.is-quick { transition: opacity .28s var(--ease-io), visibility 0s .28s; }
     .is-morphing .stage-gl { opacity: 1 !important; transition: none; }
     /* over the drawing: a soft paper fade behind the (standard) nav */
     .is-landing .site-header::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 110px; pointer-events: none;
@@ -879,9 +880,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=47"></script>
+  <script src="zines.js?v=48"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=47"></script>
+  <script src="order.js?v=48"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -890,6 +891,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=47"></script>
+  <script type="module" src="hero.js?v=48"></script>
 </body>
 </html>

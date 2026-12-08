@@ -44,13 +44,15 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
     onSection(scrollMorph > 0.35 ? 'zines' : 'landing');
   }
   const easeSine = k => 0.5 - Math.cos(Math.PI * k) / 2;
-  function animateZoom(to, dur, done) {
-    zoom = { from: progress, to, start: performance.now(), dur: reduce || !gl ? 0.001 : dur, done };
+  function animateZoom(to, dur, done, ease = easeSine) {
+    zoom = { from: progress, to, start: performance.now(), dur: reduce || !gl ? 0.001 : dur, done, ease };
   }
+  const easeIn = k => k * k * k;                       // rushes in
+  const easeOut = k => 1 - Math.pow(1 - k, 3);         // pulls back out and settles
   function stepZoom(now) {
     if (!zoom) return;
     const k = Math.min(1, (now - zoom.start) / (zoom.dur * 1000));
-    setProgress(zoom.from + (zoom.to - zoom.from) * easeSine(k));
+    setProgress(zoom.from + (zoom.to - zoom.from) * zoom.ease(k));
     if (k >= 1) { const done = zoom.done; zoom = null; done && done(); }
   }
 
@@ -300,24 +302,29 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
   }
 
   return {
-    // fromHill: arrive from the zines — start as the hill and zoom back out to the logo
-    show({ fromHill = false } = {}) {
-      if (active && !fromHill) return;
+    // zoomOut: arrive from the zines — start deep inside the eye and pull back out to the logo
+    show({ zoomOut = false } = {}) {
+      if (active && !zoomOut) return;
       const wasActive = active;
       active = true; zoom = null; morph = 0; morphAnim = null;
-      // under the zines while they slide away; words hidden at once (no fade-out flash)
-      if (fromHill) { root.classList.add('is-morph', 'is-snap'); void root.offsetWidth; root.classList.remove('is-snap'); }
+      root.classList.remove('is-morph'); root.classList.toggle('is-quick', zoomOut);
       root.classList.add('is-on');
-      document.documentElement.style.setProperty('--hill-in', fromHill ? '1' : '0');
-      setProgress(fromHill ? 1 : 0);
-      if (fromHill) animateZoom(0, 1.4);
+      document.documentElement.style.setProperty('--hill-in', '0');
+      setProgress(zoomOut ? DIVE_END : 0);
+      if (zoomOut) animateZoom(0, 0.9, null, easeOut);
       if (!reduce && !boilTimer) boilTimer = setInterval(boil, 100);
       if (!wasActive) rafId = requestAnimationFrame(loop);
     },
-    // click: dive into the eye and close into the hill, then call done
+    // click: a quick dive into the eye, then call done (the landing then fades away fast)
     zoomIn(done) {
       if (!active) { done && done(); return; }
-      animateZoom(1, 1.5, done);
+      animateZoom(DIVE_END, 0.5, done, easeIn);
+    },
+    // fade out fast, still zoomed in, while the zines come in underneath
+    leaveQuick() {
+      if (!active) return;
+      root.classList.add('is-quick');
+      this.hide();
     },
     // shrink into the carousel's hill, then step away
     leaveIntoHill(done) {

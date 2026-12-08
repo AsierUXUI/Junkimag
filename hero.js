@@ -49,7 +49,7 @@ const CONFIG = {
   preloadSpin: 1.1, preloadRiseFrom: 3, preloadRiseDepth: 0.7, preloadFanDuration: 1.15, preloadStagger: 0.07,
   // opening a zine: the others drop back out of view, the chosen one moves into the detail hero
   // Home ↔ Zines: the row slides in from / out to the right (gallery units)
-  slideDistance: 11, slideInTime: 0.8, slideOutTime: 0.5, slideStagger: 0.04,
+  slideDistance: 11, slideInTime: 0.6, slideOutTime: 0.45, slideStagger: 0.03,
   openDuration: 0.8, closeDuration: 0.65, othersRecede: 4, othersDrop: 2.5, othersRate: 4, othersOpenRate: 11, othersHideAt: 0.45,
   // detail hero choreography (scroll-driven)
   detailScrollRange: 0.45, detailRise: 0.24, detailTilt: 20,
@@ -844,6 +844,7 @@ function init() {
   // ── Views: Home (landing) / Zines (carousel) / a zine / About ────────
   const html = document.documentElement;
   const landing = createLanding({ root: $('landing'), onEnter: () => { if (mode === 'landing') go('zines'); }, onSection: v => { if (mode === 'landing') updateNav(v); } });
+  const DIVE_DONE = 0.44;   // landing progress once the dive into the eye is done
   let zooming = false;   // Home → Zines zoom playing
   const TITLES = { landing: 'Junki Magazine', home: 'Zines — Junki Magazine', about: 'About — Junki Magazine' };
   const viewOf = m => (m === 'home' || m === 'detail' ? 'zines' : m);
@@ -895,14 +896,14 @@ function init() {
       if (mode === 'detail') { closeDetail({ push }); return; }
       const fromHome = mode === 'landing', fromAbout = mode === 'about';
       // Home → Zines: first play the zoom (into the eye, paper closing in to the hill), then switch
-      if (fromHome && !reduce && landing.progress < 0.99) {
+      if (fromHome && !reduce && landing.progress < DIVE_DONE) {
         if (zooming) return;
         zooming = true; updateNav('zines');
         landing.zoomIn(() => { if (zooming && mode === 'landing') { zooming = false; switchView('zines', { push }); } });
         return;
       }
-      // Home → Zines: the drawing shrinks into the lime hill while the zines slide in
-      if (fromHome) landing.leaveIntoHill();
+      // Home → Zines: the zoomed-in drawing fades away fast while the zines slide in
+      if (fromHome) landing.leaveQuick();
       leavePage({ keepLanding: fromHome });
       mode = 'home';
       if (push) history.pushState({}, '', viewUrl('zines'));
@@ -914,12 +915,12 @@ function init() {
       const hillToHome = view === 'landing' && mode === 'home' && introStart >= 0 && !reduce;
       dropDetail();
       leavePage();
-      if (hillToHome) { html.classList.add('is-morphing'); slide = { dir: -1, start: clock }; setPill(null); }
+      if (hillToHome) { slide = { dir: -1, start: clock }; setPill(null); }
       mode = view;
       html.classList.add(view === 'landing' ? 'is-landing' : 'is-about');
       if (view === 'about') { aboutEl.classList.remove('is-reveal'); void aboutEl.offsetWidth; aboutEl.classList.add('is-reveal'); }
       detail.pageScroll(view === 'about');   // Home doesn't scroll
-      if (view === 'landing') landing.show({ fromHill: hillToHome });
+      if (view === 'landing') landing.show({ zoomOut: hillToHome });
       setPill(null);
       if (push) history.pushState({}, '', viewUrl(view));
     }
