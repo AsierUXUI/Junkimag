@@ -88,19 +88,27 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
     document.title = `${zine.title} — Junki Magazine`;
     const inkA = zine.inks?.[0] || '#FF48B0';
     root.style.setProperty('--ink-a', inkA);
+    root.style.setProperty('--ink-b', zine.inks?.[1] || '#0078BF');
     root.style.setProperty('--tint', `color-mix(in srgb, ${inkA} 18%, #F2F0EB)`);
 
     titleEl.dataset.text = zine.title;
     $('hero-desc').dataset.src = esc(zine.intro || zine.description || '');
     $('hero-order').innerHTML = CART + (zine.price ? `Order a copy · ${window.junkiPrice(zine)}` : 'Order a copy');
 
+    const val = v => `<div class="zmeta__value">${v}</div>`;
+    const inks = (zine.inks || []).map(c => `<i class="swatch" style="background:${esc(c)}"></i>`).join('');
     const cols = [
       zine.contents
-        ? ['Includes', `<div class="zmeta__value">${zine.contents.map(esc).join('<br>')}</div>`]
-        : ['Contributors', `<div class="zmeta__value">${(zine.contributors?.length ? zine.contributors : ['—']).map(esc).join('<br>')}</div>`],
-      ['Format', `<div class="chips">${(zine.formats || ['A5']).map(f => `<span class="chip">${esc(f)}</span>`).join('')}</div>`],
-      ['Pages', `<div class="zmeta__value">${zine.pages ? esc(String(zine.pages)) : '—'}</div>`],
-      ['Price', `<div class="zmeta__value">${esc(window.junkiPrice(zine) || '—')}</div>`],
+        ? ['Includes', val(zine.contents.map(esc).join('<br>'))]
+        : ['Contributors', val((zine.contributors?.length ? zine.contributors : ['—']).map(esc).join('<br>'))],
+      ['Year', val(esc(zine.year ? String(zine.year) : '—'))],
+      ['Format', `<div class="chips">${(zine.formats || ['A5', 'Stapled']).map(f => `<span class="chip">${esc(f)}</span>`).join('')}</div>`],
+      ['Size', val(esc(zine.size || '148 × 210 mm'))],
+      ['Pages', val(zine.pages ? esc(String(zine.pages)) : '—')],
+      ['Printing', val(`${inks}${esc(zine.printing || `Risograph, ${(zine.inks || []).length || 2} inks`)}`)],
+      ['Paper', val(esc(zine.paper ? zine.paper[0].toUpperCase() + zine.paper.slice(1) : '—'))],
+      ['Edition', val(esc(zine.edition || '—'))],
+      ['Price', val(esc(window.junkiPrice(zine) || '—'))],
     ];
     $('zmeta-table').innerHTML = '<span class="zmeta__rule"></span>' + cols.map(([label, value]) =>
       `<div class="zmeta__col"><p class="label zmeta__label">${esc(label)}</p>${value}</div>`).join('');
