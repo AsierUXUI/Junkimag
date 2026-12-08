@@ -20,14 +20,14 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=52",
-        "./detail.js": "./detail.js?v=52",
-        "./covers.js": "./covers.js?v=52",
-        "./zine-mesh.js": "./zine-mesh.js?v=52",
-        "./wheel-steps.js": "./wheel-steps.js?v=52",
-        "./trail.js": "./trail.js?v=52",
-        "./gallery.js": "./gallery.js?v=52",
-        "./landing.js": "./landing.js?v=52"
+        "./hero.js": "./hero.js?v=53",
+        "./detail.js": "./detail.js?v=53",
+        "./covers.js": "./covers.js?v=53",
+        "./zine-mesh.js": "./zine-mesh.js?v=53",
+        "./wheel-steps.js": "./wheel-steps.js?v=53",
+        "./trail.js": "./trail.js?v=53",
+        "./gallery.js": "./gallery.js?v=53",
+        "./landing.js": "./landing.js?v=53"
       }
     }
   </script>
@@ -334,8 +334,8 @@
     @keyframes detail-in { from { opacity: 0; } }
     /* the zine page's top: info on the left, the 3D zine on the right, gallery below */
     .zhero__stage {
-      position: relative; min-height: 100vh; min-height: 100svh; box-sizing: border-box;
-      padding: 110px var(--gutter) 72px calc(var(--gutter) + 2vw);
+      position: relative; min-height: calc(100vh - 230px); min-height: calc(100svh - 230px); box-sizing: border-box;
+      padding: 92px var(--gutter) 24px calc(var(--gutter) + 2vw);
       display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 4vw;
       grid-template-areas: ". zine" "title zine" "desc zine" "meta zine" "cta zine" ". zine";
       grid-template-rows: 1fr auto auto auto auto 1fr; align-items: start;
@@ -346,7 +346,24 @@
       text-transform: uppercase; color: var(--pink); text-wrap: balance;
     }
     .zhero__desc { grid-area: desc; font-size: clamp(16px, 1.35vw, 21px); line-height: 1.4; letter-spacing: -0.02em; max-width: 34em; margin: 0 0 32px; }
-    .zhero__zine { grid-area: zine; height: min(76vh, 46vw); align-self: center; pointer-events: none; }
+    .zhero__zine { grid-area: zine; height: min(60vh, 42vw); align-self: center; pointer-events: none; position: relative; }
+    /* a riso halftone "sun" behind the zine, in its two inks, printed slightly out of register */
+    .zhero__zine::before, .zhero__zine::after {
+      content: ''; position: absolute; left: 50%; top: 50%; height: 118%; aspect-ratio: 1; z-index: 0;
+      transform: translate(-50%, -50%);
+      -webkit-mask: radial-gradient(closest-side, #000 40%, rgba(0,0,0,.6) 72%, transparent 100%);
+      mask: radial-gradient(closest-side, #000 40%, rgba(0,0,0,.6) 72%, transparent 100%);
+      mix-blend-mode: multiply; animation: sun-in 1.2s var(--ease-out) .3s both;
+    }
+    .zhero__zine::before { background: radial-gradient(circle, var(--ink-a, #FF48B0) 0 3px, transparent 3.5px) 0 0 / 13px 13px; opacity: .8; }
+    .zhero__zine::after {
+      background: radial-gradient(circle, var(--ink-b, #0078BF) 0 2.2px, transparent 2.7px) 4px 5px / 13px 13px; opacity: .6;
+      transform: translate(calc(-50% + 14px), calc(-50% + 9px)) rotate(8deg); height: 96%;
+    }
+    @keyframes sun-in { from { opacity: 0; scale: .7; } }
+    .reduced .zhero__zine::before, .reduced .zhero__zine::after { animation: none; }
+    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; mix-blend-mode: multiply; }
+    .swatch + .swatch { margin-left: -10px; }
     .zhero__cta-row { grid-area: cta; margin-top: 32px; }
     /* back to the carousel: top left of the zine page */
     .zhero__back {
@@ -369,17 +386,19 @@
 
     /* ── Meta table ── */
     /* details: label on the left, value on the right, a hairline between rows */
-    .zmeta { grid-area: meta; position: relative; z-index: 3; max-width: 520px; }
-    .zmeta__table { display: grid; grid-template-columns: 1fr; }
+    .zmeta { grid-area: meta; position: relative; z-index: 3; width: 100%; max-width: 640px; }
+    .zmeta__table { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+    .zmeta__col:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid var(--hair); }
     .zmeta__rule { display: none; }
     .zmeta__col {
-      display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 14px 0;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 0 13px;
       border-top: 1px solid var(--hair);
     }
-    .zmeta__col:last-child { border-bottom: 1px solid var(--hair); }
+    .zmeta__col:last-child, .zmeta__col:nth-last-child(2):nth-child(even) { border-bottom: 1px solid var(--hair); }
     .zmeta__label { color: var(--pink); margin: 0; filter: brightness(.85); flex: none; }
-    .zmeta__value { font-size: 17px; line-height: 1.3; letter-spacing: -0.02em; text-align: right; }
-    .zmeta .chips { justify-content: flex-end; }
+    .zmeta__value { font-size: 16px; line-height: 1.3; letter-spacing: -0.02em; }
+    .zmeta .chips { justify-content: flex-start; }
+    .zmeta .chip { height: 28px; padding: 0 12px; font-size: 12px; }
     .chips { display: flex; gap: 5px; flex-wrap: wrap; }
     /* format details as pills (sized to the text) */
     .chips { gap: 6px; }
@@ -408,8 +427,8 @@
     .gallery-head h2 { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 3.4vw, 52px); letter-spacing: -0.04em; text-transform: uppercase; line-height: 1; }
     .ribbon-pin { position: relative; height: 260vh; margin-bottom: 120px; z-index: 3; }
     .ribbon-pin__sticky {
-      position: sticky; top: 0; height: 100vh; height: 100svh;
-      display: flex; flex-direction: column; justify-content: center; overflow: hidden;
+      position: sticky; top: 0; height: 100vh; height: 100svh; box-sizing: border-box; padding-top: 28px;
+      display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden;
     }
     .slider.ribbon {
       position: relative; height: min(74vh, 62vw); z-index: 3;
@@ -511,10 +530,16 @@
       .zhero__title { font-size: 15vw; margin-bottom: 12px; }
       .zhero__desc { font-size: 16px; margin-bottom: 8px; }
       .zhero__zine { width: 100%; height: min(112vw, 62svh); margin: 8px 0 16px; }
+      .zhero__zine::before, .zhero__zine::after { height: 104%; }
       .zhero__cta-row { margin-top: 24px; }
       .zhero__cta-row .btn { width: 100%; justify-content: center; }
       .zhero__back { top: 20px; }
       .zmeta { max-width: none; }
+      .zmeta__table { grid-template-columns: 1fr; }
+      .zmeta__col { flex-direction: row; justify-content: space-between; align-items: baseline; gap: 24px; }
+      .zmeta__value { text-align: right; }
+      .zmeta .chips { justify-content: flex-end; }
+      .zmeta__col:nth-last-child(2) { border-bottom: 0 !important; }
       .zmeta__value { font-size: 16px; }
       .slider.ribbon { height: 100vw; }
       /* phones: no pinning or scroll-driven movement; you swipe the gallery sideways */
@@ -851,9 +876,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=52"></script>
+  <script src="zines.js?v=53"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=52"></script>
+  <script src="order.js?v=53"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -862,6 +887,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=52"></script>
+  <script type="module" src="hero.js?v=53"></script>
 </body>
 </html>
