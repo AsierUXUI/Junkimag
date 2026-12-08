@@ -19,14 +19,14 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=43",
-        "./detail.js": "./detail.js?v=43",
-        "./covers.js": "./covers.js?v=43",
-        "./zine-mesh.js": "./zine-mesh.js?v=43",
-        "./wheel-steps.js": "./wheel-steps.js?v=43",
-        "./trail.js": "./trail.js?v=43",
-        "./gallery.js": "./gallery.js?v=43",
-        "./landing.js": "./landing.js?v=43"
+        "./hero.js": "./hero.js?v=44",
+        "./detail.js": "./detail.js?v=44",
+        "./covers.js": "./covers.js?v=44",
+        "./zine-mesh.js": "./zine-mesh.js?v=44",
+        "./wheel-steps.js": "./wheel-steps.js?v=44",
+        "./trail.js": "./trail.js?v=44",
+        "./gallery.js": "./gallery.js?v=44",
+        "./landing.js": "./landing.js?v=44"
       }
     }
   </script>
@@ -584,13 +584,13 @@
       transform: translate(var(--jx, 0px), var(--jy, 0px)) rotate(var(--jr, 0deg));
     }
     #landing .mark__ink--b { background: var(--blue); }
-    /* the logo says hello: a speech bubble popping out of its top right corner */
+    /* the logo says hello: a speech bubble popping up to the left of the J */
     #landing .mark__hello {
-      position: absolute; right: -13%; top: -24%; width: 21%; height: auto; transform-origin: 12% 92%;
+      position: absolute; left: -17%; top: -14%; width: 21%; height: auto; transform-origin: 12% 92%;
       animation: hello-pop .7s cubic-bezier(.3, 1.6, .5, 1) 1.4s both;
     }
     @keyframes hello-pop { from { transform: scale(0) rotate(-12deg); opacity: 0; } 60% { opacity: 1; } }
-    @media (max-width: 640px) { #landing .mark__hello { right: -2%; top: -62%; width: 34%; } }
+    @media (max-width: 640px) { #landing .mark__hello { left: -4%; top: -64%; width: 32%; } }
     @media (prefers-reduced-motion: reduce) { #landing .mark__hello { animation: none; } }   /* behind, offset: shows only as a misprinted edge */
     #landing .mark__ink--a { background: var(--pink); }
     #landing .tagline {
@@ -872,9 +872,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=43"></script>
+  <script src="zines.js?v=44"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=43"></script>
+  <script src="order.js?v=44"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -883,6 +883,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=43"></script>
+  <script type="module" src="hero.js?v=44"></script>
 </body>
 </html>
