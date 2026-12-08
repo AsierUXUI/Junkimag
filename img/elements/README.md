@@ -1,0 +1,37 @@
+# Elements
+
+Junki art and graphics (from Jonas's "elements" Drive folder), kept here as
+resources for the site. Not all of them are used on the site yet.
+
+Filenames are lowercase with dashes (no spaces), so they work in URLs.
+
+| File | What it is |
+| --- | --- |
+| `aaatju-frame.png` | Comic panel, "AATJUUUUU!!!" sneeze |
+| `appl.gif` | Apple core with roots, animated (has a small imgflip watermark, bottom left) |
+| `brain.png` | Brain on a black-and-white checkerboard |
+| `brev.png` | Typed letter with a pink "M" (US Letter page) |
+| `click.gif` | "Click Here" handwritten, animated |
+| `comput.png` | Row of old computers |
+| `computer.png`, `computer-2.png` | Row of old computers, two variants |
+| `dessert-desert-thumbnail.jpg` | "Dessert Desert" drawing |
+| `fish.png` | Dense fish drawing |
+| `graf.gif` | Graffiti collage, animated (6.5 MB; use `graf.webp` on the site) |
+| `graf.webp` | Web version of `graf.gif` (900 px wide, 1.2 MB) |
+| `gut-junkjunkjunki.png` | Cover art: figure on black, red JUNKI logo |
+| `guy.gif` | Smoking guy, animated |
+| `hello-friend.gif` | "Hello friend." speech bubble, animated |
+| `jj.png` | Comic page: cyclops with a cigar |
+| `junki-crop.gif` | Photo loop: reading Junki on a rainbow blanket (cropped) |
+| `junki.gif` | Same photo loop, wide |
+| `junki-logo.png` | JUNKI MAGAZINE logo, black on transparent |
+| `junki-logo-white.png` | JUNKI MAGAZINE logo, white on transparent |
+| `junki-logo.gif` | JUNKI logo in a zig-zag frame, animated |
+| `junki-magazine.png` | Cover art: figure under the JUNKI logo (identical to the Drive's "gut sort hvid.png", kept once) |
+| `junki2.png` | Cover art: cowboy figure with smoke, JUNKI logo |
+| `mikegif.gif` | Figure surrounded by eyes, animated, transparent (15.7 MB; use `mikegif.webp` on the site) |
+| `mikegif.webp` | Web version of `mikegif.gif` (1000 px wide, keeps the transparency, 1.7 MB) |
+| `mind.png` | "Mind" figure with brain and bowls |
+| `richie.png` | Comic page |
+| `skilt.png` | JUNKI logo on a sign |
+| `sprayrat.gif` | Spray-can rat, animated |
