@@ -1166,6 +1166,35 @@ function init() {
       console.error(err);   // never leave the visitor on the loading screen
     }
   })();
+  // Opened on Home: the zines aren't drawn yet, so the first frame after "Enter the mind" would
+  // upload every cover to the GPU and finish linking the shaders at once (a ~0.5 s hitch in the
+  // middle of the dive). Do that early instead, a piece at a time while the page is idle.
+  if (pageFirst) ready.then(() => warmUp());
+  function warmUp() {
+    const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 600 }) : f => setTimeout(() => f(null), 120);
+    const textures = [];
+    for (const it of items) if (it.loaded) it.inner.traverse(o => {
+      for (const m of [].concat(o.material || [])) for (const k of ['map', 'roughnessMap', 'bumpMap']) if (m[k] && !textures.includes(m[k])) textures.push(m[k]);
+    });
+    const step = deadline => {
+      if (mode !== 'landing' || introStart >= 0) return;   // already gone: nothing left to save
+      if (textures.length) {
+        do renderer.initTexture(textures.shift());
+        while (textures.length && deadline && deadline.timeRemaining() > 12);
+        idle(step); return;
+      }
+      // last: one draw of every zine into a single pixel, so their programs are linked and ready
+      const vis = items.map(it => it.group.visible), culled = [];
+      for (const it of items) { it.group.visible = true; it.inner.traverse(o => { if (o.isMesh) { culled.push([o, o.frustumCulled]); o.frustumCulled = false; } }); }
+      renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1);
+      renderer.render(scene, camera);
+      renderer.setScissorTest(false);
+      items.forEach((it, i) => { it.group.visible = vis[i]; });
+      for (const [o, f] of culled) o.frustumCulled = f;
+      dirty = true;
+    };
+    idle(step);
+  }
   // opened on Zines or a zine: the loading screen and the fan-in as before
   // the falling guy gets at least one full fall (20 frames × 200 ms) before the zines come in
   const MIN_LOADER_MS = 4000;
