@@ -406,7 +406,7 @@ export function createLightbox({ onOpen, onClose }) {
     <p class="lightbox__count label" aria-live="polite"></p>`;
   document.body.appendChild(el);
   const img = el.querySelector('.lightbox__img'), count = el.querySelector('.lightbox__count');
-  const ink = createInk(el, img);
+  const ink = createSketch(el, img);
   let srcs = [], i = 0, lastFocus = null;
 
   function fitRect(w, h) {
@@ -433,8 +433,8 @@ export function createLightbox({ onOpen, onClose }) {
   function show(k, from) {
     i = (k + srcs.length) % srcs.length;
     img.onload = () => place(from);
-    ink.clear();
     img.src = srcs[i];
+    ink.redraw();
     if (img.complete && img.naturalWidth) place(from);
     count.textContent = `${String(i + 1).padStart(2, '0')} / ${String(srcs.length).padStart(2, '0')}`;
     el.classList.toggle('is-single', srcs.length < 2);
@@ -448,7 +448,7 @@ export function createLightbox({ onOpen, onClose }) {
     el.querySelector('.lightbox__close').focus({ preventScroll: true });
   }
   function close() {
-    ink.clear();
+    ink.reset();
     el.classList.remove('is-open');
     document.documentElement.classList.remove('lightbox-open');
     onClose?.();
@@ -460,66 +460,147 @@ export function createLightbox({ onOpen, onClose }) {
   el.addEventListener('click', e => { if (e.target === el) close(); });
   addEventListener('keydown', e => {
     if (!el.classList.contains('is-open')) return;
-    if (e.key === 'Escape') close();
+    if (e.key === 'Escape') { if (!ink.escape()) close(); }
     else if (e.key === 'ArrowLeft') show(i - 1);
     else if (e.key === 'ArrowRight') show(i + 1);
   });
   // swipe on phones
   let sx = null;
-  el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  el.addEventListener('touchstart', e => { sx = ink.busy ? null : e.touches[0].clientX; }, { passive: true });
   el.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1)); sx = null; });
   addEventListener('resize', () => { if (el.classList.contains('is-open')) place(null); });
   return { open, close };
 }
 
-// Drawing on the enlarged photo: with a mouse, the cursor is a marker and its path
-// is drawn over the picture. Each bit of line stays a few seconds, then fades away.
-function createInk(el, img) {
+// Drawing on the enlarged photo: a small toolbar (pen, colours, undo, clear, export).
+// Drawings stay on each photo until the lightbox is closed; export saves photo + drawing as a PNG.
+const INKS = [['Pink', '#FF48B0'], ['Blue', '#0078BF'], ['Yellow', '#FFE800'], ['Green', '#00A95C'], ['Orange', '#FF6C2F'], ['Black', '#111111']];
+const ico = n => `<i class="px" style="--px:url(img/icons/pixel/${n}.svg)" aria-hidden="true"></i>`;
+function createSketch(el, img) {
+  const bar = document.createElement('div');
+  bar.className = 'sketchbar';
+  bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Draw on the photo');
+  bar.innerHTML = `
+    <button class="sketchbar__btn sketchbar__pen" type="button" aria-pressed="false">${ico('design-pencil')}<span>Draw</span></button>
+    <span class="sketchbar__inks">${INKS.map(([n, c], k) => `<button class="sketchbar__ink${k ? '' : ' is-on'}" type="button" style="--c:${c}" aria-label="${n}" data-c="${c}"></button>`).join('')}</span>
+    <button class="sketchbar__btn" type="button" data-act="undo" aria-label="Undo">↶</button>
+    <button class="sketchbar__btn" type="button" data-act="clear" aria-label="Clear drawing">${ico('interface-essential-eraser')}</button>
+    <button class="sketchbar__btn sketchbar__export" type="button" data-act="export">${ico('internet-network-download')}<span>Export</span></button>`;
+  el.appendChild(bar);
+  const modal = document.createElement('div');
+  modal.className = 'sketch-modal';
+  modal.innerHTML = `
+    <div class="sketch-modal__card" role="dialog" aria-modal="true" aria-labelledby="sketch-modal-title">
+      <p class="label">Saved to your downloads</p>
+      <h3 id="sketch-modal-title">We would love to see your masterpiece</h3>
+      <p>Feel free to shoot it into our DMs:</p>
+      <p class="sketch-modal__links">
+        <a href="https://www.instagram.com/junkimag/" target="_blank" rel="noopener">${ico('logo-social-media-instagram')} Instagram @junkimag ↗</a>
+        <a href="mailto:junkimagazine@comic.com">${ico('email-envelope-close')} junkimagazine@comic.com</a>
+      </p>
+      <button class="sketchbar__btn sketch-modal__close" type="button">Back to drawing</button>
+    </div>`;
+  el.appendChild(modal);
+
   const canvas = el.querySelector('.lightbox__ink'), ctx = canvas.getContext('2d');
-  const HOLD = 2600, FADE = 1400, COLOR = '#FF48B0';
-  let strokes = [], cur = null, raf = 0, dpr = 1;
-  function size() {
-    dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+  const penBtn = bar.querySelector('.sketchbar__pen');
+  const drawings = new Map();          // photo src → strokes, kept until the lightbox closes
+  let on = false, color = INKS[0][1], cur = null, dpr = 1;
+  const strokes = () => { const k = img.currentSrc || img.src; if (!drawings.has(k)) drawings.set(k, []); return drawings.get(k); };
+  const width = w => Math.max(2.5, w * 0.006);
+
+  function size() { dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr; render(); }
+  function paint(c, list, x0, y0, w, h) {
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    for (const s of list) {
+      if (!s.pts.length) continue;
+      c.strokeStyle = c.fillStyle = s.color; c.lineWidth = width(w);
+      c.beginPath();
+      c.moveTo(x0 + s.pts[0].x * w, y0 + s.pts[0].y * h);
+      if (s.pts.length === 1) { c.arc(x0 + s.pts[0].x * w, y0 + s.pts[0].y * h, width(w) / 2, 0, Math.PI * 2); c.fill(); continue; }
+      for (let k = 1; k < s.pts.length - 1; k++) {
+        const a = s.pts[k], b = s.pts[k + 1];
+        c.quadraticCurveTo(x0 + a.x * w, y0 + a.y * h, x0 + (a.x + b.x) / 2 * w, y0 + (a.y + b.y) / 2 * h);
+      }
+      const z = s.pts[s.pts.length - 1]; c.lineTo(x0 + z.x * w, y0 + z.y * h);
+      c.stroke();
+    }
   }
-  size(); addEventListener('resize', size);
-  // points are stored relative to the photo so the line stays on it
-  const rel = e => { const r = img.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, t: performance.now() }; };
-  function frame() {
+  let raf = 0;
+  function render() {
     raf = 0;
-    const now = performance.now(), r = img.getBoundingClientRect();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, innerWidth, innerHeight);
-    ctx.save();
-    ctx.beginPath(); ctx.roundRect(r.left, r.top, r.width, r.height, 10); ctx.clip();
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = COLOR;
-    const width = Math.max(3, r.width * 0.005);
-    for (const s of strokes) {
-      // drop points that have fully faded
-      while (s.length && now - s[0].t > HOLD + FADE) s.shift();
-      for (let k = 1; k < s.length; k++) {
-        const a = s[k - 1], b = s[k], age = now - b.t;
-        ctx.globalAlpha = age < HOLD ? 1 : 1 - (age - HOLD) / FADE;
-        ctx.lineWidth = width;
-        ctx.beginPath();
-        ctx.moveTo(r.left + a.x * r.width, r.top + a.y * r.height);
-        ctx.lineTo(r.left + b.x * r.width, r.top + b.y * r.height);
-        ctx.stroke();
-      }
-    }
+    if (!el.classList.contains('is-open') || !img.naturalWidth) return;
+    const r = img.getBoundingClientRect();
+    ctx.save(); ctx.beginPath(); ctx.roundRect(r.left, r.top, r.width, r.height, 10); ctx.clip();
+    paint(ctx, strokes(), r.left, r.top, r.width, r.height);
     ctx.restore();
-    strokes = strokes.filter(s => s.length > 1 || s === cur);
-    if (strokes.some(s => s.length)) raf = requestAnimationFrame(frame);
   }
-  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(render); };
+  addEventListener('resize', size); size();
+  // the photo grows in with a CSS transition: keep redrawing while it moves
+  img.addEventListener('transitionrun', () => { const t0 = performance.now(); const f = () => { render(); if (performance.now() - t0 < 800) requestAnimationFrame(f); }; f(); });
+  img.addEventListener('load', kick);
+
+  function setOn(v) {
+    on = v; el.classList.toggle('is-drawing', on);
+    penBtn.setAttribute('aria-pressed', String(on));
+  }
+  penBtn.addEventListener('click', () => setOn(!on));
+  bar.querySelectorAll('.sketchbar__ink').forEach(b => b.addEventListener('click', () => {
+    color = b.dataset.c;
+    bar.querySelectorAll('.sketchbar__ink').forEach(x => x.classList.toggle('is-on', x === b));
+    setOn(true);
+  }));
+  const rel = e => { const r = img.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
+  img.addEventListener('pointerdown', e => {
+    if (!on || e.button > 0) return;
+    e.preventDefault();
+    img.setPointerCapture(e.pointerId);
+    cur = { color, pts: [rel(e)] }; strokes().push(cur); kick();
+  });
   img.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
-    if (!cur) { cur = []; strokes.push(cur); }
-    for (const p of (e.getCoalescedEvents?.() || [e])) cur.push(rel(p));
+    if (!cur) return;
+    for (const p of (e.getCoalescedEvents?.() || [e])) cur.pts.push(rel(p));
     kick();
   });
-  img.addEventListener('pointerleave', () => { cur = null; });
+  const end = () => { cur = null; };
+  img.addEventListener('pointerup', end); img.addEventListener('pointercancel', end);
+  img.addEventListener('dragstart', e => e.preventDefault());
+
+  function exportPng() {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    if (!w) return;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    x.drawImage(img, 0, 0, w, h);
+    paint(x, strokes(), 0, 0, w, h);
+    c.toBlob(b => {
+      if (!b) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = 'junki-masterpiece.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      modal.classList.add('is-open');
+      modal.querySelector('.sketch-modal__close').focus({ preventScroll: true });
+    }, 'image/png');
+  }
+  bar.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'undo') { strokes().pop(); kick(); }
+    else if (act === 'clear') { strokes().length = 0; kick(); }
+    else if (act === 'export') exportPng();
+  });
+  const closeModal = () => modal.classList.remove('is-open');
+  modal.querySelector('.sketch-modal__close').addEventListener('click', closeModal);
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
   return {
-    clear() { strokes = []; cur = null; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); },
+    redraw: kick,
+    get busy() { return on; },
+    // Esc closes the modal first
+    escape() { if (modal.classList.contains('is-open')) { closeModal(); return true; } return false; },
+    reset() { drawings.clear(); cur = null; setOn(false); closeModal(); kick(); },
   };
 }

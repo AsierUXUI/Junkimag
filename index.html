@@ -20,15 +20,15 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=81",
-        "./detail.js": "./detail.js?v=81",
-        "./covers.js": "./covers.js?v=81",
-        "./zine-mesh.js": "./zine-mesh.js?v=81",
-        "./wheel-steps.js": "./wheel-steps.js?v=81",
-        "./trail.js": "./trail.js?v=81",
-        "./gallery.js": "./gallery.js?v=81",
-        "./landing.js": "./landing.js?v=81",
-        "./reader.js": "./reader.js?v=81"
+        "./hero.js": "./hero.js?v=82",
+        "./detail.js": "./detail.js?v=82",
+        "./covers.js": "./covers.js?v=82",
+        "./zine-mesh.js": "./zine-mesh.js?v=82",
+        "./wheel-steps.js": "./wheel-steps.js?v=82",
+        "./trail.js": "./trail.js?v=82",
+        "./gallery.js": "./gallery.js?v=82",
+        "./landing.js": "./landing.js?v=82",
+        "./reader.js": "./reader.js?v=82"
       }
     }
   </script>
@@ -558,7 +558,41 @@
     html.lightbox-open, html.lightbox-open body { overflow: hidden; }
     .reduced .lightbox__img { transition: none; }
     .lightbox__ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    @media (hover: hover) and (pointer: fine) { .lightbox__img { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 28l2-7L22 5l5 5-16 16z' fill='%23FF48B0' stroke='%23111' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M4 28l2-7 5 5z' fill='%23111'/%3E%3Cpath d='M19 8l5 5' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E") 3 29, crosshair; } }
+    .lightbox.is-drawing .lightbox__img { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 28l2-7L22 5l5 5-16 16z' fill='%23FF48B0' stroke='%23111' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M4 28l2-7 5 5z' fill='%23111'/%3E%3Cpath d='M19 8l5 5' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E") 3 29, crosshair; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .sketchbar {
+      position: absolute; top: 18px; left: 50%; transform: translateX(-50%); z-index: 2;
+      display: flex; align-items: center; gap: 6px; padding: 5px; border: 1px solid var(--ink); border-radius: 999px; background: var(--paper);
+    }
+    .sketchbar__btn {
+      height: 36px; min-width: 36px; padding: 0 12px; border-radius: 999px; border: 0; background: transparent; color: var(--ink);
+      font: 700 13px/1 "Space Mono", monospace; text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: background .2s var(--ease-io), color .2s var(--ease-io);
+    }
+    .sketchbar__btn .px { width: 16px; height: 16px; }
+    .sketchbar__btn:hover, .sketchbar__btn:focus-visible { background: var(--ink); color: var(--paper); }
+    .sketchbar__pen[aria-pressed="true"] { background: var(--pink); color: var(--ink); }
+    .sketchbar__export { background: var(--ink); color: var(--paper); }
+    .sketchbar__export:hover, .sketchbar__export:focus-visible { background: var(--pink); color: var(--ink); }
+    .sketchbar__inks { display: flex; gap: 5px; padding: 0 6px; }
+    .sketchbar__ink { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.35); background: var(--c); cursor: pointer; padding: 0; transition: transform .2s var(--ease-io); }
+    .sketchbar__ink:hover { transform: scale(1.15); }
+    .sketchbar__ink.is-on { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+    .sketch-modal { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: 16px; background: rgba(17,17,17,.35); opacity: 0; visibility: hidden; transition: opacity .25s var(--ease-io), visibility 0s .25s; }
+    .sketch-modal.is-open { opacity: 1; visibility: visible; transition-delay: 0s; }
+    .sketch-modal__card { width: min(440px, 100%); background: var(--paper); border: 1px solid var(--ink); border-radius: 14px; padding: 28px; box-shadow: 6px 6px 0 var(--pink); }
+    .sketch-modal__card h3 { font-size: 26px; line-height: 1.1; margin: 10px 0 12px; text-transform: uppercase; }
+    .sketch-modal__card p { margin: 0 0 10px; }
+    .sketch-modal__links { display: grid; gap: 10px; margin: 16px 0 22px !important; }
+    .sketch-modal__links a { color: var(--ink); font-weight: 700; text-decoration: none; }
+    .sketch-modal__links a:hover { color: var(--pink); }
+    .sketch-modal__close { border: 1px solid var(--ink); }
+    @media (max-width: 767px) {
+      .sketchbar { top: 74px; max-width: calc(100% - 24px); gap: 2px; }
+      .sketchbar__btn { padding: 0 9px; }
+      .sketchbar__btn span { display: none; }
+      .sketchbar__inks { gap: 4px; padding: 0 2px; }
+      .sketchbar__ink { width: 20px; height: 20px; }
+    }
 
     /* ── Other issues ── */
     .others { padding-bottom: 160px; }
@@ -978,9 +1012,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=81"></script>
+  <script src="zines.js?v=82"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=81"></script>
+  <script src="order.js?v=82"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -989,6 +1023,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=81"></script>
+  <script type="module" src="hero.js?v=82"></script>
 </body>
 </html>
