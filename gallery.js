@@ -475,6 +475,13 @@ export function createLightbox({ onOpen, onClose }) {
 // Drawing on the enlarged photo: a small toolbar (pen, colours, undo, clear, export).
 // Drawings stay on each photo until the lightbox is closed; export saves photo + drawing as a PNG.
 const INKS = [['Pink', '#FF48B0'], ['Blue', '#0078BF'], ['Yellow', '#FFE800'], ['Green', '#00A95C'], ['Orange', '#FF6C2F'], ['Black', '#111111']];
+const TOOLS = [
+  ['pen', 'Fineliner', '<path d="M3 15c4-8 7 3 11-4 2-3 3-5 4-7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>'],
+  ['marker', 'Marker', '<path d="M3 15c4-8 7 3 11-4 2-3 3-5 4-7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>'],
+  ['brush', 'Brush', '<path d="M2 16c3-1 5-6 8-8s5-3 9-5c-3 3-5 6-8 8s-5 4-9 5z" fill="currentColor"/>'],
+  ['highlighter', 'Highlighter', '<path d="M3 12h15" stroke="currentColor" stroke-width="7" opacity=".45"/>'],
+  ['spray', 'Spray', '<g fill="currentColor"><circle cx="5" cy="9" r="1"/><circle cx="9" cy="6" r="1"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="9" r="1"/><circle cx="11" cy="14" r="1"/><circle cx="15" cy="7" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="6" cy="14" r="1"/><circle cx="18" cy="10" r="1"/></g>'],
+];
 const ico = n => `<i class="px" style="--px:url(img/icons/pixel/${n}.svg)" aria-hidden="true"></i>`;
 function createSketch(el, img) {
   const bar = document.createElement('div');
@@ -482,6 +489,7 @@ function createSketch(el, img) {
   bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Draw on the photo');
   bar.innerHTML = `
     <button class="sketchbar__btn sketchbar__pen" type="button" aria-pressed="false">${ico('design-pencil')}<span>Draw</span></button>
+    <span class="sketchbar__tools">${TOOLS.map(([k, n, svg]) => `<button class="sketchbar__tool${k === 'marker' ? ' is-on' : ''}" type="button" aria-label="${n}" title="${n}" data-tool="${k}"><svg viewBox="0 0 21 20" width="21" height="20" aria-hidden="true">${svg}</svg></button>`).join('')}</span>
     <span class="sketchbar__inks">${INKS.map(([n, c], k) => `<button class="sketchbar__ink${k ? '' : ' is-on'}" type="button" style="--c:${c}" aria-label="${n}" data-c="${c}"></button>`).join('')}</span>
     <button class="sketchbar__btn" type="button" data-act="undo" aria-label="Undo">↶</button>
     <button class="sketchbar__btn" type="button" data-act="clear" aria-label="Clear drawing">${ico('interface-essential-eraser')}</button>
@@ -505,25 +513,59 @@ function createSketch(el, img) {
   const canvas = el.querySelector('.lightbox__ink'), ctx = canvas.getContext('2d');
   const penBtn = bar.querySelector('.sketchbar__pen');
   const drawings = new Map();          // photo src → strokes, kept until the lightbox closes
-  let on = false, color = INKS[0][1], cur = null, dpr = 1;
+  let on = false, color = INKS[0][1], tool = 'marker', cur = null, dpr = 1;
   const strokes = () => { const k = img.currentSrc || img.src; if (!drawings.has(k)) drawings.set(k, []); return drawings.get(k); };
-  const width = w => Math.max(2.5, w * 0.006);
-
-  function size() { dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr; render(); }
+  // pen styles: size is relative to the photo width so exports match the screen
+  const width = (w, tool) => Math.max(1.5, w * ({ pen: 0.0028, marker: 0.007, brush: 0.011, highlighter: 0.03, spray: 0.03 }[tool] || 0.007));
+  function line(c, pts, X, Y) {
+    c.beginPath(); c.moveTo(X(pts[0]), Y(pts[0]));
+    for (let k = 1; k < pts.length - 1; k++) {
+      const a = pts[k], b = pts[k + 1];
+      c.quadraticCurveTo(X(a), Y(a), (X(a) + X(b)) / 2, (Y(a) + Y(b)) / 2);
+    }
+    const z = pts[pts.length - 1]; c.lineTo(X(z), Y(z));
+  }
+  function size() { dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr; kick(); }
+  // tiny seeded random so spray dots don't jump around on every redraw
+  const rnd = n => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
   function paint(c, list, x0, y0, w, h) {
-    c.lineCap = 'round'; c.lineJoin = 'round';
+    const X = p => x0 + p.x * w, Y = p => y0 + p.y * h;
     for (const s of list) {
       if (!s.pts.length) continue;
-      c.strokeStyle = c.fillStyle = s.color; c.lineWidth = width(w);
-      c.beginPath();
-      c.moveTo(x0 + s.pts[0].x * w, y0 + s.pts[0].y * h);
-      if (s.pts.length === 1) { c.arc(x0 + s.pts[0].x * w, y0 + s.pts[0].y * h, width(w) / 2, 0, Math.PI * 2); c.fill(); continue; }
-      for (let k = 1; k < s.pts.length - 1; k++) {
-        const a = s.pts[k], b = s.pts[k + 1];
-        c.quadraticCurveTo(x0 + a.x * w, y0 + a.y * h, x0 + (a.x + b.x) / 2 * w, y0 + (a.y + b.y) / 2 * h);
+      const tool = s.tool || 'marker', lw = width(w, tool), pts = s.pts;
+      c.save();
+      c.strokeStyle = c.fillStyle = s.color; c.lineCap = 'round'; c.lineJoin = 'round';
+      if (tool === 'spray') {
+        // riso-ish stipple: a cloud of dots around each point
+        // fill in gaps between far-apart points so quick strokes stay dense
+        let n = 0;
+        for (let k = 0; k < pts.length; k++) {
+          const a = pts[k - 1] || pts[k], b = pts[k];
+          const steps = Math.max(1, Math.ceil(Math.hypot(X(b) - X(a), Y(b) - Y(a)) / (lw * 0.25)));
+          for (let q = 1; q <= steps; q++) {
+            const cx = X(a) + (X(b) - X(a)) * q / steps, cy = Y(a) + (Y(b) - Y(a)) * q / steps;
+            for (let d = 0; d < 9; d++, n++) {
+              const ang = rnd(n) * Math.PI * 2, r = Math.sqrt(rnd(n + 0.5)) * lw / 2;
+              c.beginPath(); c.arc(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, Math.max(0.6, lw * 0.035), 0, Math.PI * 2); c.fill();
+            }
+          }
+        }
+      } else if (tool === 'brush') {
+        // ink brush: fast strokes go thin, slow strokes swell
+        let prev = lw * 0.5;
+        for (let k = 1; k < pts.length; k++) {
+          const a = pts[k - 1], b = pts[k], d = Math.hypot(X(b) - X(a), Y(b) - Y(a));
+          const t = Math.max(0.18, Math.min(1, 1.25 - d / (lw * 1.6)));
+          prev = prev * 0.75 + lw * t * 0.25;
+          c.lineWidth = prev; c.beginPath(); c.moveTo(X(a), Y(a)); c.lineTo(X(b), Y(b)); c.stroke();
+        }
+        if (pts.length === 1) { c.beginPath(); c.arc(X(pts[0]), Y(pts[0]), lw / 3, 0, Math.PI * 2); c.fill(); }
+      } else {
+        if (tool === 'highlighter') { c.globalAlpha = 0.45; c.globalCompositeOperation = 'multiply'; c.lineCap = 'square'; c.lineJoin = 'miter'; }
+        if (pts.length === 1) { c.beginPath(); c.arc(X(pts[0]), Y(pts[0]), lw / 2, 0, Math.PI * 2); c.fill(); }
+        else { c.lineWidth = lw; line(c, pts, X, Y); c.stroke(); }
       }
-      const z = s.pts[s.pts.length - 1]; c.lineTo(x0 + z.x * w, y0 + z.y * h);
-      c.stroke();
+      c.restore();
     }
   }
   let raf = 0;
@@ -548,6 +590,11 @@ function createSketch(el, img) {
     penBtn.setAttribute('aria-pressed', String(on));
   }
   penBtn.addEventListener('click', () => setOn(!on));
+  bar.querySelectorAll('.sketchbar__tool').forEach(b => b.addEventListener('click', () => {
+    tool = b.dataset.tool;
+    bar.querySelectorAll('.sketchbar__tool').forEach(x => x.classList.toggle('is-on', x === b));
+    setOn(true);
+  }));
   bar.querySelectorAll('.sketchbar__ink').forEach(b => b.addEventListener('click', () => {
     color = b.dataset.c;
     bar.querySelectorAll('.sketchbar__ink').forEach(x => x.classList.toggle('is-on', x === b));
@@ -558,7 +605,7 @@ function createSketch(el, img) {
     if (!on || e.button > 0) return;
     e.preventDefault();
     img.setPointerCapture(e.pointerId);
-    cur = { color, pts: [rel(e)] }; strokes().push(cur); kick();
+    cur = { color, tool, pts: [rel(e)] }; strokes().push(cur); kick();
   });
   img.addEventListener('pointermove', e => {
     if (!cur) return;

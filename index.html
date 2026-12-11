@@ -20,15 +20,15 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=82",
-        "./detail.js": "./detail.js?v=82",
-        "./covers.js": "./covers.js?v=82",
-        "./zine-mesh.js": "./zine-mesh.js?v=82",
-        "./wheel-steps.js": "./wheel-steps.js?v=82",
-        "./trail.js": "./trail.js?v=82",
-        "./gallery.js": "./gallery.js?v=82",
-        "./landing.js": "./landing.js?v=82",
-        "./reader.js": "./reader.js?v=82"
+        "./hero.js": "./hero.js?v=83",
+        "./detail.js": "./detail.js?v=83",
+        "./covers.js": "./covers.js?v=83",
+        "./zine-mesh.js": "./zine-mesh.js?v=83",
+        "./wheel-steps.js": "./wheel-steps.js?v=83",
+        "./trail.js": "./trail.js?v=83",
+        "./gallery.js": "./gallery.js?v=83",
+        "./landing.js": "./landing.js?v=83",
+        "./reader.js": "./reader.js?v=83"
       }
     }
   </script>
@@ -574,6 +574,10 @@
     .sketchbar__export { background: var(--ink); color: var(--paper); }
     .sketchbar__export:hover, .sketchbar__export:focus-visible { background: var(--pink); color: var(--ink); }
     .sketchbar__inks { display: flex; gap: 5px; padding: 0 6px; }
+    .sketchbar__tools { display: flex; gap: 2px; padding: 0 4px; border-left: 1px solid rgba(0,0,0,.15); border-right: 1px solid rgba(0,0,0,.15); }
+    .sketchbar__tool { width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: var(--ink); cursor: pointer; display: grid; place-items: center; padding: 0; transition: background .2s var(--ease-io); }
+    .sketchbar__tool:hover { background: rgba(0,0,0,.08); }
+    .sketchbar__tool.is-on { background: var(--ink); color: var(--paper); }
     .sketchbar__ink { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.35); background: var(--c); cursor: pointer; padding: 0; transition: transform .2s var(--ease-io); }
     .sketchbar__ink:hover { transform: scale(1.15); }
     .sketchbar__ink.is-on { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
@@ -587,7 +591,8 @@
     .sketch-modal__links a:hover { color: var(--pink); }
     .sketch-modal__close { border: 1px solid var(--ink); }
     @media (max-width: 767px) {
-      .sketchbar { top: 74px; max-width: calc(100% - 24px); gap: 2px; }
+      .sketchbar { top: 74px; width: max-content; max-width: calc(100% - 24px); gap: 2px; flex-wrap: wrap; justify-content: center; border-radius: 20px; }
+      .sketchbar__tools { border: 0; }
       .sketchbar__btn { padding: 0 9px; }
       .sketchbar__btn span { display: none; }
       .sketchbar__inks { gap: 4px; padding: 0 2px; }
@@ -1012,9 +1017,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=82"></script>
+  <script src="zines.js?v=83"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=82"></script>
+  <script src="order.js?v=83"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -1023,6 +1028,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=82"></script>
+  <script type="module" src="hero.js?v=83"></script>
 </body>
 </html>
