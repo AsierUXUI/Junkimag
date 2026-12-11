@@ -402,9 +402,11 @@ export function createLightbox({ onOpen, onClose }) {
     <button class="lightbox__btn lightbox__close" type="button" aria-label="Close">✕</button>
     <button class="lightbox__btn lightbox__prev" type="button" aria-label="Previous photo">←</button>
     <button class="lightbox__btn lightbox__next" type="button" aria-label="Next photo">→</button>
+    <canvas class="lightbox__ink" aria-hidden="true"></canvas>
     <p class="lightbox__count label" aria-live="polite"></p>`;
   document.body.appendChild(el);
   const img = el.querySelector('.lightbox__img'), count = el.querySelector('.lightbox__count');
+  const ink = createInk(el, img);
   let srcs = [], i = 0, lastFocus = null;
 
   function fitRect(w, h) {
@@ -431,6 +433,7 @@ export function createLightbox({ onOpen, onClose }) {
   function show(k, from) {
     i = (k + srcs.length) % srcs.length;
     img.onload = () => place(from);
+    ink.clear();
     img.src = srcs[i];
     if (img.complete && img.naturalWidth) place(from);
     count.textContent = `${String(i + 1).padStart(2, '0')} / ${String(srcs.length).padStart(2, '0')}`;
@@ -445,6 +448,7 @@ export function createLightbox({ onOpen, onClose }) {
     el.querySelector('.lightbox__close').focus({ preventScroll: true });
   }
   function close() {
+    ink.clear();
     el.classList.remove('is-open');
     document.documentElement.classList.remove('lightbox-open');
     onClose?.();
@@ -466,4 +470,56 @@ export function createLightbox({ onOpen, onClose }) {
   el.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1)); sx = null; });
   addEventListener('resize', () => { if (el.classList.contains('is-open')) place(null); });
   return { open, close };
+}
+
+// Drawing on the enlarged photo: with a mouse, the cursor is a marker and its path
+// is drawn over the picture. Each bit of line stays a few seconds, then fades away.
+function createInk(el, img) {
+  const canvas = el.querySelector('.lightbox__ink'), ctx = canvas.getContext('2d');
+  const HOLD = 2600, FADE = 1400, COLOR = '#FF48B0';
+  let strokes = [], cur = null, raf = 0, dpr = 1;
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+  }
+  size(); addEventListener('resize', size);
+  // points are stored relative to the photo so the line stays on it
+  const rel = e => { const r = img.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, t: performance.now() }; };
+  function frame() {
+    raf = 0;
+    const now = performance.now(), r = img.getBoundingClientRect();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(r.left, r.top, r.width, r.height, 10); ctx.clip();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = COLOR;
+    const width = Math.max(3, r.width * 0.005);
+    for (const s of strokes) {
+      // drop points that have fully faded
+      while (s.length && now - s[0].t > HOLD + FADE) s.shift();
+      for (let k = 1; k < s.length; k++) {
+        const a = s[k - 1], b = s[k], age = now - b.t;
+        ctx.globalAlpha = age < HOLD ? 1 : 1 - (age - HOLD) / FADE;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(r.left + a.x * r.width, r.top + a.y * r.height);
+        ctx.lineTo(r.left + b.x * r.width, r.top + b.y * r.height);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    strokes = strokes.filter(s => s.length > 1 || s === cur);
+    if (strokes.some(s => s.length)) raf = requestAnimationFrame(frame);
+  }
+  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  img.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    if (!cur) { cur = []; strokes.push(cur); }
+    for (const p of (e.getCoalescedEvents?.() || [e])) cur.push(rel(p));
+    kick();
+  });
+  img.addEventListener('pointerleave', () => { cur = null; });
+  return {
+    clear() { strokes = []; cur = null; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); },
+  };
 }
