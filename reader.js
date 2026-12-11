@@ -255,6 +255,21 @@ export function createReader({ onOpen, onClose } = {}) {
     else if (e.key === 'ArrowRight') pf?.flipNext();
     else if (e.key === 'ArrowLeft') pf?.flipPrev();
   });
+  // a sideways trackpad swipe turns the page (instead of the browser's "go back" gesture,
+  // which left the reader and reloaded the view)
+  // one turn per swipe: after a turn, the rest of that gesture (and its inertia) is ignored
+  // until the wheel events pause
+  let swipeX = 0, lastWheel = 0, spent = false;
+  el.addEventListener('wheel', e => {
+    if (!isOpen) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now - lastWheel > 220) { spent = false; swipeX = 0; }
+    lastWheel = now;
+    if (spent || !pf || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    swipeX += e.deltaX;
+    if (Math.abs(swipeX) > 40) { swipeX > 0 ? pf.flipNext() : pf.flipPrev(); spent = true; }
+  }, { passive: false });
   let rt = 0;
   addEventListener('resize', () => {
     if (!isOpen || !pf) return;

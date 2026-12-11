@@ -61,7 +61,7 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
   if (enterBtn) enterBtn.addEventListener('click', () => onEnter());
 
   // ── The drawing (WebGL2) ────────────────────────────────────────────
-  let draw = () => {};
+  let draw = () => {}, adapt = () => {};
   if (gl) {
   const VS = `#version 300 es
     in vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }`;
@@ -234,13 +234,26 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
     };
     img.src = 'img/jonas-drawing.webp';
 
-    let dpr = 1;
+    // The drawing is a full-screen shader, heavy on big high-DPI screens with modest GPUs.
+    // Start at up to 1.5 device px per CSS px, and if frames run slow, draw at a lower
+    // resolution (the canvas is scaled up by CSS) until it keeps up.
+    let dpr = 1, quality = 1, slowT = 0, frames = 0, lastNow = 0;
     function resize() {
-      dpr = Math.min(devicePixelRatio || 1, 2);
+      dpr = Math.max(0.6, Math.min(devicePixelRatio || 1, 1.5) * quality);
       canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
     }
     addEventListener('resize', resize); resize();
+    adapt = now => {
+      const dt = lastNow ? now - lastNow : 16; lastNow = now;
+      if (dt > 250) return;   // tab was hidden or a one-off stall: don't count it
+      frames++; slowT += dt > 24 ? 1 : 0;
+      if (frames >= 30) {
+        // most of the last 30 frames missed 40 fps: step the resolution down
+        if (slowT > 15 && dpr > 0.61) { quality *= 0.8; resize(); }
+        frames = 0; slowT = 0;
+      }
+    };
 
     // lens follows the pointer / finger; wanders on its own when left alone
     const toP = (x, y) => [(x - innerWidth / 2) / innerHeight, -(y - innerHeight / 2) / innerHeight];
@@ -294,7 +307,7 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
     };
   }
 
-  function loop(now) { if (!active) return; rafId = requestAnimationFrame(loop); stepZoom(now); draw(now); }
+  function loop(now) { if (!active) return; rafId = requestAnimationFrame(loop); stepZoom(now); draw(now); adapt(now); }
 
   function animateMorph(to, dur, done) {
     morphAnim = { from: morph, to, start: performance.now(), dur: reduce || !gl ? 0.001 : dur, done };
