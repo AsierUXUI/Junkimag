@@ -355,6 +355,7 @@ void main() {`)
     camera.updateProjectionMatrix(); dirty = true;
   }
   onQualityChange(r => { renderer.setPixelRatio(r); size(); });
+  const camGoal = p => top + 0.8 - p * (top + 0.8 - FH * 1.2);   // camera height for scroll progress p (ends low enough to see the street)
   function progress() {
     const r = section.getBoundingClientRect();
     return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
@@ -379,6 +380,31 @@ void main() {`)
     hover = rm; if (rm) rm.goal = 1;
     report(); dirty = true;
   }
+  // desktop: click a floor and the page scrolls until it's the one in focus
+  // (the pointer is otherwise left alone for the things inside the rooms)
+  if (!touch) {
+    const probe = camera.clone();
+    const focusY = p => {   // where the focus ray meets the facade at scroll progress p
+      const cy = camGoal(p), t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const dist = Math.max((W + 2.2) / (wide ? 0.66 : 1) / camera.aspect / (2 * t), 3.0 * FH / (2 * t));
+      probe.copy(camera); probe.position.set(dist * 0.36, cy + 0.9, dist); probe.lookAt(0.2, cy, -DP * 0.3); probe.updateMatrixWorld();
+      ptr.set(wide ? 0.3 : 0, wide ? 0.05 : 0.3); ray.setFromCamera(ptr, probe);
+      return ray.ray.intersectPlane(facadePlane, hitP) ? hitP.y : -1;
+    };
+    const roomAt = e => {
+      const r = canvas.getBoundingClientRect();
+      ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ptr, camera);
+      return ray.intersectObjects(facades, false)[0]?.object.userData.room || null;
+    };
+    canvas.addEventListener('pointermove', e => { const rm = roomAt(e); canvas.style.cursor = rm && rm !== hover ? 'pointer' : ''; });
+    canvas.addEventListener('click', e => {
+      const rm = roomAt(e); if (!rm || rm === hover) return;
+      let best = 0.06, bd = Infinity;
+      for (let p = 0.06; p <= 1; p += 0.002) { const d = Math.abs(focusY(p) - (rm.y + FH / 2)); if (d < bd) { bd = d; best = p; } }
+      const sr = section.getBoundingClientRect(), y = scrollY + sr.top + best * (sr.height - innerHeight);
+      (window.junkiScrollTo || (v => scrollTo({ top: v, behavior: 'smooth' })))(y);
+    });
+  }
   // which floor sits at the focus point: the middle of the tower on wide screens, higher up
   // on narrow ones, above the card along the bottom
   function focusFloor() {
@@ -397,7 +423,7 @@ void main() {`)
     if ((p < 0.05) !== atTop) { atTop = p < 0.05; report(); }
     const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
     setNight(0.8 + 0.2 * ss(0.0, 0.1, p));   // dusk at the roof, night all the way down
-    const goalY = top + 0.8 - p * (top + 0.8 - FH * 1.2);   // ends low enough to see the street
+    const goalY = camGoal(p);
     const ny = reduce ? goalY : camY + (goalY - camY) * Math.min(1, dt * 9);
     if (Math.abs(ny - camY) > 1e-4) { camY = ny; dirty = true; place(); }
     focusFloor();
