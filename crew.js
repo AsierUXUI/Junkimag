@@ -4,7 +4,7 @@
 // Mind Inc. door at street level, a stepped crown with the Junki sign on top.
 // Pointing at a floor greases its facade like oil on paper: the stone soaks through
 // translucent from the pointer outwards and you see the room behind, with their name
-// on the back wall. On touch screens the floor in the middle of the view does it.
+// on the back wall. On touch screens there's no pointing: every flat stays open, you just scroll.
 // Scrolling the page takes you down the tower, roof to street; once you're past the roof
 // night falls, the windows glow and the light comes from inside the rooms, and it's
 // day again by the time you reach the street.
@@ -48,8 +48,8 @@ const FACING = Math.atan2(0.36, 1);   // turns a flat cut-out towards the camera
 // members' own drawings, matched by the start of their name:
 // cutout = a paper cut-out standing in the flat; face = a picture on the placeholder's head
 const FIGURES = [
-  { name: /^jonas/i, cutout: 'img/crew/jonas.png', h: 1.0, aspect: 527 / 700 },
-  { name: /^asier/i, face: 'img/crew/asier-stamp.png' },
+  { name: /^jonas/i, cutout: 'img/crew/jonas.webp', h: 1.0, aspect: 527 / 700 },
+  { name: /^asier/i, face: 'img/crew/asier-stamp.webp' },
 ];
 
 export function createCrewTower({ section, canvas, names, pill, onState }) {
@@ -269,7 +269,7 @@ void main() {`)
   logoPlane.position.set(0, 0, 0.042); board.add(logoPlane);
   // the smoking guy from the old site, sitting on top of the water tank (6 frames)
   const SMOKE_FRAMES = 6;
-  const smoker = cutout('img/crew/smoker.png', 0.7, 324 / 328, SMOKE_FRAMES);
+  const smoker = cutout('img/crew/smoker.webp', 0.7, 324 / 328, SMOKE_FRAMES);
   // tilted so his bum and his shoes both rest on the lid (contact points measured on the drawing)
   smoker.rotation.z = 0.206; smoker.position.set(tank.position.x, tank.position.y + 0.3 - 0.067, tank.position.z); building.add(smoker);
   // room lights: a couple of warm bulbs that follow the floors in view (cheaper than one per flat)
@@ -350,7 +350,6 @@ void main() {`)
   function setHover(rm, uv) {
     if (rm !== hover) { if (hover) hover.goal = 0; hover = rm; report(); if (rm) { rm.goal = 1; if (rm.on < 0.05 && uv) rm.pt.copy(uv); } dirty = true; }
     if (rm && uv) rm.ptGoal.copy(uv);
-    if (touch && pill) { if (rm) pill.textContent = rm.name; pill.classList.toggle('is-on', !!rm); }   // phones: the name under the open flat
   }
   function pick(e) {
     lastPtr = { clientX: e.clientX, clientY: e.clientY };
@@ -371,12 +370,8 @@ void main() {`)
     canvas.addEventListener('pointermove', pick);
     canvas.addEventListener('pointerleave', () => { lastPtr = null; setHover(null); pill?.classList.remove('is-on'); });
   }
-  // touch: the floor in the middle of the view soaks through on its own
-  function centreFloor() {
-    ptr.set(0, 0.05); ray.setFromCamera(ptr, camera);
-    const hit = ray.intersectObjects(facades, false)[0];
-    setHover(hit?.object.userData.room || null, hit ? new THREE.Vector2(0.5, 0.5) : null);
-  }
+  // touch: no pointing, so every flat is open all the time and you just scroll past them
+  if (touch) for (const rm of rooms) { rm.goal = rm.on = 1; rm.pt.set(0.5, 0.5); rm.ptGoal.set(0.5, 0.5); }
 
   function frame(now) {
     raf = visible ? requestAnimationFrame(frame) : 0;
@@ -388,14 +383,14 @@ void main() {`)
     setNight(0.8 + 0.2 * ss(0.0, 0.1, p));   // dusk at the roof, night all the way down
     const goalY = top + 0.8 - p * (top + 0.8 - FH * 1.45);
     const ny = reduce ? goalY : camY + (goalY - camY) * Math.min(1, dt * 9);
-    if (Math.abs(ny - camY) > 1e-4) { camY = ny; dirty = true; place(); if (touch) centreFloor(); else if (lastPtr) pick(lastPtr); }
+    if (Math.abs(ny - camY) > 1e-4) { camY = ny; dirty = true; place(); if (!touch && lastPtr) pick(lastPtr); }
     for (const rm of rooms) {
       const u = rm.mat.userData.u;
       // soaks in slowly, dries a little quicker
       if (Math.abs(rm.goal - rm.on) > 0.002) { rm.on += (rm.goal - rm.on) * Math.min(1, dt * (rm.goal ? 2.6 : 4)); dirty = true; }
       else if (rm.on !== rm.goal) { rm.on = rm.goal; dirty = true; }
       if (rm.pt.distanceToSquared(rm.ptGoal) > 1e-6) { rm.pt.lerp(rm.ptGoal, Math.min(1, dt * 5)); dirty = true; }
-      u.uReveal.value = reduce ? rm.goal : rm.on; u.uPt.value.copy(rm.pt);
+      u.uReveal.value = (reduce ? rm.goal : rm.on) * (touch ? 1.3 : 1);   u.uPt.value.copy(rm.pt);   // touch ×1.3: the whole facade clear
       rm.wallMat.color.setScalar(0.7 + 0.3 * rm.on);
       rm.wallMat.emissiveIntensity = rm.sideMat.emissiveIntensity = Math.max(Math.max(0, dark) * 0.4 * rm.glow, rm.on * 0.45);
     }
@@ -407,6 +402,6 @@ void main() {`)
   }
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) document.documentElement.classList.remove('tower-night'); if (visible && !raf) { last = 0; raf = requestAnimationFrame(frame); } }, { rootMargin: '100px 0px' });
   io.observe(section);
-  addEventListener('resize', size); size(); place(); if (touch) centreFloor(); report();
+  addEventListener('resize', size); size(); place(); report();
   return { refresh() { size(); dirty = true; } };
 }
