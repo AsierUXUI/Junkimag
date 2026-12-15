@@ -39,17 +39,17 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=110",
-        "./detail.js": "./detail.js?v=110",
-        "./covers.js": "./covers.js?v=110",
-        "./zine-mesh.js": "./zine-mesh.js?v=110",
-        "./wheel-steps.js": "./wheel-steps.js?v=110",
-        "./trail.js": "./trail.js?v=110",
-        "./gallery.js": "./gallery.js?v=110",
-        "./landing.js": "./landing.js?v=110",
-        "./perf.js": "./perf.js?v=110",
-        "./reader.js": "./reader.js?v=110",
-        "./crew.js": "./crew.js?v=110"
+        "./hero.js": "./hero.js?v=112",
+        "./detail.js": "./detail.js?v=112",
+        "./covers.js": "./covers.js?v=112",
+        "./zine-mesh.js": "./zine-mesh.js?v=112",
+        "./wheel-steps.js": "./wheel-steps.js?v=112",
+        "./trail.js": "./trail.js?v=112",
+        "./gallery.js": "./gallery.js?v=112",
+        "./landing.js": "./landing.js?v=112",
+        "./perf.js": "./perf.js?v=112",
+        "./reader.js": "./reader.js?v=112",
+        "./crew.js": "./crew.js?v=112"
       }
     }
   </script>
@@ -57,16 +57,16 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=110">
-  <link rel="modulepreload" href="./covers.js?v=110">
-  <link rel="modulepreload" href="./zine-mesh.js?v=110">
-  <link rel="modulepreload" href="./perf.js?v=110">
-  <link rel="modulepreload" href="./wheel-steps.js?v=110">
-  <link rel="modulepreload" href="./detail.js?v=110">
-  <link rel="modulepreload" href="./trail.js?v=110">
-  <link rel="modulepreload" href="./landing.js?v=110">
-  <link rel="modulepreload" href="./gallery.js?v=110">
-  <link rel="modulepreload" href="./reader.js?v=110">
+  <link rel="modulepreload" href="./hero.js?v=112">
+  <link rel="modulepreload" href="./covers.js?v=112">
+  <link rel="modulepreload" href="./zine-mesh.js?v=112">
+  <link rel="modulepreload" href="./perf.js?v=112">
+  <link rel="modulepreload" href="./wheel-steps.js?v=112">
+  <link rel="modulepreload" href="./detail.js?v=112">
+  <link rel="modulepreload" href="./trail.js?v=112">
+  <link rel="modulepreload" href="./landing.js?v=112">
+  <link rel="modulepreload" href="./gallery.js?v=112">
+  <link rel="modulepreload" href="./reader.js?v=112">
   <style>
     /* the carousel's hill and circular text take the two inks of the zine in front (hero.js) */
     @property --hill-a { syntax: '<color>'; inherits: true; initial-value: #E4FF5C; }
@@ -220,6 +220,11 @@
       .nav__logo { height: clamp(30px, 2.6vw, 42px); }
       .nav__link.is-active::after { bottom: -3px; }
       .is-landing .site-header::before { display: none; }   /* the pill is enough over the drawing */
+    }
+    /* phones: over the tower's night sky the nav sits on a paper pill too */
+    @media (max-width: 767px) {
+      .nav { transition: background-color .4s, padding .4s; border-radius: 500px; }
+      html.tower-night .nav { background: rgba(242, 240, 235, .92); padding: 4px 16px 4px 10px; }
     }
     /* a zine's own page: only its Back link, no main nav */
     .is-detail .site-header { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s var(--ease-io), visibility 0s .4s; }
@@ -931,6 +936,29 @@
     }
     #about .tower__pill.is-on { opacity: 1; }
     @media (hover: none) { #about .tower__pill { display: none; } }
+    /* the member card, left of the tower on wide screens with a mouse (crew.js shifts the tower right) */
+    #about .tower__card { display: none; }
+    @media (hover: hover) and (min-width: 1000px) {
+      #about .tower__card {
+        display: block; position: absolute; z-index: 2; left: clamp(24px, 6vw, 96px); top: 50%; width: min(340px, 28vw);
+        transform: translateY(-50%); padding: 22px 24px 20px; border-radius: 18px;
+        background: var(--paper); color: var(--ink); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink);
+        opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s;
+      }
+      #about .tower__card.is-on { opacity: 1; visibility: visible; }
+      #about .tower__card.is-swap > * { animation: card-in .35s cubic-bezier(.2,.8,.2,1) both; }
+      #about .tower__card.is-swap > :nth-child(2) { animation-delay: .03s; } #about .tower__card.is-swap > :nth-child(n+3) { animation-delay: .06s; }
+      @keyframes card-in { from { opacity: 0; transform: translateY(6px); } }
+      #about .tower__card-no, #about .tower__card-label { font-family: var(--label); font-size: var(--fs-label); letter-spacing: .2em; text-transform: uppercase; margin: 0; }
+      #about .tower__card-name { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(26px, 2.4vw, 36px); line-height: .95; letter-spacing: -0.02em; margin: 8px 0 12px; }
+      #about .tower__card-bio { margin: 0 0 18px; line-height: 1.45; color: var(--muted); }
+      #about .tower__card-issues { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+      #about .tower__card-issues a { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-weight: 700; padding: 6px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
+      #about .tower__card-issues a span:last-child { margin-left: auto; font-weight: 400; color: var(--muted); }
+      #about .tower__card-issues a:hover span:last-child { color: var(--ink); }
+      #about .tower__card-dot { width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); flex: none; }
+      @media (prefers-reduced-motion: reduce) { #about .tower__card.is-swap > * { animation: none; } }
+    }
     /* the night skyline closes the page: its ground is the paper colour, so the city rises out of it */
     #about .about-sky { position: relative; z-index: 1; margin-top: clamp(8px, 4vw, 48px); line-height: 0; }
     /* the flickering Junki logo hangs in the night sky, like the one closing every other page */
@@ -1062,25 +1090,34 @@
         <h2 class="label tower__label" id="crew-title">Collaborators</h2>
         <canvas class="tower__gl" aria-hidden="true"></canvas>
         <div class="tower__pill" aria-hidden="true"></div>
+        <aside class="tower__card" aria-live="polite">
+          <p class="tower__card-no"></p>
+          <h3 class="tower__card-name"></h3>
+          <p class="tower__card-bio"></p>
+          <p class="tower__card-label">Issues</p>
+          <ul class="tower__card-issues"></ul>
+        </aside>
         <p class="tower__hint" aria-hidden="true">Scroll down through the building</p>
       </div>
+      <!-- the collaborators, top floor first. data-issues: zine slugs they're in (placeholders for now);
+           add data-bio="..." for their own line on the card -->
       <ul class="sr-only" id="crew-names">
-        <li>Jonas Kleis</li>
-        <li>Mads Antkowiak</li>
-        <li>Elive</li>
-        <li>EnterTheRealAbyss</li>
-        <li>Damien</li>
-        <li>Sylle</li>
-        <li>Ulle</li>
-        <li>Teis Kragh</li>
-        <li>Asier Morais</li>
-        <li>Thit Bitsch</li>
-        <li>Henrik Kublick</li>
-        <li>MailBoxPlant</li>
-        <li>Steve</li>
-        <li>Lava Blok</li>
-        <li>August Dyre</li>
-        <li>Sala</li>
+        <li data-issues="issue-01">Jonas Kleis</li>
+        <li data-issues="issue-03 issue-06">Mads Antkowiak</li>
+        <li data-issues="issue-02 issue-05">Elive</li>
+        <li data-issues="issue-04">EnterTheRealAbyss</li>
+        <li data-issues="issue-03 issue-06">Damien</li>
+        <li data-issues="issue-02 issue-05">Sylle</li>
+        <li data-issues="issue-01">Ulle</li>
+        <li data-issues="issue-03 issue-06">Teis Kragh</li>
+        <li data-issues="issue-02 issue-05">Asier Morais</li>
+        <li data-issues="issue-04">Thit Bitsch</li>
+        <li data-issues="issue-03 issue-06">Henrik Kublick</li>
+        <li data-issues="issue-02 issue-05">MailBoxPlant</li>
+        <li data-issues="issue-01">Steve</li>
+        <li data-issues="issue-03 issue-06">Lava Blok</li>
+        <li data-issues="issue-02 issue-05">August Dyre</li>
+        <li data-issues="issue-04">Sala</li>
       </ul>
     </section>
     <!-- the old Junki skyline, in riso blue with the windows lit pink -->
@@ -1156,9 +1193,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=110"></script>
+  <script src="zines.js?v=112"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=110"></script>
+  <script src="order.js?v=112"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // About's skyline: the lights follow the pointer
@@ -1178,6 +1215,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=110"></script>
+  <script type="module" src="hero.js?v=112"></script>
 </body>
 </html>
