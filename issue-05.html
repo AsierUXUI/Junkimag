@@ -39,17 +39,17 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=118",
-        "./detail.js": "./detail.js?v=118",
-        "./covers.js": "./covers.js?v=118",
-        "./zine-mesh.js": "./zine-mesh.js?v=118",
-        "./wheel-steps.js": "./wheel-steps.js?v=118",
-        "./trail.js": "./trail.js?v=118",
-        "./gallery.js": "./gallery.js?v=118",
-        "./landing.js": "./landing.js?v=118",
-        "./perf.js": "./perf.js?v=118",
-        "./reader.js": "./reader.js?v=118",
-        "./crew.js": "./crew.js?v=118"
+        "./hero.js": "./hero.js?v=119",
+        "./detail.js": "./detail.js?v=119",
+        "./covers.js": "./covers.js?v=119",
+        "./zine-mesh.js": "./zine-mesh.js?v=119",
+        "./wheel-steps.js": "./wheel-steps.js?v=119",
+        "./trail.js": "./trail.js?v=119",
+        "./gallery.js": "./gallery.js?v=119",
+        "./landing.js": "./landing.js?v=119",
+        "./perf.js": "./perf.js?v=119",
+        "./reader.js": "./reader.js?v=119",
+        "./crew.js": "./crew.js?v=119"
       }
     }
   </script>
@@ -57,16 +57,16 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=118">
-  <link rel="modulepreload" href="./covers.js?v=118">
-  <link rel="modulepreload" href="./zine-mesh.js?v=118">
-  <link rel="modulepreload" href="./perf.js?v=118">
-  <link rel="modulepreload" href="./wheel-steps.js?v=118">
-  <link rel="modulepreload" href="./detail.js?v=118">
-  <link rel="modulepreload" href="./trail.js?v=118">
-  <link rel="modulepreload" href="./landing.js?v=118">
-  <link rel="modulepreload" href="./gallery.js?v=118">
-  <link rel="modulepreload" href="./reader.js?v=118">
+  <link rel="modulepreload" href="./hero.js?v=119">
+  <link rel="modulepreload" href="./covers.js?v=119">
+  <link rel="modulepreload" href="./zine-mesh.js?v=119">
+  <link rel="modulepreload" href="./perf.js?v=119">
+  <link rel="modulepreload" href="./wheel-steps.js?v=119">
+  <link rel="modulepreload" href="./detail.js?v=119">
+  <link rel="modulepreload" href="./trail.js?v=119">
+  <link rel="modulepreload" href="./landing.js?v=119">
+  <link rel="modulepreload" href="./gallery.js?v=119">
+  <link rel="modulepreload" href="./reader.js?v=119">
   <style>
     /* the carousel's hill and circular text take the two inks of the zine in front (hero.js) */
     @property --hill-a { syntax: '<color>'; inherits: true; initial-value: #E4FF5C; }
@@ -959,7 +959,7 @@
     }
     #about .tower__pill.is-on { opacity: 1; }
     /* phones: no pointer, so the open flat's name sits above the hint */
-    @media (hover: none) { #about .tower__pill { left: 50%; top: auto; bottom: 52px; transform: translateX(-50%) !important; } }
+    @media (hover: none) { #about .tower__pill { display: none; } }   /* phones: just scroll, no name pills or cards */
     /* the member card, left of the tower on wide screens with a mouse (crew.js shifts the tower right) */
     #about .tower__card { display: none; }
     @media (hover: hover) and (min-width: 1000px) {
@@ -998,7 +998,7 @@
     }
     /* the night skyline closes the page: its ground is the paper colour, so the city rises out of it */
     #about .about-sky { position: relative; z-index: 1; margin-top: clamp(8px, 4vw, 48px); line-height: 0;
-      -webkit-mask-image: linear-gradient(transparent, #000 35%); mask-image: linear-gradient(transparent, #000 35%); }   /* rises out of the night */
+      }
     /* the flickering Junki logo hangs in the night sky, like the one closing every other page */
     #about .about-sky .about-sky__logo { position: absolute; left: 50%; top: 9%; width: clamp(220px, 46vw, 760px); height: auto; transform: translateX(-50%); object-fit: contain; pointer-events: none; }
     /* hover: the windows around the pointer switch their lights on */
@@ -1237,9 +1237,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=118"></script>
+  <script src="zines.js?v=119"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=118"></script>
+  <script src="order.js?v=119"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // About's skyline: the lights follow the pointer
@@ -1259,6 +1259,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=118"></script>
+  <script type="module" src="hero.js?v=119"></script>
 </body>
 </html>

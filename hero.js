@@ -1059,6 +1059,9 @@ function init() {
   const aboutEl = $('about'), wipeEl = $('wipe');
   // the crew's 3D building: only built once About is open and you scroll near it
   { const sec = $('tower'); let made = false;
+    // start fetching the tower's code as soon as someone heads for About, so it's ready on arrival
+    const warm = () => import('./crew.js').catch(() => {});
+    document.querySelectorAll('[data-view="about"]').forEach(l => ['pointerenter', 'touchstart', 'focus'].forEach(t => l.addEventListener(t, warm, { once: true, passive: true })));
     const members = sec ? [...sec.querySelectorAll('#crew-names li')] : [];
     // the card left of the tower: name, a short bio and the issues they're in (from the list's data-*)
     const card = sec?.querySelector('.tower__card');
