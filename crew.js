@@ -75,7 +75,7 @@ export function createCrewTower({ section, canvas, names, pill }) {
     (g, r, ink) => { box(0.9, 0.06, 0.5, 0.3, 0.42, 0.25, PAPER, g); box(0.06, 0.42, 0.06, 0.32, 0, 0.27, INK, g); box(0.06, 0.42, 0.06, 1.12, 0, 0.27, INK, g); box(0.2, 0.24, 0.16, 0.5, 0.48, 0.32, ink, g); person(g, 0.75, 1.0, ink, r, true); },   // drawing desk
     (g, r, ink) => { box(1.3, 0.28, 0.55, 0.2, 0, 0.1, ink, g); box(1.3, 0.4, 0.14, 0.2, 0.28, 0.1, ink, g); person(g, 1.9, 1.1, lighten(ink, 0.3), r); },   // sofa
     (g, r, ink) => { box(0.7, 0.55, 0.5, 0.25, 0, 0.2, 0x9A9A9A, g); box(0.5, 0.05, 0.4, 0.35, 0.55, 0.25, ink, g); box(0.62, 0.04, 0.3, 0.29, 0.3, 0.75, PAPER, g); person(g, 1.4, 0.95, ink, r); },   // riso printer
-    (g, r, ink) => { box(0.08, 0.9, 0.08, 0.6, 0, 0.6, INK, g); box(0.6, 0.5, 0.04, 0.34, 0.45, 0.55, PAPER, g); box(0.4, 0.3, 0.02, 0.44, 0.55, 0.59, ink, g); person(g, 1.3, 1.1, lighten(ink, 0.2), r); },   // easel
+    (g, r, ink) => { box(0.08, 0.9, 0.08, 2.5, 0, 0.6, INK, g); box(0.6, 0.5, 0.04, 2.24, 0.45, 0.55, PAPER, g); box(0.4, 0.3, 0.02, 2.34, 0.55, 0.59, ink, g); person(g, 1.8, 1.1, lighten(ink, 0.2), r); },   // easel (right of the name sign)
     (g, r, ink) => { box(1.2, 0.3, 0.7, 0.2, 0, 0.15, PAPER, g); box(1.2, 0.12, 0.7, 0.2, 0.3, 0.15, ink, g); box(0.3, 0.1, 0.5, 0.25, 0.42, 0.25, PAPER, g); person(g, 2.0, 1.0, ink, r); },   // bed
     (g, r, ink) => { box(0.9, 0.95, 0.3, 0.2, 0, 0.05, 0x8A5A3A, g); for (let i = 0; i < 3; i++) box(0.8, 0.04, 0.26, 0.25, 0.3 * i + 0.05, 0.07, PAPER, g); person(g, 1.5, 1.0, ink, r); },   // bookshelf
   ];
@@ -196,7 +196,7 @@ export function createCrewTower({ section, canvas, names, pill }) {
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     const p = progress();
     if (p !== prog) { prog = p; dirty = true; }
-    const goalY = top + 0.6 - p * (top + 0.6 - FH * 0.55);
+    const goalY = top + 0.6 - p * (top + 0.6 - FH * 1.45);   // ends with the street floor near the bottom, over the skyline
     const ny = reduce ? goalY : camY + (goalY - camY) * Math.min(1, dt * 9);
     if (Math.abs(ny - camY) > 1e-4) { camY = ny; dirty = true; if (lastPtr) { place(); pick(lastPtr); } }
     for (const rm of rooms) {
