@@ -244,7 +244,8 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
       gl.viewport(0, 0, canvas.width, canvas.height);
     }
     addEventListener('resize', resize); resize();
-    adapt = now => {
+    adapt = (now, busy) => {
+      if (busy) { lastNow = 0; return; }
       const dt = lastNow ? now - lastNow : 16; lastNow = now;
       if (dt > 250) return;   // tab was hidden or a one-off stall: don't count it
       frames++; slowT += dt > 24 ? 1 : 0;
@@ -307,7 +308,9 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
     };
   }
 
-  function loop(now) { if (!active) return; rafId = requestAnimationFrame(loop); stepZoom(now); draw(now); adapt(now); }
+  function loop(now) { if (!active) return; rafId = requestAnimationFrame(loop); stepZoom(now); draw(now);
+    // no resolution changes mid-dive or mid-morph: resizing the canvas then is a visible hitch
+    adapt(now, zoom || morphAnim); }
 
   function animateMorph(to, dur, done) {
     morphAnim = { from: morph, to, start: performance.now(), dur: reduce || !gl ? 0.001 : dur, done };

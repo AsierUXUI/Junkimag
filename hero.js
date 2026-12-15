@@ -178,6 +178,7 @@ function init() {
     const z = zine.kind === 'set' ? kit.buildSet(zine, ZINES.filter(o => o.kind !== 'set')) : kit.build(zine);
     z.mesh.userData.index = i;
     const group = new THREE.Group(); group.add(z.inner); group.visible = false;
+    z.onInside = () => { dirty = true; };   // an inside page came in
     gallery.add(group);
     return {
       ...z, i, zine, group,
@@ -254,6 +255,9 @@ function init() {
   // ── Frame ──────────────────────────────────────────────────────────
   function frame(now) {
     requestAnimationFrame(frame);
+    // a resolution change reallocates the canvas (a visible hitch): never in the middle of a
+    // transition, only once things are still
+    if (slide || zooming || introStart >= 0 && !introDone || items.some(it => it.override && clock - it.override.start < it.override.dur)) holdQuality(800);
     sampleFrame(now);
     let dt = (now - lastT) / 1000; lastT = now;
     dt = Math.min(dt, MAX_DT);
@@ -433,7 +437,10 @@ function init() {
       facing = Math.abs(off) < 0.7;
       if (Math.abs(off) > 1e-4) motion += 1e-3;
     }
-    const openGoal = hoverOn && facing ? 1 : 0;
+    // the open zine's inside pages come first (right after its covers); it only opens once they're in
+    const cur = mode === 'detail' ? items[detailIndex] : null;
+    if (cur?.ready) cur.loadInside?.();
+    const openGoal = hoverOn && facing && cur?.insideReady?.() !== false ? 1 : 0;
     if (Math.abs(openGoal - coverOpen) > 1e-4) {
       coverOpen += (openGoal - coverOpen) * damp(openGoal ? 7 : 9, dt);
       if (Math.abs(openGoal - coverOpen) < 1e-3) coverOpen = openGoal;
@@ -463,6 +470,7 @@ function init() {
       renderer.render(scene, camera);
       dirty = false;
       marksDirty = true;
+      if (poster && mode === 'detail' && items[detailIndex]?.group.visible) dropPoster();
     }
     drawMarks(motion > 1e-5, dt);
     maybeSwapMeta();
@@ -876,7 +884,7 @@ function init() {
     onHome: () => closeDetail(),
   });
 
-  function openDetail(index, { push = true, fromBelow = false } = {}) {
+  function openDetail(index, { push = true, fromBelow = false, instant = false } = {}) {
     if (index < 0 || mode === 'detail') return;
     const it = items[index];
     if (!it.loaded) loadTextures(it);
@@ -887,7 +895,7 @@ function init() {
     const from = fromBelow ? detailPose(0, new THREE.Matrix4(), 0.7) : currentWorld(it);
     mode = 'detail'; detailIndex = index; detailSince = clock; idleAngle = 0; userSpin = 0; userVel = 0;
     it.spin = 0; it.spinVel = 0;
-    it.override = { kind: 'detail', from, start: clock, dur: reduce ? 0 : CONFIG.openDuration };
+    it.override = { kind: 'detail', from, start: clock, dur: reduce || instant ? 0 : CONFIG.openDuration };
     if (push) history.pushState({ zine: ZINES[index].slug }, '', detailUrl(ZINES[index]));
     document.title = zineTitle(ZINES[index]);
     detail.show(ZINES[index]);
@@ -899,6 +907,7 @@ function init() {
     if (mode !== 'detail') return;
     const it = items[detailIndex];
     const from = currentWorld(it);
+    dropPoster();
     detail.hide();
     mode = 'home';
     it.override = { kind: 'return', from, start: clock, dur: reduce ? 0 : CONFIG.closeDuration };
@@ -915,6 +924,7 @@ function init() {
     if (index < 0) return;
     if (mode !== 'detail') { openDetail(index); return; }
     if (index === detailIndex) return;
+    dropPoster();
     const old = items[detailIndex];
     old.override = { kind: 'exit', from: currentWorld(old), start: clock, dur: reduce ? 0 : 0.7 };
     const it = items[index];
@@ -990,7 +1000,7 @@ function init() {
   }
 
   function switchView(view, { push = true } = {}) {
-    holdQuality(1200);   // switching views is a one-off heavy moment
+    holdQuality(2500);   // switching views is a one-off heavy moment
     if (view === 'zines') {
       if (mode === 'home') return;
       if (mode === 'detail') { closeDetail({ push }); return; }
@@ -1163,6 +1173,35 @@ function init() {
   if (pageFirst) { html.removeAttribute('data-preload'); switchView(initialView, { push: false }); }
   else { updateNav(); if (initialView === 'zines') document.title = TITLES.home; }
 
+  // Reloading a zine's page (or coming back to it in the same visit): no loading screen and no
+  // fly-in. The page is there at once, with its cover as a plain picture where the 3D zine goes
+  // (the browser has it from the page's own preload); the 3D zine takes over as soon as it's drawn.
+  let poster = null, revealed = false;
+  function dropPoster() {
+    const p = poster; if (!p) return; poster = null;
+    requestAnimationFrame(() => p.classList.add('is-out'));
+    setTimeout(() => p.remove(), 700);
+  }
+  function revealEntry(instant) {
+    html.removeAttribute('data-preload');
+    introStart = clock; target = startIndex; x = startIndex;
+    introDone = true; away = 1;
+    openDetail(entryIndex, { push: false, fromBelow: !instant, instant });
+    hero.classList.add('is-ready');
+    revealed = true;
+  }
+  if (quick && entryIndex >= 0) {
+    const z = ZINES[entryIndex];
+    if (z.front) {
+      poster = document.createElement('div'); poster.className = 'zine-poster';
+      poster.innerHTML = [z.front.replace('/pages/', '/preview/'), z.front].map(src => `<img src="${esc(src)}" alt="" decoding="async">`).join('');
+      const full = poster.lastChild;
+      if (full.complete) full.classList.add('is-in'); else full.onload = () => full.classList.add('is-in');
+      zineSlot.append(poster);
+    }
+    revealEntry(true);
+  }
+
   const ready = (async () => {
     try {
       // the zine you land on first, then its neighbours (all downloading at once)
@@ -1227,6 +1266,7 @@ function init() {
   const MIN_LOADER_MS = 4000;
   if (!pageFirst) ready.then(() => {
     const wait = quick || reduce ? 0 : Math.max(0, (holdLoader ? 8000 : MIN_LOADER_MS) - performance.now());
+    if (revealed) return;   // already showing (a reload of a zine's page)
     wait ? setTimeout(runIntro, wait) : runIntro();
   });
 
@@ -1234,13 +1274,8 @@ function init() {
     const reveal = () => {
       document.documentElement.removeAttribute('data-preload');
       introStart = clock; target = startIndex; x = startIndex;
-      if (entryIndex >= 0) {
-        // opened straight from a link to a zine: skip the fan-out, the zine rises into its page
-        introDone = true; away = 1;
-        openDetail(entryIndex, { push: false, fromBelow: true });
-        hero.classList.add('is-ready');
-        return;
-      }
+      // opened straight from a link to a zine: skip the fan-out, the zine rises into its page
+      if (entryIndex >= 0) { revealEntry(false); return; }
       startMarks(startIndex);
       setTimeout(() => hero.classList.add('is-ready'), reduce ? 0 : 1400);
     };
