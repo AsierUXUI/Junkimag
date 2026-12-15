@@ -211,6 +211,13 @@ void main() {`)
     const g = new THREE.Group(); g.position.set(-W / 2, y, -DP); building.add(g);
     const wallMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
     const back = new THREE.Mesh(new THREE.PlaneGeometry(W, FH - SLAB), wallMat); back.position.set(W / 2, (FH - SLAB) / 2, 0.02); back.receiveShadow = true; g.add(back);
+    // the flat's own left wall, solid, so the room reads as a box from the 3/4 view
+    const sideMat = new THREE.MeshLambertMaterial({ color: lighten(ink, 0.5), emissive: 0xFFB36A, emissiveIntensity: 0 });
+    box(0.06, FH - SLAB, DP, 0, 0, 0, sideMat, g);
+    // a pendant lamp: the warm bulb light hangs here (see placeBulbs)
+    box(0.015, 0.3, 0.015, W * 0.55, FH - SLAB - 0.3, DP * 0.55, INK, g);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), new THREE.MeshBasicMaterial({ color: 0xFFE2A8 }));
+    bulb.position.set(W * 0.55 + 0.0075, FH - SLAB - 0.33, DP * 0.55 + 0.0075); g.add(bulb);
     box(W, 0.02, DP, 0, 0, 0, lighten(ink, 0.8), g);   // floor
     const shade = new THREE.MeshBasicMaterial({ color: 0xFFF6C8 });
     figure = FIGURES.find(f => f.name.test(names[k].trim())) || null;
@@ -232,7 +239,7 @@ void main() {`)
     // the interior's ceiling (dark, so the room reads as a box)
     box(W, 0.02, DP, -W / 2, y + FH - SLAB, -DP, 0x6E6252);
     wallMat.emissive = new THREE.Color(0xFFB36A); wallMat.emissiveIntensity = 0;
-    const rm = { k, y, glow, name: names[k], ink, wallMat, front, mat: fm, on: 0, goal: 0, pt: new THREE.Vector2(0.5, 0.5), ptGoal: new THREE.Vector2(0.5, 0.5) };
+    const rm = { k, y, glow, sideMat, name: names[k], ink, wallMat, front, mat: fm, on: 0, goal: 0, pt: new THREE.Vector2(0.5, 0.5), ptGoal: new THREE.Vector2(0.5, 0.5) };
     front.userData.room = rm; rooms.push(rm); facades.push(front);
   }
   // the crown: a heavy cornice, a stepped-back top floor, a water tank, the antenna and the sign
@@ -254,7 +261,7 @@ void main() {`)
   // tilted so his bum and his shoes both rest on the lid (contact points measured on the drawing)
   smoker.rotation.z = 0.206; smoker.position.set(tank.position.x, tank.position.y + 0.3 - 0.067, tank.position.z); building.add(smoker);
   // room lights: a couple of warm bulbs that follow the floors in view (cheaper than one per flat)
-  const bulbs = [0, 1].map(() => { const l = new THREE.PointLight(0xFFC27A, 0, 0, 2); scene.add(l); return l; });
+  const bulbs = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xFFC27A, 0, 0, 2); scene.add(l); return l; });
   const DAY = { sky: new THREE.Color(0xEAF1FF), ground: new THREE.Color(0xC9B79A), sun: new THREE.Color(0xFFE6C4) };
   const NIGHT = { sky: new THREE.Color(0x5A6B9C), ground: new THREE.Color(0x1C1A26), sun: new THREE.Color(0x8FA6E0) };
   let dark = -1;
@@ -263,13 +270,13 @@ void main() {`)
     hemi.intensity = 1.25 + (0.3 - 1.25) * n; hemi.color.lerpColors(DAY.sky, NIGHT.sky, n); hemi.groundColor.lerpColors(DAY.ground, NIGHT.ground, n);
     sun.intensity = 2.4 + (0.45 - 2.4) * n; sun.color.lerpColors(DAY.sun, NIGHT.sun, n);
     for (const m of glowMats) m.emissiveIntensity = n * m.userData.glow;
-    for (const rm of rooms) rm.wallMat.emissiveIntensity = n * 0.3 * rm.glow;
     section.style.setProperty('--night', n.toFixed(3)); section.classList.toggle('is-night', n > 0.5);
     document.documentElement.classList.toggle('tower-night', n > 0.3);   // the phone nav gets a paper pill
   }
   function placeBulbs() {
     const near = [...rooms].sort((a, b) => (b === hover) - (a === hover) || Math.abs(a.y + FH / 2 - camY) - Math.abs(b.y + FH / 2 - camY));
-    bulbs.forEach((l, i) => { const rm = near[i]; l.position.set(0.3, rm.y + FH - 0.35, -DP * 0.4); l.intensity = dark * 5 * rm.glow; });
+    // the opened flat's lamp is on even by day; at night every flat near the view is lit
+    bulbs.forEach((l, i) => { const rm = near[i]; l.position.set(-W / 2 + W * 0.55, rm.y + FH - SLAB - 0.4, -DP * 0.45); l.intensity = (Math.max(0, dark) * 7 + rm.on * 4) * rm.glow; });
   }
   let smokeFrame = 0;
   // the pavement (catches the tower's shadow)
@@ -362,6 +369,7 @@ void main() {`)
       if (rm.pt.distanceToSquared(rm.ptGoal) > 1e-6) { rm.pt.lerp(rm.ptGoal, Math.min(1, dt * 5)); dirty = true; }
       u.uReveal.value = reduce ? rm.goal : rm.on; u.uPt.value.copy(rm.pt);
       rm.wallMat.color.setScalar(0.7 + 0.3 * rm.on);
+      rm.wallMat.emissiveIntensity = rm.sideMat.emissiveIntensity = (Math.max(0, dark) * 0.45 + rm.on * 0.15) * rm.glow;
     }
     const b = !reduce && (now % 1600) < 800; if (blink.visible !== b) { blink.visible = b; dirty = true; }
     const sf = reduce ? 0 : Math.floor(now / 600) % SMOKE_FRAMES;
