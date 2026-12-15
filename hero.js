@@ -1,7 +1,7 @@
 // Junki home page and zine pages, as one page.
 // Home: a diagonal row of 3D zines. Scroll steps one zine at a time, drag
 // flips a zine to its back cover, printer's crop marks frame the zine in front.
-// Clicking the zine in front opens its detail view (index.html?zine=<slug>):
+// Clicking the zine in front opens its detail view (/<slug>):
 // the same 3D zine moves out of the row into the detail hero, so there is no
 // page load in between. The detail content lives in detail.js.
 
@@ -88,17 +88,21 @@ const pill = $('cursor-pill'), pillText = $('cursor-pill-text');
 const badgeEl = $('badge'), shapeEl = $('shape');
 const preloader = $('preloader'), preloaderCount = $('preloader-count');
 
-const detailUrl = z => '?zine=' + encodeURIComponent(z.slug);
-const slugFromUrl = () => new URLSearchParams(location.search).get('zine');
 // The whole site is one page with four views: Home (the landing), Zines (the carousel),
-// a zine's page, and About. The address says which: /, ?view=zines, ?zine=<slug>, ?view=about.
+// a zine's page, and About. Addresses: /, /zines, /<slug> (e.g. /issue-05), /about.
+// Each of those is a real file (zines.html, issue-05.html…, built by tools/build-pages.mjs)
+// that loads this same app, so links, search engines and link previews all work.
+// The old ?zine=<slug> and ?view=… links still open the right view.
+const pageName = () => decodeURIComponent(location.pathname.split('/').pop().replace(/\.html$/, ''));
+const detailUrl = z => z.slug;
+const slugFromUrl = () => new URLSearchParams(location.search).get('zine') || (ZINES.some(z => z.slug === pageName()) ? pageName() : null);
 const viewFromUrl = () => {
   const q = new URLSearchParams(location.search);
-  if (q.get('zine')) return 'detail';
-  const v = q.get('view');
+  if (slugFromUrl()) return 'detail';
+  const v = q.get('view') || pageName();
   return v === 'zines' || v === 'about' ? v : 'landing';
 };
-const viewUrl = v => (v === 'landing' ? location.pathname : '?view=' + v);
+const viewUrl = v => (v === 'landing' ? './' : v);
 const indexOfSlug = slug => ZINES.findIndex(z => z.slug === slug);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
@@ -122,7 +126,7 @@ function startFallback() {
   document.documentElement.classList.add('no-webgl');
   const fb = $('fallback');
   ZINES.forEach(async z => {
-    const a = document.createElement('a'); a.href = 'catalog.html?zine=' + encodeURIComponent(z.slug); a.setAttribute('aria-label', z.title);
+    const a = document.createElement('a'); a.href = encodeURIComponent(z.slug); a.setAttribute('aria-label', z.title);
     fb.appendChild(a);
     const c = await makeCover(z, 'front'); const img = new Image(); img.alt = z.title; img.src = c.toDataURL('image/jpeg', 0.85); a.appendChild(img);
   });
@@ -883,6 +887,7 @@ function init() {
     it.spin = 0; it.spinVel = 0;
     it.override = { kind: 'detail', from, start: clock, dur: reduce ? 0 : CONFIG.openDuration };
     if (push) history.pushState({ zine: ZINES[index].slug }, '', detailUrl(ZINES[index]));
+    document.title = zineTitle(ZINES[index]);
     detail.show(ZINES[index]);
     updateNav();
     marksDirty = true; dirty = true;
@@ -917,6 +922,7 @@ function init() {
     it.spin = 0; it.spinVel = 0;
     it.override = { kind: 'detail', from: detailPose(0, new THREE.Matrix4(), 0.9), start: clock + (reduce ? 0 : 0.15), dur: reduce ? 0 : CONFIG.openDuration };
     history.pushState({ zine: ZINES[index].slug }, '', detailUrl(ZINES[index]));
+    document.title = zineTitle(ZINES[index]);
     detail.show(ZINES[index]);
     dirty = true;
   }
@@ -937,6 +943,7 @@ function init() {
   const DIVE_DONE = 0.44;   // landing progress once the dive into the eye is done
   let zooming = false;   // Home → Zines zoom playing
   const TITLES = { landing: 'Junki Magazine', home: 'Zines — Junki Magazine', about: 'About — Junki Magazine' };
+  const zineTitle = z => `${z.title} — Junki Magazine`;
   const viewOf = m => (m === 'home' || m === 'detail' ? 'zines' : m);
 
   function updateNav(focus) {
@@ -1120,6 +1127,7 @@ function init() {
       const it = items[i]; if (!it.loaded) loadTextures(it);
       target = i; x = i; v = 0; detailIndex = i;
       it.override = { kind: 'detail', from: detailPose(0, new THREE.Matrix4(), 0.9), start: clock, dur: reduce ? 0 : CONFIG.openDuration };
+      document.title = zineTitle(ZINES[i]);
       detail.show(ZINES[i]);
     }
   });
@@ -1144,6 +1152,10 @@ function init() {
   let quick = false;
   if (!holdLoader) try { quick = sessionStorage.getItem('junki-visited') === '1'; sessionStorage.setItem('junki-visited', '1'); } catch (e) {}
   const initialView = viewFromUrl();
+  // old-style links (?zine=…, ?view=…) switch to the clean address, keeping any other settings
+  { const q = new URLSearchParams(location.search);
+    const clean = q.get('zine') ? slugFromUrl() : q.has('view') ? viewUrl(initialView) : null;
+    if (clean) { q.delete('zine'); q.delete('view'); history.replaceState(history.state, '', clean + (q.size ? '?' + q : '') + location.hash); } }
   const pageFirst = initialView === 'landing' || initialView === 'about';
   if (quick || pageFirst) preloader.classList.add('is-done');
   if (pageFirst) { html.removeAttribute('data-preload'); switchView(initialView, { push: false }); }
