@@ -37,16 +37,16 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=94",
-        "./detail.js": "./detail.js?v=94",
-        "./covers.js": "./covers.js?v=94",
-        "./zine-mesh.js": "./zine-mesh.js?v=94",
-        "./wheel-steps.js": "./wheel-steps.js?v=94",
-        "./trail.js": "./trail.js?v=94",
-        "./gallery.js": "./gallery.js?v=94",
-        "./landing.js": "./landing.js?v=94",
-        "./perf.js": "./perf.js?v=94",
-        "./reader.js": "./reader.js?v=94"
+        "./hero.js": "./hero.js?v=95",
+        "./detail.js": "./detail.js?v=95",
+        "./covers.js": "./covers.js?v=95",
+        "./zine-mesh.js": "./zine-mesh.js?v=95",
+        "./wheel-steps.js": "./wheel-steps.js?v=95",
+        "./trail.js": "./trail.js?v=95",
+        "./gallery.js": "./gallery.js?v=95",
+        "./landing.js": "./landing.js?v=95",
+        "./perf.js": "./perf.js?v=95",
+        "./reader.js": "./reader.js?v=95"
       }
     }
   </script>
@@ -54,16 +54,16 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=94">
-  <link rel="modulepreload" href="./covers.js?v=94">
-  <link rel="modulepreload" href="./zine-mesh.js?v=94">
-  <link rel="modulepreload" href="./perf.js?v=94">
-  <link rel="modulepreload" href="./wheel-steps.js?v=94">
-  <link rel="modulepreload" href="./detail.js?v=94">
-  <link rel="modulepreload" href="./trail.js?v=94">
-  <link rel="modulepreload" href="./landing.js?v=94">
-  <link rel="modulepreload" href="./gallery.js?v=94">
-  <link rel="modulepreload" href="./reader.js?v=94">
+  <link rel="modulepreload" href="./hero.js?v=95">
+  <link rel="modulepreload" href="./covers.js?v=95">
+  <link rel="modulepreload" href="./zine-mesh.js?v=95">
+  <link rel="modulepreload" href="./perf.js?v=95">
+  <link rel="modulepreload" href="./wheel-steps.js?v=95">
+  <link rel="modulepreload" href="./detail.js?v=95">
+  <link rel="modulepreload" href="./trail.js?v=95">
+  <link rel="modulepreload" href="./landing.js?v=95">
+  <link rel="modulepreload" href="./gallery.js?v=95">
+  <link rel="modulepreload" href="./reader.js?v=95">
   <style>
     :root {
       --paper: #F2F0EB;
@@ -884,6 +884,13 @@
     #about .credits a { color: inherit; }
     /* the night skyline closes the page: its ground is the paper colour, so the city rises out of it */
     #about .about-sky { position: relative; z-index: 1; margin-top: clamp(8px, 4vw, 48px); line-height: 0; }
+    /* hover: the windows around the pointer switch their lights on */
+    @property --r { syntax: '<length>'; inherits: true; initial-value: 0px; }
+    #about .about-sky { --x: 50%; --y: 50%; --r: 0px; transition: --r .5s steps(5); }
+    #about .about-sky.is-lit { --r: clamp(110px, 12vw, 200px); transition: --r .25s steps(3); }
+    #about .about-sky .about-sky__lights { position: absolute; inset: 0;
+      -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), #000 var(--r), transparent calc(var(--r) + 1px));
+      mask-image: radial-gradient(circle at var(--x) var(--y), #000 var(--r), transparent calc(var(--r) + 1px)); }
     #about .about-sky img { display: block; width: 100%; height: clamp(260px, 38.5vw, 760px); object-fit: cover; object-position: center bottom; }
     #about a.value:hover, #about a.value:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -1004,7 +1011,7 @@
       <p class="credits">Icons: <a href="https://www.streamlinehq.com/icons/pixel" target="_blank" rel="noopener">Pixel by Streamline</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p>
     </main>
     <!-- the old Junki skyline, in riso blue with the windows lit pink -->
-    <div class="about-sky" aria-hidden="true"><img src="img/about/skyline.webp" srcset="img/about/skyline-1000.webp 1000w, img/about/skyline.webp 2000w" sizes="100vw" width="2000" height="770" alt="" loading="lazy" decoding="async"></div>
+    <div class="about-sky" aria-hidden="true"><img src="img/about/skyline.webp" srcset="img/about/skyline-1000.webp 1000w, img/about/skyline.webp 2000w" sizes="100vw" width="2000" height="770" alt="" loading="lazy" decoding="async"><img class="about-sky__lights" src="img/about/skyline-lights.webp" srcset="img/about/skyline-lights-1000.webp 1000w, img/about/skyline-lights.webp 2000w" sizes="100vw" width="2000" height="770" alt="" loading="lazy" decoding="async"></div>
   </section>
   <div id="wipe" aria-hidden="true"><i></i></div>
 
@@ -1067,11 +1074,19 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=94"></script>
+  <script src="zines.js?v=95"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=94"></script>
+  <script src="order.js?v=95"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
+    // About's skyline: the lights follow the pointer
+    (function () {
+      var sky = document.querySelector('#about .about-sky'); if (!sky) return;
+      var move = function (e) { var r = sky.getBoundingClientRect(); sky.style.setProperty('--x', (e.clientX - r.left) + 'px'); sky.style.setProperty('--y', (e.clientY - r.top) + 'px'); sky.classList.add('is-lit'); };
+      sky.addEventListener('pointermove', move);
+      sky.addEventListener('pointerdown', move);
+      sky.addEventListener('pointerleave', function () { sky.classList.remove('is-lit'); });
+    })();
     // the big footer logo (an animated webp, ~430 KB) waits until the page has settled, then
     // loads anyway, so it's already there when you scroll to the bottom
     addEventListener('load', function () { setTimeout(function () { var l = document.querySelector('.site-footer__logo'); if (l) l.loading = 'eager'; }, 3000); });
@@ -1081,6 +1096,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=94"></script>
+  <script type="module" src="hero.js?v=95"></script>
 </body>
 </html>
