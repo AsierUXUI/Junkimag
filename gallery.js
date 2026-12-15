@@ -126,7 +126,7 @@ export function createGallery({ root, showPill, onLightbox, onMeasure }) {
   catch (e) { renderer = null; }
   if (renderer) {
     renderer.setPixelRatio(pixelRatio());
-    onQualityChange(r => { renderer.setPixelRatio(r); measure(); wake(); });
+    onQualityChange(r => { renderer.setPixelRatio(r); measure(); if (visible) renderer.render(scene, camera); wake(); });   // redraw now: a resized canvas is blank
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
   }

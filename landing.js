@@ -316,9 +316,13 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
     };
   }
 
-  function loop(now) { if (!active) return; rafId = requestAnimationFrame(loop); stepZoom(now); draw(now);
-    // no resolution changes mid-dive or mid-morph: resizing the canvas then is a visible hitch
-    adapt(now, zoom || morphAnim); }
+  function loop(now) {
+    if (!active) return; rafId = requestAnimationFrame(loop); stepZoom(now);
+    // resolution changes first, then the drawing: resizing a canvas wipes it, and a wiped canvas
+    // left until the next frame flashed white on slower screens. None mid-dive or mid-morph.
+    adapt(now, zoom || morphAnim);
+    draw(now);
+  }
 
   function animateMorph(to, dur, done) {
     morphAnim = { from: morph, to, start: performance.now(), dur: reduce || !gl ? 0.001 : dur, done };
