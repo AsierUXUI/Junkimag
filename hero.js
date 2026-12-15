@@ -1062,6 +1062,24 @@ function init() {
     const members = sec ? [...sec.querySelectorAll('#crew-names li')] : [];
     // the card left of the tower: name, a short bio and the issues they're in (from the list's data-*)
     const card = sec?.querySelector('.tower__card');
+    // wide screens with a mouse: the About text lives in that card while you're up at the roof
+    // (phones keep it above the tower). It's moved, not copied, so the page has it once.
+    const intro = aboutEl.querySelector('.about-intro'), introHome = intro?.parentElement;
+    const cardAbout = card?.querySelector('.tower__card-about'), cardMember = card?.querySelector('.tower__card-member');
+    const wideMq = matchMedia('(hover: hover) and (min-width: 1000px)');
+    function placeIntro() {
+      if (!intro || !cardAbout) return;
+      const inCard = wideMq.matches;
+      (inCard ? cardAbout : introHome).append(intro);
+      aboutEl.classList.toggle('intro-in-card', inCard);
+      if (inCard) showAbout(); else card.classList.remove('is-on');
+    }
+    function swap(about) {
+      cardAbout.hidden = !about; cardMember.hidden = about; card.classList.toggle('is-about', about);
+      card.classList.add('is-on'); card.classList.remove('is-swap'); void card.offsetWidth; card.classList.add('is-swap');
+    }
+    function showAbout() { if (wideMq.matches && card && !card.classList.contains('is-about')) swap(true); }
+    placeIntro(); wideMq.addEventListener?.('change', placeIntro);
     function showMember(k) {
       const li = members[k]; if (!card || !li) return;
       const name = li.textContent.trim();
@@ -1076,11 +1094,11 @@ function init() {
         const item = document.createElement('li'); item.append(a); return item;
       }));
       card.querySelector('.tower__card-label').hidden = !issues.length;
-      card.classList.add('is-on'); card.classList.remove('is-swap'); void card.offsetWidth; card.classList.add('is-swap');
+      swap(false);
     }
     // its issue links open the zine like the back button would: no reload
     card?.addEventListener('click', e => {
-      const a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+      const a = e.target.closest('.tower__card-issues a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
       e.preventDefault(); history.pushState({}, '', a.getAttribute('href')); dispatchEvent(new PopStateEvent('popstate'));
     });
     if (sec) new IntersectionObserver(([e]) => {
@@ -1088,7 +1106,10 @@ function init() {
       import('./crew.js').then(({ createCrewTower }) => createCrewTower({
         section: sec, canvas: sec.querySelector('.tower__gl'), pill: sec.querySelector('.tower__pill'),
         names: members.map(li => li.textContent.trim()),
-        onMember: showMember,
+        onState: ({ member, atTop }) => {
+          if (member !== null) showMember(member);
+          else if (atTop) showAbout();
+        },
       })).catch(err => console.error(err));
     }, { rootMargin: '600px 0px' }).observe(sec); }
   aboutEl.querySelectorAll(':is(.lead, .manifesto > *, .crew__note, .row, .credits)')

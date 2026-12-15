@@ -26,7 +26,7 @@ const FIGURES = [
   { name: /^asier/i, face: 'img/crew/asier-stamp.png' },
 ];
 
-export function createCrewTower({ section, canvas, names, pill, onMember }) {
+export function createCrewTower({ section, canvas, names, pill, onState }) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch = matchMedia('(hover: none)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -119,7 +119,7 @@ void main() {`)
     float rim = smoothstep(0.16, 0.0, abs(d - r)) * step(0.01, uReveal);   // the darker tide line at the edge
     // greased paper: darker and warmer, mostly see-through, a little mottled
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.78, 0.7, 0.52), max(soak * 0.8, rim * 0.6));
-    diffuseColor.a *= 1.0 - soak * (0.86 - 0.12 * n);
+    diffuseColor.a *= 1.0 - soak;   // fully clear where greased: no window grid in the way
   }`);
     };
     return m;
@@ -282,6 +282,9 @@ void main() {`)
   });
 
   // ── camera: scrolling the section takes you from the roof down to the street ──
+  // tells the page which flat is open and whether you're still up at the roof
+  let atTop = true, said = '';
+  function report() { const st = { member: hover ? hover.k : null, atTop }, k = JSON.stringify(st); if (k !== said) { said = k; onState?.(st); } }
   let wide = false, Wpx = 1, Hpx = 1, dirty = true, visible = false, raf = 0, last = 0, prog = -1, camY = top + 0.8;
   function size() {
     Wpx = canvas.clientWidth; Hpx = canvas.clientHeight; if (!Wpx || !Hpx) return;
@@ -311,7 +314,7 @@ void main() {`)
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
   let hover = null, lastPtr = null;
   function setHover(rm, uv) {
-    if (rm !== hover) { if (rm) onMember?.(rm.k); if (hover) hover.goal = 0; hover = rm; if (rm) { rm.goal = 1; if (rm.on < 0.05 && uv) rm.pt.copy(uv); } dirty = true; }
+    if (rm !== hover) { if (hover) hover.goal = 0; hover = rm; report(); if (rm) { rm.goal = 1; if (rm.on < 0.05 && uv) rm.pt.copy(uv); } dirty = true; }
     if (rm && uv) rm.ptGoal.copy(uv);
   }
   function pick(e) {
@@ -345,6 +348,7 @@ void main() {`)
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     const p = progress();
     if (p !== prog) { prog = p; dirty = true; }
+    if ((p < 0.05) !== atTop) { atTop = p < 0.05; report(); }
     const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
     setNight(ss(0.015, 0.09, p) * (1 - ss(0.9, 0.985, p)));
     const goalY = top + 0.8 - p * (top + 0.8 - FH * 1.45);
@@ -367,6 +371,6 @@ void main() {`)
   }
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) document.documentElement.classList.remove('tower-night'); if (visible && !raf) { last = 0; raf = requestAnimationFrame(frame); } }, { rootMargin: '100px 0px' });
   io.observe(section);
-  addEventListener('resize', size); size(); place(); if (touch) centreFloor();
+  addEventListener('resize', size); size(); place(); if (touch) centreFloor(); report();
   return { refresh() { size(); dirty = true; } };
 }
