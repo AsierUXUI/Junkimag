@@ -37,16 +37,16 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=99",
-        "./detail.js": "./detail.js?v=99",
-        "./covers.js": "./covers.js?v=99",
-        "./zine-mesh.js": "./zine-mesh.js?v=99",
-        "./wheel-steps.js": "./wheel-steps.js?v=99",
-        "./trail.js": "./trail.js?v=99",
-        "./gallery.js": "./gallery.js?v=99",
-        "./landing.js": "./landing.js?v=99",
-        "./perf.js": "./perf.js?v=99",
-        "./reader.js": "./reader.js?v=99"
+        "./hero.js": "./hero.js?v=100",
+        "./detail.js": "./detail.js?v=100",
+        "./covers.js": "./covers.js?v=100",
+        "./zine-mesh.js": "./zine-mesh.js?v=100",
+        "./wheel-steps.js": "./wheel-steps.js?v=100",
+        "./trail.js": "./trail.js?v=100",
+        "./gallery.js": "./gallery.js?v=100",
+        "./landing.js": "./landing.js?v=100",
+        "./perf.js": "./perf.js?v=100",
+        "./reader.js": "./reader.js?v=100"
       }
     }
   </script>
@@ -54,16 +54,16 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=99">
-  <link rel="modulepreload" href="./covers.js?v=99">
-  <link rel="modulepreload" href="./zine-mesh.js?v=99">
-  <link rel="modulepreload" href="./perf.js?v=99">
-  <link rel="modulepreload" href="./wheel-steps.js?v=99">
-  <link rel="modulepreload" href="./detail.js?v=99">
-  <link rel="modulepreload" href="./trail.js?v=99">
-  <link rel="modulepreload" href="./landing.js?v=99">
-  <link rel="modulepreload" href="./gallery.js?v=99">
-  <link rel="modulepreload" href="./reader.js?v=99">
+  <link rel="modulepreload" href="./hero.js?v=100">
+  <link rel="modulepreload" href="./covers.js?v=100">
+  <link rel="modulepreload" href="./zine-mesh.js?v=100">
+  <link rel="modulepreload" href="./perf.js?v=100">
+  <link rel="modulepreload" href="./wheel-steps.js?v=100">
+  <link rel="modulepreload" href="./detail.js?v=100">
+  <link rel="modulepreload" href="./trail.js?v=100">
+  <link rel="modulepreload" href="./landing.js?v=100">
+  <link rel="modulepreload" href="./gallery.js?v=100">
+  <link rel="modulepreload" href="./reader.js?v=100">
   <style>
     /* the carousel's hill and circular text take the two inks of the zine in front (hero.js) */
     @property --hill-a { syntax: '<color>'; inherits: true; initial-value: #E4FF5C; }
@@ -871,7 +871,7 @@
       #about .crew { grid-area: crew; margin-bottom: 0; }
       #about .rows { grid-area: rows; }
       #about .credits { grid-area: credits; }
-      #about .building { width: min(100%, 480px); }
+      #about .building { width: min(100%, 540px); }
     }
     #about .lead { font-size: clamp(18px, 1.6vw, 24px); line-height: 1.35; letter-spacing: -0.03em; margin-bottom: 36px; }
     /* the Mind Inc. manifesto: a statement, one thought per line */
@@ -885,13 +885,18 @@
     #about .crew .label { display: block; margin-bottom: 10px; }
     /* the crew lives in a building: one window each, lit pink when you hover it (placeholder
        figures until the real drawings are in) */
-    #about .building { width: min(100%, 460px); margin: 46px 0 0; }
+    #about .building { width: min(100%, 500px); margin: 46px 0 0; }
+    /* names on the outer windows hang inwards, so long ones stay on the screen */
+    #about .room:nth-child(4n+1) .room__name { left: 0; transform: translate(0, 4px); }
+    #about .room:nth-child(4n) .room__name { left: auto; right: 0; transform: translate(0, 4px); }
+    #about .room:nth-child(4n+1):is(:hover, :focus-visible, .is-on) .room__name,
+    #about .room:nth-child(4n):is(:hover, :focus-visible, .is-on) .room__name { transform: translate(0, 0); }
     #about .building__roof { height: 26px; margin: 0 10%; border: 2px solid var(--ink); border-bottom: 0; background: var(--paper); position: relative; }
     #about .building__roof::before { content: ''; position: absolute; left: 22%; bottom: 100%; width: 2px; height: 30px; background: var(--ink); }
     #about .building__roof::after { content: ''; position: absolute; left: calc(22% - 3px); bottom: calc(100% + 30px); width: 8px; height: 8px; border-radius: 50%; background: var(--pink); animation: antenna 1.6s steps(1) infinite; }
     @keyframes antenna { 50% { opacity: .15; } }
     #about .crew__list {
-      list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+      list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
       padding: 14px; border: 2px solid var(--ink); background: var(--paper);
     }
     #about .room {
@@ -1042,23 +1047,27 @@
       </section>
       <section class="crew" aria-labelledby="crew-title">
         <h2 class="label" id="crew-title">Collaborators</h2>
-        <!-- Jonas first: he started Junki. Everyone else alphabetical. -->
+        <!-- Jonas first: he started Junki. -->
         <div class="building">
           <div class="building__roof" aria-hidden="true"></div>
           <!-- one room per member: a placeholder figure until the real drawings are in -->
           <ul class="crew__list">
             <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-1"/></svg><span class="room__name">Jonas Kleis</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-2"/></svg><span class="room__name">Asier Morais Manrique</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-3"/></svg><span class="room__name">Augustinas As</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-4"/></svg><span class="room__name">Damien Harder Vangdahl</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-1"/></svg><span class="room__name">Franka Wohlert</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-2"/></svg><span class="room__name">JeanValeri Hiol</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-3"/></svg><span class="room__name">Liv Lilholt Thrane</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-4"/></svg><span class="room__name">Mads Birkely Antkowiak</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-1"/></svg><span class="room__name">Mika Eldevig</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-2"/></svg><span class="room__name">Sylvester Borggaard Olsen</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-3"/></svg><span class="room__name">Teis Kragh</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-4"/></svg><span class="room__name">Thit Ringbøl Bitsch</span></li>
+            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-2"/></svg><span class="room__name">Mads Antkowiak</span></li>
+            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-3"/></svg><span class="room__name">Elive</span></li>
+            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-4"/></svg><span class="room__name">EnterTheRealAbyss</span></li>
+            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-1"/></svg><span class="room__name">Damien</span></li>
+            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-2"/></svg><span class="room__name">Sylle</span></li>
+            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-3"/></svg><span class="room__name">Ulle</span></li>
+            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-4"/></svg><span class="room__name">Teis Kragh</span></li>
+            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-1"/></svg><span class="room__name">Asier Morais</span></li>
+            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-2"/></svg><span class="room__name">Thit Bitsch</span></li>
+            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-3"/></svg><span class="room__name">Henrik Kublick</span></li>
+            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-4"/></svg><span class="room__name">MailBoxPlant</span></li>
+            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-1"/></svg><span class="room__name">Steve</span></li>
+            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-2"/></svg><span class="room__name">Lava Blok</span></li>
+            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-3"/></svg><span class="room__name">August Dyre</span></li>
+            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-4"/></svg><span class="room__name">Sala</span></li>
           </ul>
           <div class="building__ground" aria-hidden="true"><span class="building__sign">Mind Inc.</span><span class="building__door"></span></div>
         </div>
@@ -1143,9 +1152,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=99"></script>
+  <script src="zines.js?v=100"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=99"></script>
+  <script src="order.js?v=100"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // About's building: tap a window to light it (one at a time); hover does it with a mouse
@@ -1171,6 +1180,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=99"></script>
+  <script type="module" src="hero.js?v=100"></script>
 </body>
 </html>
