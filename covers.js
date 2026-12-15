@@ -224,12 +224,12 @@ async function fromImage(src, rand) {
 
 // side: 'front' | 'back'
 export async function makeCover(zine, side = 'front', { cell = 7 } = {}) {
-  await waitForFonts();
   const rand = rng(hash(zine.slug + side));
   const src = side === 'front' ? zine.front : zine.back;
-  if (src) {
+  if (src) {   // real scans don't need the fonts: don't wait for them
     try { return await fromImage(src, rand); } catch (e) { console.warn('Cover image failed, using generated cover:', src); }
   }
+  await waitForFonts();
   const art = side === 'front' ? drawFrontArt(zine, rand) : drawBackArt(zine, rand);
   const out = composite(art, rand, cell);
   paperFinish(out.getContext('2d'), rand, 1);
