@@ -38,16 +38,16 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=97",
-        "./detail.js": "./detail.js?v=97",
-        "./covers.js": "./covers.js?v=97",
-        "./zine-mesh.js": "./zine-mesh.js?v=97",
-        "./wheel-steps.js": "./wheel-steps.js?v=97",
-        "./trail.js": "./trail.js?v=97",
-        "./gallery.js": "./gallery.js?v=97",
-        "./landing.js": "./landing.js?v=97",
-        "./perf.js": "./perf.js?v=97",
-        "./reader.js": "./reader.js?v=97"
+        "./hero.js": "./hero.js?v=98",
+        "./detail.js": "./detail.js?v=98",
+        "./covers.js": "./covers.js?v=98",
+        "./zine-mesh.js": "./zine-mesh.js?v=98",
+        "./wheel-steps.js": "./wheel-steps.js?v=98",
+        "./trail.js": "./trail.js?v=98",
+        "./gallery.js": "./gallery.js?v=98",
+        "./landing.js": "./landing.js?v=98",
+        "./perf.js": "./perf.js?v=98",
+        "./reader.js": "./reader.js?v=98"
       }
     }
   </script>
@@ -55,16 +55,16 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=97">
-  <link rel="modulepreload" href="./covers.js?v=97">
-  <link rel="modulepreload" href="./zine-mesh.js?v=97">
-  <link rel="modulepreload" href="./perf.js?v=97">
-  <link rel="modulepreload" href="./wheel-steps.js?v=97">
-  <link rel="modulepreload" href="./detail.js?v=97">
-  <link rel="modulepreload" href="./trail.js?v=97">
-  <link rel="modulepreload" href="./landing.js?v=97">
-  <link rel="modulepreload" href="./gallery.js?v=97">
-  <link rel="modulepreload" href="./reader.js?v=97">
+  <link rel="modulepreload" href="./hero.js?v=98">
+  <link rel="modulepreload" href="./covers.js?v=98">
+  <link rel="modulepreload" href="./zine-mesh.js?v=98">
+  <link rel="modulepreload" href="./perf.js?v=98">
+  <link rel="modulepreload" href="./wheel-steps.js?v=98">
+  <link rel="modulepreload" href="./detail.js?v=98">
+  <link rel="modulepreload" href="./trail.js?v=98">
+  <link rel="modulepreload" href="./landing.js?v=98">
+  <link rel="modulepreload" href="./gallery.js?v=98">
+  <link rel="modulepreload" href="./reader.js?v=98">
   <style>
     /* the carousel's hill and circular text take the two inks of the zine in front (hero.js) */
     @property --hill-a { syntax: '<color>'; inherits: true; initial-value: #E4FF5C; }
@@ -818,7 +818,7 @@
     #about { display: none; position: relative; }
     .is-about #about { display: block; }
     /* About prints in line by line (each line gets --i from hero.js) */
-    #about.is-reveal :is(h1, .lead, .crew .label, .crew__list li, .crew__note, .row, .credits) {
+    #about.is-reveal :is(h1, .lead, .manifesto > *, .crew .label, .crew__list li, .crew__note, .row, .credits) {
       animation: about-line .6s var(--ease-out) calc(var(--i, 0) * 28ms) both;
     }
     @keyframes about-line { from { opacity: 0; transform: translateY(26px); } }
@@ -867,6 +867,13 @@
     }
     #about h1 span { color: var(--pink); }
     #about .lead { font-size: clamp(18px, 1.6vw, 24px); line-height: 1.35; letter-spacing: -0.03em; margin-bottom: 36px; }
+    /* the Mind Inc. manifesto: a statement, one thought per line */
+    #about .manifesto { margin: 8px 0 52px; }
+    #about .manifesto__mark { font-family: var(--display); font-weight: 800; font-size: clamp(40px, 5vw, 72px); line-height: 1; letter-spacing: 0.02em; color: var(--pink); margin-bottom: 18px; }
+    #about .manifesto__head { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(22px, 2.4vw, 34px); line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 18px; }
+    #about .manifesto p:not(.manifesto__head) { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; letter-spacing: -0.01em; max-width: 34em; }
+    #about .manifesto p + p:not(.manifesto__head) { margin-top: .5em; }
+    #about .manifesto__end { font-weight: 700; color: var(--pink); }
     #about .crew { margin-bottom: 36px; }
     #about .crew .label { display: block; margin-bottom: 10px; }
     /* the crew lives in a building: one window each, lit pink when you hover it (placeholder
@@ -1015,6 +1022,17 @@
 
       <h1>About <span>Junki</span></h1>
       <p class="lead">Psychadelic Mysticism delivered by Mind Inc.</p>
+      <section class="manifesto" aria-labelledby="manifesto-title">
+        <h2 class="manifesto__mark" id="manifesto-title">ҦɎiɈ</h2>
+        <p class="manifesto__head">Fantasy is fact in your Mind Inc.</p>
+        <p>The Mind is commonly thought of as, what makes you human.</p>
+        <p>But it isn't just human. It's a source of energy given to every living creature.</p>
+        <p>It's solely the tool, that has shaped the world as you know it.</p>
+        <p>It's a thing, we all share - not just a thing we have in common.</p>
+        <p>It's an autonomous tool given to us by the universe to understand it.</p>
+        <p>It is the evolution of your brain.</p>
+        <p class="manifesto__end">It is very important.</p>
+      </section>
       <section class="crew" aria-labelledby="crew-title">
         <h2 class="label" id="crew-title">Collaborators</h2>
         <!-- Jonas first: he started Junki. Everyone else alphabetical. -->
@@ -1118,9 +1136,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=97"></script>
+  <script src="zines.js?v=98"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=97"></script>
+  <script src="order.js?v=98"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // About's building: tap a window to light it (one at a time); hover does it with a mouse
@@ -1146,6 +1164,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=97"></script>
+  <script type="module" src="hero.js?v=98"></script>
 </body>
 </html>
