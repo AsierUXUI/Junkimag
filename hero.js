@@ -1057,7 +1057,16 @@ function init() {
   // ── About ↔ the rest: the lime hill rises to fill the screen, the view
   // changes behind it, then it lifts away (or sinks back into the hill)
   const aboutEl = $('about'), wipeEl = $('wipe');
-  aboutEl.querySelectorAll(':is(.lead, .manifesto > *, .crew .label, .crew__list li, .crew__note, .row, .credits)')
+  // the crew's 3D building: only built once About is open and you scroll near it
+  { const sec = $('tower'); let made = false;
+    if (sec) new IntersectionObserver(([e]) => {
+      if (made || !e.isIntersecting || mode !== 'about') return; made = true;
+      import('./crew.js').then(({ createCrewTower }) => createCrewTower({
+        section: sec, canvas: sec.querySelector('.tower__gl'), pill: sec.querySelector('.tower__pill'),
+        names: [...sec.querySelectorAll('#crew-names li')].map(li => li.textContent.trim()),
+      })).catch(err => console.error(err));
+    }, { rootMargin: '600px 0px' }).observe(sec); }
+  aboutEl.querySelectorAll(':is(.lead, .manifesto > *, .crew__note, .row, .credits)')
     .forEach((el, i) => el.style.setProperty('--i', i));
   // the hill is a circle arc (centre 515, 532, radius 500 in its SVG units): sampled into points
   // so the wipe can stretch it, plus the two bottom corners
