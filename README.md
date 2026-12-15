@@ -30,3 +30,7 @@ The site is **https://junkimagazine.com**, served by GitHub Pages (the `CNAME` f
   - Add any future records here, e.g. the TXT for Google Search Console or email (MX).
 
 If the domain changes, update `CNAME` and `url` in `tools/site.config.json`, then run `node tools/build-pages.mjs`.
+
+## Credits
+
+- 3D furniture in the About tower: [KayKit Furniture Bits](https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0) by Kay Lousberg (CC0). The pieces used are merged into `models/furniture.glb`; layouts per flat are in `crew.js` (`LAYOUTS`).

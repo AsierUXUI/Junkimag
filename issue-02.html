@@ -39,17 +39,17 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=114",
-        "./detail.js": "./detail.js?v=114",
-        "./covers.js": "./covers.js?v=114",
-        "./zine-mesh.js": "./zine-mesh.js?v=114",
-        "./wheel-steps.js": "./wheel-steps.js?v=114",
-        "./trail.js": "./trail.js?v=114",
-        "./gallery.js": "./gallery.js?v=114",
-        "./landing.js": "./landing.js?v=114",
-        "./perf.js": "./perf.js?v=114",
-        "./reader.js": "./reader.js?v=114",
-        "./crew.js": "./crew.js?v=114"
+        "./hero.js": "./hero.js?v=116",
+        "./detail.js": "./detail.js?v=116",
+        "./covers.js": "./covers.js?v=116",
+        "./zine-mesh.js": "./zine-mesh.js?v=116",
+        "./wheel-steps.js": "./wheel-steps.js?v=116",
+        "./trail.js": "./trail.js?v=116",
+        "./gallery.js": "./gallery.js?v=116",
+        "./landing.js": "./landing.js?v=116",
+        "./perf.js": "./perf.js?v=116",
+        "./reader.js": "./reader.js?v=116",
+        "./crew.js": "./crew.js?v=116"
       }
     }
   </script>
@@ -57,16 +57,16 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=114">
-  <link rel="modulepreload" href="./covers.js?v=114">
-  <link rel="modulepreload" href="./zine-mesh.js?v=114">
-  <link rel="modulepreload" href="./perf.js?v=114">
-  <link rel="modulepreload" href="./wheel-steps.js?v=114">
-  <link rel="modulepreload" href="./detail.js?v=114">
-  <link rel="modulepreload" href="./trail.js?v=114">
-  <link rel="modulepreload" href="./landing.js?v=114">
-  <link rel="modulepreload" href="./gallery.js?v=114">
-  <link rel="modulepreload" href="./reader.js?v=114">
+  <link rel="modulepreload" href="./hero.js?v=116">
+  <link rel="modulepreload" href="./covers.js?v=116">
+  <link rel="modulepreload" href="./zine-mesh.js?v=116">
+  <link rel="modulepreload" href="./perf.js?v=116">
+  <link rel="modulepreload" href="./wheel-steps.js?v=116">
+  <link rel="modulepreload" href="./detail.js?v=116">
+  <link rel="modulepreload" href="./trail.js?v=116">
+  <link rel="modulepreload" href="./landing.js?v=116">
+  <link rel="modulepreload" href="./gallery.js?v=116">
+  <link rel="modulepreload" href="./reader.js?v=116">
   <style>
     /* the carousel's hill and circular text take the two inks of the zine in front (hero.js) */
     @property --hill-a { syntax: '<color>'; inherits: true; initial-value: #E4FF5C; }
@@ -709,7 +709,7 @@
     .legal-strip { display: flex; align-items: center; gap: 14px; padding: 16px var(--gutter) 20px; font-family: var(--label); font-size: var(--fs-label); letter-spacing: .14em; text-transform: uppercase; }
     .legal-strip p { margin: 0; }
     .legal-strip strong { font-weight: 700; }
-    .mind-mark { flex: none; display: inline-grid; place-items: center; width: 46px; height: 46px; border: 2px solid currentColor; font-family: var(--display); font-weight: 800; font-size: 11px; line-height: .95; letter-spacing: -0.01em; text-align: center; }
+    .mind-mark { flex: none; display: block; width: 46px; height: auto; }
     #about .legal-strip { position: relative; z-index: 1; background: var(--paper); color: var(--ink); }
     .legal-strip--footer { padding-left: 0; padding-right: 0; border-top: 1px solid rgba(247,243,234,.35); opacity: .85; }
     .site-footer__credits a { text-decoration: underline; text-underline-offset: 2px; }
@@ -1143,7 +1143,7 @@
     <div class="about-sky" aria-hidden="true"><img src="img/about/skyline.webp" srcset="img/about/skyline-1000.webp 1000w, img/about/skyline.webp 2000w" sizes="100vw" width="2000" height="770" alt="" loading="lazy" decoding="async"><img class="about-sky__lights" src="img/about/skyline-lights.webp" srcset="img/about/skyline-lights-1000.webp 1000w, img/about/skyline-lights.webp 2000w" sizes="100vw" width="2000" height="770" alt="" loading="lazy" decoding="async"><img class="about-sky__logo" src="img/elements/junki-logo-lineboiler.webp" width="1600" height="724" alt="" loading="lazy" decoding="async"></div>
     <!-- the very bottom: the company behind Junki -->
     <div class="legal-strip">
-      <span class="mind-mark" aria-hidden="true">MIND<br>INC.</span>
+      <img class="mind-mark" src="img/mind-inc-mark.png" alt="Mind Inc." width="46" height="45" loading="lazy">
       <p>Junki Magazine is published by <strong>Mind Inc.</strong> · CVR DK-43936433 · Copenhagen, Denmark</p>
     </div>
   </section>
@@ -1203,7 +1203,7 @@
       </div>
       <img class="site-footer__logo" src="img/elements/junki-logo-lineboiler.webp" alt="Junki Magazine" width="1600" height="724" loading="lazy" decoding="async">
       <div class="legal-strip legal-strip--footer">
-        <span class="mind-mark" aria-hidden="true">MIND<br>INC.</span>
+        <img class="mind-mark" src="img/mind-inc-mark.png" alt="Mind Inc." width="46" height="45" loading="lazy">
         <p>Junki Magazine is published by <strong>Mind Inc.</strong> · CVR DK-43936433 · Copenhagen, Denmark</p>
       </div>
     </footer>
@@ -1212,9 +1212,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=114"></script>
+  <script src="zines.js?v=116"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=114"></script>
+  <script src="order.js?v=116"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // About's skyline: the lights follow the pointer
@@ -1234,6 +1234,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=114"></script>
+  <script type="module" src="hero.js?v=116"></script>
 </body>
 </html>

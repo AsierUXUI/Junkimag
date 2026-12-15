@@ -11,13 +11,39 @@
 // Placeholder people and furniture for now; members with their own drawing get it instead
 // (FIGURES below), and the smoking guy from the old site sits on the roof.
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { pixelRatio, onQualityChange } from './perf.js';
 
 const INK = 0x111111, PAPER = 0xF2F0EB;
 const INKS = ['#FF48B0', '#0078BF', '#FFE800', '#00A95C', '#FF6C2F', '#765BA7'];
 const W = 4.2, DP = 2.6, FH = 1.65, SLAB = 0.12;   // tower width, depth, floor height, slab
 const RW = W;   // (the back-wall texture is sized from the room width)
-const STONE = '#E4D6BF', STONE_DARK = 0xCDBB9E, GLASS = '#1F4E79';
+const BRICK = 0xA4432E, STONE_DARK = 0xCDBB9E, GLASS = '#1F4E79';   // red brick, pale limestone trim
+
+// Furniture: KayKit Furniture Bits by Kay Lousberg (CC0, kaylousberg.com), the pieces we use
+// merged into models/furniture.glb. KIT scales its metres to our rooms. Each flat gets one layout:
+// pieces are [name, x, z, turn, y] in the room (x 0 → W left to right, z 0 back wall → DP front),
+// boxes() adds our own home-made bits, who = where the person stands [x, z, sitting].
+// Every piece keeps userData { prop, room } so it can be made clickable later.
+const KIT = 0.55;
+const LAYOUTS = [
+  { pieces: [['couch_pillows', 2.55, 0.42], ['rug_oval_A', 2.5, 1.2], ['table_low', 2.5, 1.2, 0, 0.045], ['shelf_B_large_decorated', 0.95, 0.02, 0, 0.5],
+      ['pictureframe_large_A', 3.75, 0.03, 0, 1.0], ['cactus_medium_A', 0.45, 2.2], ['lamp_standing', 3.85, 0.45]], who: [1.8, 1.75] },
+  { pieces: [['bed_double_B', 3.2, 0.72], ['rug_rectangle_B', 1.9, 1.6], ['cabinet_medium_decorated', 1.0, 0.25], ['armchair_pillows', 0.6, 1.95, 0.7],
+      ['pictureframe_medium', 3.2, 0.03, 0, 1.15], ['pillow_A', 2.3, 2.15, 0.4]], who: [2.0, 1.55] },
+  { pieces: [['table_medium', 1.15, 0.5], ['chair_A_wood', 1.15, 1.0, Math.PI], ['lamp_table', 0.85, 0.4, 0, 0.45], ['book_set', 1.45, 0.5, 0.3, 0.45],
+      ['rug_rectangle_stripes_A', 2.7, 1.45], ['cactus_small_B', 3.95, 2.2]],
+    boxes: (box, g, ink) => { box(0.08, 0.9, 0.08, 3.45, 0, 0.75, 0x111111, g); box(0.6, 0.5, 0.04, 3.2, 0.45, 0.7, 0xF2F0EB, g); box(0.4, 0.3, 0.02, 3.3, 0.55, 0.74, ink, g); },   // easel
+    who: [2.6, 1.35] },
+  { pieces: [['armchair_pillows', 2.9, 0.62, -0.35], ['lamp_standing', 3.75, 0.4], ['shelf_A_big', 1.0, 0.02, 0, 0.75], ['book_set', 0.85, 0.12, 0, 0.76],
+      ['rug_oval_A', 2.6, 1.3], ['pictureframe_small_B', 2.35, 0.03, 0, 1.05], ['pillow_A', 1.3, 1.9, -0.5]], who: [1.9, 1.55] },
+  { pieces: [['bed_single_A', 3.55, 0.72], ['cabinet_medium_decorated', 1.0, 0.25], ['chair_stool', 2.35, 1.0], ['rug_rectangle_B', 2.3, 1.55],
+      ['pictureframe_large_A', 2.5, 0.03, 0, 1.0], ['cactus_medium_A', 0.45, 2.2]], who: [2.2, 1.7] },
+  { pieces: [['shelf_B_large_decorated', 0.95, 0.02, 0, 0.5], ['chair_stool', 1.55, 1.15], ['lamp_standing', 3.9, 0.4], ['rug_rectangle_stripes_A', 2.6, 1.5],
+      ['pictureframe_medium', 3.25, 0.03, 0, 1.1], ['cactus_small_B', 0.4, 2.25]],
+    boxes: (box, g, ink) => { box(0.7, 0.55, 0.5, 2.6, 0, 0.2, 0x9A9A9A, g); box(0.5, 0.05, 0.4, 2.7, 0.55, 0.25, ink, g); box(0.62, 0.04, 0.3, 2.64, 0.3, 0.75, 0xF2F0EB, g); },   // the riso printer
+    who: [2.1, 1.45] },
+];
 const FACING = Math.atan2(0.36, 1);   // turns a flat cut-out towards the camera's 3/4 view
 // members' own drawings, matched by the start of their name:
 // cutout = a paper cut-out standing in the flat; face = a picture on the placeholder's head
@@ -59,12 +85,16 @@ export function createCrewTower({ section, canvas, names, pill, onState }) {
   // ── facades, painted once ──
   const WIN = [0.16, 0.39, 0.62];   // window left edges across the front (fractions of the width)
   const WW = 0.22;                  // window width (fraction)
+  // red brick in running bond: pale mortar, every brick a slightly different fired red
+  const BRICKS = ['#A4432E', '#B04A33', '#963A27', '#AA4B36', '#8E3524', '#B5563B'];
   function stone(x, w, h) {
-    x.fillStyle = STONE; x.fillRect(0, 0, w, h);
-    // plaster speckle and a few hairline joints
-    for (let i = 0; i < w * h / 60; i++) { x.fillStyle = `rgba(90,70,40,${Math.random() * 0.06})`; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
-    x.strokeStyle = 'rgba(120,95,60,.18)'; x.lineWidth = 2;
-    for (let yy = h / 3; yy < h; yy += h / 3) { x.beginPath(); x.moveTo(0, yy); x.lineTo(w, yy); x.stroke(); }
+    const BW = 30, BH = 10;   // a brick and a course in px (the facades are ~244px per unit)
+    x.fillStyle = '#D6C4AF'; x.fillRect(0, 0, w, h);
+    for (let row = 0, y = 0; y < h; row++, y += BH)
+      for (let bx = row % 2 ? -BW / 2 : 0; bx < w; bx += BW) {
+        x.fillStyle = BRICKS[Math.random() * BRICKS.length | 0]; x.fillRect(bx + 1, y + 1, BW - 2, BH - 2);
+        if (Math.random() < 0.3) { x.fillStyle = `rgba(30,10,5,${Math.random() * 0.15})`; x.fillRect(bx + 1, y + 1, BW - 2, BH - 2); }
+      }
   }
   function windowAt(x, wx, wy, ww, wh, lit) {
     x.fillStyle = '#F2F0EB'; x.fillRect(wx - 8, wy - 8, ww + 16, wh + 16);   // frame
@@ -146,7 +176,7 @@ void main() {`)
     return t;
   }
 
-  // ── placeholder people and furniture ──
+  // ── placeholder people ──
   const rand = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const loadTex = src => { const t = new THREE.TextureLoader().load(src, () => { dirty = true; }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
   // a flat drawing standing on its bottom edge, turned to the camera; its shadow follows the outline
@@ -170,18 +200,8 @@ void main() {`)
       stamp.scale.setScalar(0.44); stamp.position.y = head.position.y + 0.08; p.add(stamp);
     }
     if (!sitting) for (const s of [-1, 1]) { const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.22, 3, 6), mat(INK)); leg.position.set(s * 0.06, 0.13, 0); p.add(leg); }
-    p.position.set(Math.max(x, 1.75), 0, z); p.traverse(o => { if (o.isMesh) o.castShadow = true; }); p.rotation.y = (r() - 0.5) * 1.2; g.add(p); return p;
+    p.position.set(Math.max(x, 1.75), 0, z); p.traverse(o => { if (o.isMesh) o.castShadow = true; }); p.rotation.y = FACING + (r() - 0.5) * 0.5; g.add(p); return p;   // turned towards you
   }
-  const PROPS = [
-    (g, r, ink) => { box(0.9, 0.06, 0.5, 0.3, 0.42, 0.25, PAPER, g); box(0.06, 0.42, 0.06, 0.32, 0, 0.27, INK, g); box(0.06, 0.42, 0.06, 1.12, 0, 0.27, INK, g); box(0.2, 0.24, 0.16, 0.5, 0.48, 0.32, ink, g); person(g, 0.75, 1.0, ink, r, true); },   // drawing desk
-    (g, r, ink) => { box(1.3, 0.28, 0.55, 0.2, 0, 0.1, ink, g); box(1.3, 0.4, 0.14, 0.2, 0.28, 0.1, ink, g); person(g, 1.9, 1.1, lighten(ink, 0.3), r); },   // sofa
-    (g, r, ink) => { box(0.7, 0.55, 0.5, 0.25, 0, 0.2, 0x9A9A9A, g); box(0.5, 0.05, 0.4, 0.35, 0.55, 0.25, ink, g); box(0.62, 0.04, 0.3, 0.29, 0.3, 0.75, PAPER, g); person(g, 1.4, 0.95, ink, r); },   // riso printer
-    (g, r, ink) => { box(0.08, 0.9, 0.08, 2.5, 0, 0.6, INK, g); box(0.6, 0.5, 0.04, 2.24, 0.45, 0.55, PAPER, g); box(0.4, 0.3, 0.02, 2.34, 0.55, 0.59, ink, g); person(g, 1.8, 1.1, lighten(ink, 0.2), r); },   // easel (right of the name sign)
-    (g, r, ink) => { box(1.2, 0.3, 0.7, 0.2, 0, 0.15, PAPER, g); box(1.2, 0.12, 0.7, 0.2, 0.3, 0.15, ink, g); box(0.3, 0.1, 0.5, 0.25, 0.42, 0.25, PAPER, g); person(g, 2.0, 1.0, ink, r); },   // bed
-    (g, r, ink) => { box(0.9, 0.95, 0.3, 0.2, 0, 0.05, 0x8A5A3A, g); for (let i = 0; i < 3; i++) box(0.8, 0.04, 0.26, 0.25, 0.3 * i + 0.05, 0.07, PAPER, g); person(g, 1.5, 1.0, ink, r); },   // bookshelf
-  ];
-  function plant(g, x, z) { box(0.18, 0.2, 0.18, x, 0, z, 0xC0603A, g); const l = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), mat(0x3E9A4A)); l.position.set(x + 0.09, 0.38, z + 0.09); g.add(l); }
-  function lamp(g, x, z, on) { box(0.03, 0.7, 0.03, x, 0, z, INK, g); const s = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.16, 12, 1, true), on); s.position.set(x + 0.015, 0.74, z + 0.015); g.add(s); }
 
   // ── the tower ──
   const rooms = [], facades = [];
@@ -198,7 +218,9 @@ void main() {`)
   });
   const shop = new THREE.Mesh(new THREE.PlaneGeometry(W, FH), nightMat(new THREE.MeshLambertMaterial({ map: shopTex }), shopGlow, 0.9));
   shop.position.set(0, FH / 2, 0); shop.receiveShadow = true; building.add(shop);
-  const signTex = canvasTex(512, 96, (x) => { x.fillStyle = '#FFE800'; x.fillRect(0, 0, 512, 96); x.fillStyle = '#111'; x.font = '800 58px "Bricolage Grotesque", "Arial Black", sans-serif'; x.textAlign = 'center'; x.fillText('MIND INC.', 256, 70); });
+  // the shop sign: Mind Inc.'s hand-drawn wordmark on yellow
+  const signTex = canvasTex(512, 96, (x) => { x.fillStyle = '#FFE800'; x.fillRect(0, 0, 512, 96); });
+  { const im = new Image(); im.onload = () => { const x = signTex.image.getContext('2d'), h = 64, w = h * im.width / im.height; x.drawImage(im, 256 - w / 2, 16, w, h); signTex.needsUpdate = true; dirty = true; }; im.src = 'img/mind-inc-wordmark.png'; }
   const sign = box(1.6, 0.26, 0.08, -0.8, FH * 0.8, 0.02, new THREE.MeshLambertMaterial({ map: signTex }));   // over the door, under the cornice
   sign.material.map = signTex;
   box(W + 0.3, 0.14, 0.3, -W / 2 - 0.15, FH - 0.07, -0.05, STONE_DARK);   // the shop's cornice
@@ -219,11 +241,12 @@ void main() {`)
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), new THREE.MeshBasicMaterial({ color: 0xFFE2A8 }));
     bulb.position.set(W * 0.55 + 0.0075, FH - SLAB - 0.33, DP * 0.55 + 0.0075); g.add(bulb);
     box(W, 0.02, DP, 0, 0, 0, lighten(ink, 0.8), g);   // floor
-    const shade = new THREE.MeshBasicMaterial({ color: 0xFFF6C8 });
+    // the furniture (loaded below) and the person, standing in the middle of the room
+    const layout = LAYOUTS[(k * 5 + 2) % LAYOUTS.length];
+    layout.boxes?.(box, g, ink);
     figure = FIGURES.find(f => f.name.test(names[k].trim())) || null;
-    PROPS[(k + (r() * 2 | 0)) % PROPS.length](g, r, ink);
+    const [px, pz, sit] = layout.who; person(g, px, pz, ink, r, sit);
     figure = null;
-    if (r() > 0.4) plant(g, W - 0.55, 0.3); else lamp(g, W - 0.5, 0.3, shade);
     // the facade in front of it, and the stone sides
     const glow = r() < 0.12 ? 0.12 : 0.6 + 0.4 * r();   // a couple of flats are asleep
     const fm = nightMat(greaseMaterial(), frontGlow, glow);
@@ -239,12 +262,12 @@ void main() {`)
     // the interior's ceiling (dark, so the room reads as a box)
     box(W, 0.02, DP, -W / 2, y + FH - SLAB, -DP, 0x6E6252);
     wallMat.emissive = new THREE.Color(0xFFB36A); wallMat.emissiveIntensity = 0;
-    const rm = { k, y, glow, sideMat, name: names[k], ink, wallMat, front, mat: fm, on: 0, goal: 0, pt: new THREE.Vector2(0.5, 0.5), ptGoal: new THREE.Vector2(0.5, 0.5) };
+    const rm = { k, y, glow, sideMat, group: g, layout, props: [], name: names[k], ink, wallMat, front, mat: fm, on: 0, goal: 0, pt: new THREE.Vector2(0.5, 0.5), ptGoal: new THREE.Vector2(0.5, 0.5) };
     front.userData.room = rm; rooms.push(rm); facades.push(front);
   }
   // the crown: a heavy cornice, a stepped-back top floor, a water tank, the antenna and the sign
   box(W + 0.4, 0.22, DP + 0.4, -W / 2 - 0.2, top - 0.02, -DP - 0.2, STONE_DARK);
-  box(W - 0.8, 0.7, DP - 0.8, -W / 2 + 0.4, top + 0.2, -DP + 0.4, STONE);
+  box(W - 0.8, 0.7, DP - 0.8, -W / 2 + 0.4, top + 0.2, -DP + 0.4, BRICK);
   box(W - 0.6, 0.08, DP - 0.6, -W / 2 + 0.3, top + 0.9, -DP + 0.3, STONE_DARK);
   const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.6, 16), mat(0x8A6A4E)); tank.position.set(W / 2 - 0.9, top + 1.3, -DP + 0.8); tank.castShadow = true; building.add(tank);
   box(0.03, 1.4, 0.03, -W / 2 + 0.7, top + 0.98, -DP + 0.7, INK);
@@ -281,6 +304,21 @@ void main() {`)
   let smokeFrame = 0;
   // the pavement (catches the tower's shadow)
   const pave = box(W + 6, 0.12, DP + 3, -W / 2 - 3, -0.12, -DP - 1.5, 0xD9D2C4); pave.castShadow = false;
+
+  // the furniture: one file for the whole tower, each piece cloned into the flats that use it
+  new GLTFLoader().load('models/furniture.glb', gltf => {
+    const lib = {};
+    for (const sc of gltf.scenes) for (const c of sc.children) lib[c.name] = c;
+    for (const rm of rooms) for (const [name, x, z, turn = 0, y = 0] of rm.layout.pieces) {
+      if (!lib[name]) continue;
+      const o = new THREE.Group(); o.add(lib[name].clone());
+      o.scale.setScalar(KIT); o.position.set(x, y, z); o.rotation.y = turn;
+      o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; });
+      o.userData = { prop: name, room: rm.k };
+      rm.group.add(o); rm.props.push(o);
+    }
+    dirty = true;
+  }, undefined, err => console.warn('furniture', err));
 
   // names on the back walls once the display font is in
   (document.fonts?.ready || Promise.resolve()).then(() => {
