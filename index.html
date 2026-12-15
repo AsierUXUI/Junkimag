@@ -38,16 +38,16 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=93",
-        "./detail.js": "./detail.js?v=93",
-        "./covers.js": "./covers.js?v=93",
-        "./zine-mesh.js": "./zine-mesh.js?v=93",
-        "./wheel-steps.js": "./wheel-steps.js?v=93",
-        "./trail.js": "./trail.js?v=93",
-        "./gallery.js": "./gallery.js?v=93",
-        "./landing.js": "./landing.js?v=93",
-        "./perf.js": "./perf.js?v=93",
-        "./reader.js": "./reader.js?v=93"
+        "./hero.js": "./hero.js?v=94",
+        "./detail.js": "./detail.js?v=94",
+        "./covers.js": "./covers.js?v=94",
+        "./zine-mesh.js": "./zine-mesh.js?v=94",
+        "./wheel-steps.js": "./wheel-steps.js?v=94",
+        "./trail.js": "./trail.js?v=94",
+        "./gallery.js": "./gallery.js?v=94",
+        "./landing.js": "./landing.js?v=94",
+        "./perf.js": "./perf.js?v=94",
+        "./reader.js": "./reader.js?v=94"
       }
     }
   </script>
@@ -55,16 +55,16 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=93">
-  <link rel="modulepreload" href="./covers.js?v=93">
-  <link rel="modulepreload" href="./zine-mesh.js?v=93">
-  <link rel="modulepreload" href="./perf.js?v=93">
-  <link rel="modulepreload" href="./wheel-steps.js?v=93">
-  <link rel="modulepreload" href="./detail.js?v=93">
-  <link rel="modulepreload" href="./trail.js?v=93">
-  <link rel="modulepreload" href="./landing.js?v=93">
-  <link rel="modulepreload" href="./gallery.js?v=93">
-  <link rel="modulepreload" href="./reader.js?v=93">
+  <link rel="modulepreload" href="./hero.js?v=94">
+  <link rel="modulepreload" href="./covers.js?v=94">
+  <link rel="modulepreload" href="./zine-mesh.js?v=94">
+  <link rel="modulepreload" href="./perf.js?v=94">
+  <link rel="modulepreload" href="./wheel-steps.js?v=94">
+  <link rel="modulepreload" href="./detail.js?v=94">
+  <link rel="modulepreload" href="./trail.js?v=94">
+  <link rel="modulepreload" href="./landing.js?v=94">
+  <link rel="modulepreload" href="./gallery.js?v=94">
+  <link rel="modulepreload" href="./reader.js?v=94">
   <style>
     :root {
       --paper: #F2F0EB;
@@ -1068,17 +1068,20 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=93"></script>
+  <script src="zines.js?v=94"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=93"></script>
+  <script src="order.js?v=94"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
+    // the big footer logo (an animated webp, ~430 KB) waits until the page has settled, then
+    // loads anyway, so it's already there when you scroll to the bottom
+    addEventListener('load', function () { setTimeout(function () { var l = document.querySelector('.site-footer__logo'); if (l) l.loading = 'eager'; }, 3000); });
     // Failsafe: never leave the page hidden behind the preloader.
     setTimeout(function () {
       document.documentElement.removeAttribute('data-preload');
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=93"></script>
+  <script type="module" src="hero.js?v=94"></script>
 </body>
 </html>

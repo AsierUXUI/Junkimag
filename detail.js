@@ -184,7 +184,15 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
   const PIN_RATE = 0.8;   // px of page scroll per px of ribbon travel
   function sizePin() {
     const t = pinMq.matches && gallery ? gallery.travel() : 0;
+    const top = pin.getBoundingClientRect().top + scrollY, before = pin.offsetHeight;
     pin.style.height = t ? Math.round(innerHeight + t * PIN_RATE) + 'px' : '';
+    // the gallery gets its full height once its photos are in: if you've already scrolled past
+    // it, keep you where you are (otherwise the page grows above you and you land in the gallery)
+    const delta = pin.offsetHeight - before;
+    if (delta && visible && top + before <= scrollY + 1) {
+      const y = (lenis ? lenis.targetScroll : scrollY) + delta;
+      if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y);
+    }
   }
   let gallery = null;
   gallery = createGallery({ root: $('slider'), showPill, onMeasure: () => sizePin(), onLightbox: (srcs, i, from) => lightbox.open(srcs, i, from) });
