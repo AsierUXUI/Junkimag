@@ -325,6 +325,8 @@ export function createDetailView({ zines, onOpenZine, onHome, showPill }) {
     return stage.offsetTop + lead.offsetTop + btn.offsetTop + btn.offsetHeight;
   }
 
+  // a smooth jump to a scroll position that goes through the smooth scroll when it's on (the tower uses it)
+  window.junkiScrollTo = y => lenis ? lenis.scrollTo(y, { duration: 1.1 }) : scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
   // Home and About scroll like a normal page too: start / stop the smooth scroll for them.
   function pageScroll(on) {
     jumpTop();
