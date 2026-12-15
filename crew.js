@@ -161,17 +161,6 @@ void main() {`)
     x.fillStyle = '#' + lighten(ink, 0.62).getHexString(); x.fillRect(0, 0, c.width, c.height);
     x.fillStyle = '#' + lighten(ink, 0.35).getHexString();
     for (let yy = 8; yy < c.height; yy += 16) for (let xx = (yy / 16 % 2) * 8; xx < c.width; xx += 16) { x.beginPath(); x.arc(xx, yy, 2.6, 0, 7); x.fill(); }
-    // the sign: name in the display face, issue-style number above it
-    const label = name.toUpperCase();
-    x.font = '800 64px "Bricolage Grotesque", "Arial Black", sans-serif';
-    const w = Math.min(c.width * 0.4, x.measureText(label).width + 56), sx = c.width * 0.04, sy = c.height * 0.1;
-    x.fillStyle = '#F2F0EB'; x.strokeStyle = '#111'; x.lineWidth = 6;
-    x.fillRect(sx, sy, w, 118); x.strokeRect(sx, sy, w, 118);
-    x.fillStyle = '#111'; x.font = '700 22px "Space Mono", ui-monospace, monospace'; x.textAlign = 'center';
-    x.fillText('Nº ' + String(n).padStart(2, '0'), sx + w / 2, sy + 34);
-    let fs = 64; x.font = `800 ${fs}px "Bricolage Grotesque", "Arial Black", sans-serif`;
-    while (x.measureText(label).width > w - 40 && fs > 26) { fs -= 2; x.font = `800 ${fs}px "Bricolage Grotesque", "Arial Black", sans-serif`; }
-    x.fillText(label, sx + w / 2, sy + 96);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     return t;
   }
@@ -235,7 +224,7 @@ void main() {`)
     const back = new THREE.Mesh(new THREE.PlaneGeometry(W, FH - SLAB), wallMat); back.position.set(W / 2, (FH - SLAB) / 2, 0.02); back.receiveShadow = true; g.add(back);
     // the flat's own left wall, solid, so the room reads as a box from the 3/4 view
     const sideMat = new THREE.MeshLambertMaterial({ color: lighten(ink, 0.5), emissive: 0xFFB36A, emissiveIntensity: 0 });
-    box(0.06, FH - SLAB, DP, 0, 0, 0, sideMat, g);
+    box(0.06, FH - SLAB, DP - 0.02, 0.03, 0, 0, sideMat, g);   // set in from the outer wall so they don't flicker against each other
     // a pendant lamp: the warm bulb light hangs here (see placeBulbs)
     box(0.015, 0.3, 0.015, W * 0.55, FH - SLAB - 0.3, DP * 0.55, INK, g);
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), new THREE.MeshBasicMaterial({ color: 0xFFE2A8 }));
@@ -293,13 +282,13 @@ void main() {`)
     hemi.intensity = 1.25 + (0.3 - 1.25) * n; hemi.color.lerpColors(DAY.sky, NIGHT.sky, n); hemi.groundColor.lerpColors(DAY.ground, NIGHT.ground, n);
     sun.intensity = 2.4 + (0.45 - 2.4) * n; sun.color.lerpColors(DAY.sun, NIGHT.sun, n);
     for (const m of glowMats) m.emissiveIntensity = n * m.userData.glow;
-    section.style.setProperty('--night', n.toFixed(3)); section.classList.toggle('is-night', n > 0.5);
+    section.style.setProperty('--night', n.toFixed(3)); section.style.setProperty('--dusk', Math.max(0, (1 - n) / 0.2).toFixed(3)); section.classList.toggle('is-night', n > 0.5);
     document.documentElement.classList.toggle('tower-night', n > 0.3);   // the phone nav gets a paper pill
   }
   function placeBulbs() {
     const near = [...rooms].sort((a, b) => (b === hover) - (a === hover) || Math.abs(a.y + FH / 2 - camY) - Math.abs(b.y + FH / 2 - camY));
     // the opened flat's lamp is on even by day; at night every flat near the view is lit
-    bulbs.forEach((l, i) => { const rm = near[i]; l.position.set(-W / 2 + W * 0.55, rm.y + FH - SLAB - 0.4, -DP * 0.45); l.intensity = (Math.max(0, dark) * 7 + rm.on * 4) * rm.glow; });
+    bulbs.forEach((l, i) => { const rm = near[i]; l.position.set(-W / 2 + W * 0.55, rm.y + FH - SLAB - 0.4, -DP * 0.45); l.intensity = Math.max(Math.max(0, dark) * 6 * rm.glow, rm.on * 10); });
   }
   let smokeFrame = 0;
   // the pavement (catches the tower's shadow)
@@ -361,6 +350,7 @@ void main() {`)
   function setHover(rm, uv) {
     if (rm !== hover) { if (hover) hover.goal = 0; hover = rm; report(); if (rm) { rm.goal = 1; if (rm.on < 0.05 && uv) rm.pt.copy(uv); } dirty = true; }
     if (rm && uv) rm.ptGoal.copy(uv);
+    if (touch && pill) { if (rm) pill.textContent = rm.name; pill.classList.toggle('is-on', !!rm); }   // phones: the name under the open flat
   }
   function pick(e) {
     lastPtr = { clientX: e.clientX, clientY: e.clientY };
@@ -395,7 +385,7 @@ void main() {`)
     if (p !== prog) { prog = p; dirty = true; }
     if ((p < 0.05) !== atTop) { atTop = p < 0.05; report(); }
     const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-    setNight(ss(0.015, 0.09, p) * (1 - ss(0.9, 0.985, p)));
+    setNight(0.8 + 0.2 * ss(0.0, 0.1, p));   // dusk at the roof, night all the way down
     const goalY = top + 0.8 - p * (top + 0.8 - FH * 1.45);
     const ny = reduce ? goalY : camY + (goalY - camY) * Math.min(1, dt * 9);
     if (Math.abs(ny - camY) > 1e-4) { camY = ny; dirty = true; place(); if (touch) centreFloor(); else if (lastPtr) pick(lastPtr); }
@@ -407,7 +397,7 @@ void main() {`)
       if (rm.pt.distanceToSquared(rm.ptGoal) > 1e-6) { rm.pt.lerp(rm.ptGoal, Math.min(1, dt * 5)); dirty = true; }
       u.uReveal.value = reduce ? rm.goal : rm.on; u.uPt.value.copy(rm.pt);
       rm.wallMat.color.setScalar(0.7 + 0.3 * rm.on);
-      rm.wallMat.emissiveIntensity = rm.sideMat.emissiveIntensity = (Math.max(0, dark) * 0.45 + rm.on * 0.15) * rm.glow;
+      rm.wallMat.emissiveIntensity = rm.sideMat.emissiveIntensity = Math.max(Math.max(0, dark) * 0.4 * rm.glow, rm.on * 0.45);
     }
     const b = !reduce && (now % 1600) < 800; if (blink.visible !== b) { blink.visible = b; dirty = true; }
     const sf = reduce ? 0 : Math.floor(now / 600) % SMOKE_FRAMES;

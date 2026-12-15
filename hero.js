@@ -1112,7 +1112,7 @@ function init() {
         },
       })).catch(err => console.error(err));
     }, { rootMargin: '600px 0px' }).observe(sec); }
-  aboutEl.querySelectorAll(':is(.lead, .manifesto > *, .crew__note, .row, .credits)')
+  aboutEl.querySelectorAll(':is(.lead, .manifesto > *, .contacts, .company, .credits)')
     .forEach((el, i) => el.style.setProperty('--i', i));
   // the hill is a circle arc (centre 515, 532, radius 500 in its SVG units): sampled into points
   // so the wipe can stretch it, plus the two bottom corners

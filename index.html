@@ -38,17 +38,17 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=116",
-        "./detail.js": "./detail.js?v=116",
-        "./covers.js": "./covers.js?v=116",
-        "./zine-mesh.js": "./zine-mesh.js?v=116",
-        "./wheel-steps.js": "./wheel-steps.js?v=116",
-        "./trail.js": "./trail.js?v=116",
-        "./gallery.js": "./gallery.js?v=116",
-        "./landing.js": "./landing.js?v=116",
-        "./perf.js": "./perf.js?v=116",
-        "./reader.js": "./reader.js?v=116",
-        "./crew.js": "./crew.js?v=116"
+        "./hero.js": "./hero.js?v=118",
+        "./detail.js": "./detail.js?v=118",
+        "./covers.js": "./covers.js?v=118",
+        "./zine-mesh.js": "./zine-mesh.js?v=118",
+        "./wheel-steps.js": "./wheel-steps.js?v=118",
+        "./trail.js": "./trail.js?v=118",
+        "./gallery.js": "./gallery.js?v=118",
+        "./landing.js": "./landing.js?v=118",
+        "./perf.js": "./perf.js?v=118",
+        "./reader.js": "./reader.js?v=118",
+        "./crew.js": "./crew.js?v=118"
       }
     }
   </script>
@@ -56,16 +56,16 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=116">
-  <link rel="modulepreload" href="./covers.js?v=116">
-  <link rel="modulepreload" href="./zine-mesh.js?v=116">
-  <link rel="modulepreload" href="./perf.js?v=116">
-  <link rel="modulepreload" href="./wheel-steps.js?v=116">
-  <link rel="modulepreload" href="./detail.js?v=116">
-  <link rel="modulepreload" href="./trail.js?v=116">
-  <link rel="modulepreload" href="./landing.js?v=116">
-  <link rel="modulepreload" href="./gallery.js?v=116">
-  <link rel="modulepreload" href="./reader.js?v=116">
+  <link rel="modulepreload" href="./hero.js?v=118">
+  <link rel="modulepreload" href="./covers.js?v=118">
+  <link rel="modulepreload" href="./zine-mesh.js?v=118">
+  <link rel="modulepreload" href="./perf.js?v=118">
+  <link rel="modulepreload" href="./wheel-steps.js?v=118">
+  <link rel="modulepreload" href="./detail.js?v=118">
+  <link rel="modulepreload" href="./trail.js?v=118">
+  <link rel="modulepreload" href="./landing.js?v=118">
+  <link rel="modulepreload" href="./gallery.js?v=118">
+  <link rel="modulepreload" href="./reader.js?v=118">
   <style>
     /* the carousel's hill and circular text take the two inks of the zine in front (hero.js) */
     @property --hill-a { syntax: '<color>'; inherits: true; initial-value: #E4FF5C; }
@@ -223,7 +223,7 @@
     /* phones: over the tower's night sky the nav sits on a paper pill too */
     @media (max-width: 767px) {
       .nav { transition: background-color .4s, padding .4s; border-radius: 500px; }
-      html.tower-night .nav { background: rgba(242, 240, 235, .92); padding: 4px 16px 4px 10px; }
+      html.tower-night .nav, html.is-about .nav { background: rgba(242, 240, 235, .92); padding: 4px 16px 4px 10px; }
     }
     /* a zine's own page: only its Back link, no main nav */
     .is-detail .site-header { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s var(--ease-io), visibility 0s .4s; }
@@ -828,10 +828,11 @@
     }
 
     /* ════════ About view ════════ */
-    #about { display: none; position: relative; }
+    #about { display: none; position: relative; background: #0B1024; }
+    html.is-about, html.is-about body { background: #0B1024; }
     .is-about #about { display: block; }
     /* About prints in line by line (each line gets --i from hero.js) */
-    #about.is-reveal :is(.lead, .manifesto > *, .crew__note, .row, .credits) {
+    #about.is-reveal :is(.lead, .manifesto > *, .contacts, .company, .credits) {
       animation: about-line .6s var(--ease-out) calc(var(--i, 0) * 28ms) both;
     }
     @keyframes about-line { from { opacity: 0; transform: translateY(26px); } }
@@ -877,13 +878,13 @@
       #about main { max-width: 1180px; padding-left: 40px; padding-right: 40px; }
       #about .about-intro {
         display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: clamp(48px, 7vw, 120px);
-        grid-template-areas: "lead note" "manifesto rows" "manifesto credits";
+        grid-template-areas: "lead contacts" "manifesto company" "manifesto credits";
         grid-template-rows: auto auto 1fr; align-items: start;
       }
       #about .lead { grid-area: lead; justify-self: start; }
       #about .manifesto { grid-area: manifesto; }
-      #about .crew__note { grid-area: note; margin-top: 0; }
-      #about .rows { grid-area: rows; }
+      #about .contacts { grid-area: contacts; }
+      #about .company { grid-area: company; }
       #about .credits { grid-area: credits; }
     }
     #about .lead { font-size: clamp(18px, 1.6vw, 24px); line-height: 1.35; letter-spacing: -0.03em; margin-bottom: 36px; }
@@ -895,6 +896,16 @@
     #about .manifesto p + p:not(.manifesto__head) { margin-top: .5em; }
     #about .manifesto__end { font-weight: 700; color: var(--pink); }
     #about .crew__note { margin-top: 12px; font-size: clamp(15px, 1.2vw, 18px); color: rgba(17,17,17,.7); }
+    /* contact as round icon buttons, the address and company on one quiet line */
+    /* phones: the intro sits on a paper card over the night, like the card next to the tower */
+    #about:not(.intro-in-card) main { background: linear-gradient(#3A2D5E, #0B1024 80%); }   /* phones: dusk at the top of the page */
+    #about:not(.intro-in-card) .about-intro { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 18px; box-shadow: 6px 6px 0 var(--pink); padding: 22px 20px; }
+    #about .contacts { display: flex; gap: 10px; margin: 6px 0 12px; }
+    #about .contact { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); color: var(--ink); background: var(--paper); transition: background-color .2s, color .2s, transform .2s; }
+    #about .contact .px { width: 20px; height: 20px; vertical-align: 0; }
+    #about .contact:hover, #about .contact:focus-visible { background: var(--pink); color: var(--paper); transform: translateY(-2px); }
+    #about .company { margin: 0; font-family: var(--label); font-size: var(--fs-label); letter-spacing: .12em; text-transform: uppercase; line-height: 1.6; }
+    #about .company .px { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
     #about .row {
       display: flex; justify-content: space-between; gap: 24px; padding: 10px 0;
       border-top: 1px solid var(--ink);
@@ -911,7 +922,7 @@
     #about .tower__gl { position: relative; display: block; width: 100%; height: 100%; touch-action: pan-y; }
     /* night falls once you scroll past the roof (crew.js sets --night 0 → 1) */
     #about .tower__stick::before {
-      content: ''; position: absolute; inset: 0; pointer-events: none; opacity: var(--night, 0);
+      content: ''; position: absolute; inset: 0; pointer-events: none;
       background:
         radial-gradient(circle at 84% 16%, #FFF4D6 0 22px, rgba(255, 244, 214, .22) 24px, rgba(255, 244, 214, 0) 80px),
         radial-gradient(1.5px 1.5px at 9% 14%, #fff 60%, transparent), radial-gradient(1px 1px at 22% 32%, #fff 60%, transparent),
@@ -919,8 +930,20 @@
         radial-gradient(1px 1px at 63% 8%, #fff 60%, transparent), radial-gradient(1.5px 1.5px at 71% 38%, #fff 60%, transparent),
         radial-gradient(1px 1px at 92% 44%, #fff 60%, transparent), radial-gradient(1px 1px at 14% 58%, #fff 60%, transparent),
         radial-gradient(1.5px 1.5px at 88% 70%, #fff 60%, transparent), radial-gradient(1px 1px at 6% 82%, #fff 60%, transparent),
-        linear-gradient(#0B1024, #1A2244 60%, #2A2B4A);
+        linear-gradient(#0B1024, #161D3C 60%, #0B1024);
     }
+    /* dusk at the roof: a warm glow low in the sky that fades out as you go down (--dusk from crew.js) */
+    #about .tower__dusk { position: absolute; inset: 0; pointer-events: none; opacity: var(--dusk, 1);
+      background: linear-gradient(rgba(27, 37, 80, 0) 25%, rgba(120, 70, 120, .55) 62%, rgba(240, 138, 93, .75) 100%); }
+    /* shooting stars, now and then */
+    #about .tower__shoot { position: absolute; width: 150px; height: 2px; border-radius: 2px; pointer-events: none; opacity: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0), #fff); transform: rotate(-28deg);
+      animation: shoot var(--t, 11s) linear var(--d, 2s) infinite; }
+    @keyframes shoot {
+      0% { opacity: 0; translate: 0 0; } 1% { opacity: 1; }
+      6% { opacity: 0; translate: -340px 180px; } 100% { opacity: 0; translate: -340px 180px; }
+    }
+    @media (prefers-reduced-motion: reduce) { #about .tower__shoot { display: none; } }
     #about .tower__label, #about .tower__hint { transition: color .5s; }
     #about .tower.is-night .tower__label { color: #F2F0EB; }
     #about .tower.is-night .tower__hint { color: rgba(242, 240, 235, .7); }
@@ -934,14 +957,15 @@
       opacity: 0; transition: opacity .15s;
     }
     #about .tower__pill.is-on { opacity: 1; }
-    @media (hover: none) { #about .tower__pill { display: none; } }
+    /* phones: no pointer, so the open flat's name sits above the hint */
+    @media (hover: none) { #about .tower__pill { left: 50%; top: auto; bottom: 52px; transform: translateX(-50%) !important; } }
     /* the member card, left of the tower on wide screens with a mouse (crew.js shifts the tower right) */
     #about .tower__card { display: none; }
     @media (hover: hover) and (min-width: 1000px) {
       #about .tower__card {
         display: block; position: absolute; z-index: 2; left: clamp(24px, 6vw, 96px); top: 50%; width: min(340px, 28vw);
         transform: translateY(-50%); padding: 22px 24px 20px; border-radius: 18px;
-        background: var(--paper); color: var(--ink); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink);
+        background: var(--paper); color: var(--ink); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--pink);
         opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s;
       }
       #about .tower__card.is-on { opacity: 1; visibility: visible; }
@@ -958,8 +982,7 @@
       #about .tower__card-about .manifesto__head { font-size: 22px; margin-bottom: 10px; }
       #about .tower__card-about .manifesto p:not(.manifesto__head) { font-size: 15px; line-height: 1.4; }
       #about .tower__card-about .manifesto p + p:not(.manifesto__head) { margin-top: .35em; }
-      #about .tower__card-about .crew__note { font-size: 14px; margin: 0 0 10px; }
-      #about .tower__card-about .row { padding: 7px 0; gap: 12px; font-size: 14px; }
+      #about .tower__card-about .company { font-size: 12px; }
       #about .tower__card-about .credits { font-size: 11px; margin-top: 10px; }
       @keyframes card-in { from { opacity: 0; transform: translateY(6px); } }
       #about .tower__card-no, #about .tower__card-label { font-family: var(--label); font-size: var(--fs-label); letter-spacing: .2em; text-transform: uppercase; margin: 0; }
@@ -973,7 +996,8 @@
       @media (prefers-reduced-motion: reduce) { #about .tower__card.is-swap > * { animation: none; } }
     }
     /* the night skyline closes the page: its ground is the paper colour, so the city rises out of it */
-    #about .about-sky { position: relative; z-index: 1; margin-top: clamp(8px, 4vw, 48px); line-height: 0; }
+    #about .about-sky { position: relative; z-index: 1; margin-top: clamp(8px, 4vw, 48px); line-height: 0;
+      -webkit-mask-image: linear-gradient(transparent, #000 35%); mask-image: linear-gradient(transparent, #000 35%); }   /* rises out of the night */
     /* the flickering Junki logo hangs in the night sky, like the one closing every other page */
     #about .about-sky .about-sky__logo { position: absolute; left: 50%; top: 9%; width: clamp(220px, 46vw, 760px); height: auto; transform: translateX(-50%); object-fit: contain; pointer-events: none; }
     /* hover: the windows around the pointer switch their lights on */
@@ -1070,7 +1094,6 @@
 
   <!-- About view -->
   <section id="about" aria-label="About Junki">
-    <div class="about-art" aria-hidden="true"></div>
 
     <main>
 
@@ -1088,13 +1111,11 @@
         <p>It is the evolution of your brain.</p>
         <p class="manifesto__end">It is very important.</p>
       </section>
-      <p class="crew__note">Based in Copenhagen, made by a crew of several nationalities.</p>
-      <div class="rows">
-        <div class="row"><span class="label"><i class="px" style="--px:url(img/icons/pixel/email-envelope-close.svg)" aria-hidden="true"></i>Contact</span><a class="value" href="mailto:junkimagazine@comic.com">junkimagazine@comic.com</a></div>
-        <div class="row"><span class="label"><i class="px" style="--px:url(img/icons/pixel/logo-social-media-instagram.svg)" aria-hidden="true"></i>Instagram</span><a class="value" href="https://www.instagram.com/junkimag/" target="_blank" rel="noopener">@junkimag ↗</a></div>
-        <div class="row"><span class="label"><i class="px" style="--px:url(img/icons/pixel/map-navigation-pin-location-1.svg)" aria-hidden="true"></i>Based in</span><span class="value">Copenhagen, Denmark</span></div>
-        <div class="row"><span class="label"><i class="px" style="--px:url(img/icons/pixel/building-real-eastate-deal-documant.svg)" aria-hidden="true"></i>Company</span><span class="value">Mind Inc. · CVR DK-43936433</span></div>
+      <div class="contacts">
+        <a class="contact" href="mailto:junkimagazine@comic.com" title="junkimagazine@comic.com" aria-label="Email: junkimagazine@comic.com"><i class="px" style="--px:url(img/icons/pixel/email-envelope-close.svg)" aria-hidden="true"></i></a>
+        <a class="contact" href="https://www.instagram.com/junkimag/" target="_blank" rel="noopener" title="@junkimag on Instagram" aria-label="Instagram: @junkimag"><i class="px" style="--px:url(img/icons/pixel/logo-social-media-instagram.svg)" aria-hidden="true"></i></a>
       </div>
+      <p class="company"><i class="px" style="--px:url(img/icons/pixel/map-navigation-pin-location-1.svg)" aria-hidden="true"></i>Copenhagen, Denmark · Mind Inc. · CVR DK-43936433</p>
       <p class="credits">Icons: <a href="https://www.streamlinehq.com/icons/pixel" target="_blank" rel="noopener">Pixel by Streamline</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p>
       </div>
     </main>
@@ -1102,6 +1123,10 @@
          The list is what search engines and screen readers get. -->
     <section class="tower" id="tower" aria-labelledby="crew-title">
       <div class="tower__stick">
+        <div class="tower__dusk" aria-hidden="true"></div>
+        <i class="tower__shoot" aria-hidden="true" style="left: 72%; top: 12%; --t: 13s; --d: 3s"></i>
+        <i class="tower__shoot" aria-hidden="true" style="left: 38%; top: 6%; --t: 19s; --d: 9s"></i>
+        <i class="tower__shoot" aria-hidden="true" style="left: 95%; top: 30%; --t: 23s; --d: 15s"></i>
         <h2 class="label tower__label" id="crew-title">Collaborators</h2>
         <canvas class="tower__gl" aria-hidden="true"></canvas>
         <div class="tower__pill" aria-hidden="true"></div>
@@ -1117,25 +1142,25 @@
         </aside>
         <p class="tower__hint" aria-hidden="true">Scroll down through the building</p>
       </div>
-      <!-- the collaborators, top floor first. data-issues: zine slugs they're in (placeholders for now);
+      <!-- the collaborators, top floor first. data-issues: zine slugs they're in (Jonas and Asier so far);
            add data-bio="..." for their own line on the card -->
       <ul class="sr-only" id="crew-names">
-        <li data-issues="issue-01">Jonas Kleis</li>
-        <li data-issues="issue-03 issue-06">Mads Antkowiak</li>
-        <li data-issues="issue-02 issue-05">Elive</li>
-        <li data-issues="issue-04">EnterTheRealAbyss</li>
-        <li data-issues="issue-03 issue-06">Damien</li>
-        <li data-issues="issue-02 issue-05">Sylle</li>
-        <li data-issues="issue-01">Ulle</li>
-        <li data-issues="issue-03 issue-06">Teis Kragh</li>
-        <li data-issues="issue-02 issue-05">Asier Morais</li>
-        <li data-issues="issue-04">Thit Bitsch</li>
-        <li data-issues="issue-03 issue-06">Henrik Kublick</li>
-        <li data-issues="issue-02 issue-05">MailBoxPlant</li>
-        <li data-issues="issue-01">Steve</li>
-        <li data-issues="issue-03 issue-06">Lava Blok</li>
-        <li data-issues="issue-02 issue-05">August Dyre</li>
-        <li data-issues="issue-04">Sala</li>
+        <li data-issues="issue-01 issue-02 issue-03 issue-04 issue-05 issue-06">Jonas Kleis</li>
+        <li>Mads Antkowiak</li>
+        <li>Elive</li>
+        <li>EnterTheRealAbyss</li>
+        <li>Damien</li>
+        <li>Sylle</li>
+        <li>Ulle</li>
+        <li>Teis Kragh</li>
+        <li data-issues="issue-04 issue-05 issue-06">Asier Morais</li>
+        <li>Thit Bitsch</li>
+        <li>Henrik Kublick</li>
+        <li>MailBoxPlant</li>
+        <li>Steve</li>
+        <li>Lava Blok</li>
+        <li>August Dyre</li>
+        <li>Sala</li>
       </ul>
     </section>
     <!-- the old Junki skyline, in riso blue with the windows lit pink -->
@@ -1211,9 +1236,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=116"></script>
+  <script src="zines.js?v=118"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=116"></script>
+  <script src="order.js?v=118"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // About's skyline: the lights follow the pointer
@@ -1233,6 +1258,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=116"></script>
+  <script type="module" src="hero.js?v=118"></script>
 </body>
 </html>
