@@ -58,8 +58,10 @@ export function createZineKit(renderer, { height = 2, thickness = 0.012, envInte
       hinge.rotation.y = -OPEN_ANGLE * a;
       // the page under the cover is in its shade until the cover lifts
       firstPage.color.setScalar(0.62 + 0.38 * Math.min(1, a * 3));
-      if (a > 0 && !insideLoaded) { insideLoaded = true; loadInside(zine, insideCover, firstPage); }
+      if (a > 0) item.loadInside();
     };
+    // the inside pages: fetched ahead of time (hero.js) so the first open isn't blank
+    item.loadInside = () => { if (!insideLoaded) { insideLoaded = true; loadInside(zine, insideCover, firstPage); } };
     firstPage.color.setScalar(0.62);
     return item;
   }
@@ -154,6 +156,7 @@ export function createZineKit(renderer, { height = 2, thickness = 0.012, envInte
       mat.map = t; mat.needsUpdate = true;
     }
     item.frontCanvas = f; item.backCanvas = b;
+    item.ready = true;   // covers in place: it may be shown now (never as a blank white block)
   }
 
   return { ZW, ZH, ZT, build, buildSet, loadTextures };
