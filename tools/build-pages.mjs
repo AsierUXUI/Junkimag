@@ -35,7 +35,8 @@ const zineDesc = z => {
 };
 const ogImage = z => (fs.existsSync(`img/og/${z.slug}.jpg`) ? `img/og/${z.slug}.jpg` : 'img/og/home.jpg');
 
-const org = { '@type': 'Organization', '@id': SITE + '#org', name: cfg.name, url: SITE, logo: abs('img/icon-512.png'), sameAs: [cfg.instagram], email: cfg.email };
+const org = { '@type': 'Organization', '@id': SITE + '#org', name: cfg.name, url: SITE, logo: abs('img/icon-512.png'), sameAs: [cfg.instagram], email: cfg.email,
+  ...(cfg.company ? { legalName: cfg.company } : {}), ...(cfg.cvr ? { vatID: cfg.cvr.replace(/-/g, '') } : {}) };
 
 function head({ title, description, path, image, type = 'website', ld, preload = [] }) {
   const url = abs(path);
