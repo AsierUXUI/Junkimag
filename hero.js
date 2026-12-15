@@ -1088,16 +1088,21 @@ function init() {
       const li = members[k]; if (!card || !li) return;
       const name = li.textContent.trim();
       const issues = (li.dataset.issues || '').split(/\s+/).map(s => (window.JUNKI_ZINES || []).find(z => z.slug === s)).filter(Boolean);
-      card.querySelector('.tower__card-no').textContent = 'Nº ' + String(k + 1).padStart(2, '0');
+      card.querySelector('.tower__card-no').textContent = 'Junki crew · Nº';
       card.querySelector('.tower__card-name').textContent = name;
       card.querySelector('.tower__card-bio').textContent = li.dataset.bio || `Placeholder bio for ${name}: a line or two about what they make, and where to find their work.`;
-      const ul = card.querySelector('.tower__card-issues'); ul.replaceChildren(...issues.map(z => {
-        const a = document.createElement('a'); a.href = encodeURIComponent(z.slug);
-        a.style.setProperty('--a', z.inks?.[0] || '#111'); a.style.setProperty('--b', z.inks?.[1] || '#111');
-        a.innerHTML = `<span class="tower__card-dot"></span>${z.issue} <span>${z.title}</span>`;
+      cardMember.dataset.no = String(k + 1).padStart(2, '0');
+      // the issues as mini covers, fanned a little askew
+      const tilt = [-5, 3, -2, 6, -4, 2, -6, 4];
+      const ul = card.querySelector('.tower__card-issues'); ul.replaceChildren(...issues.map((z, i) => {
+        const a = document.createElement('a'); a.className = 'tower__zine'; a.href = encodeURIComponent(z.slug);
+        a.title = `${z.issue} · ${z.title}`; a.style.setProperty('--r', tilt[i % tilt.length] + 'deg');
+        const img = new Image(120, 170); img.src = z.read?.dir ? `${z.read.dir}/thumbs/01.jpg` : z.front; img.alt = z.issue; img.loading = 'lazy'; img.decoding = 'async';
+        const tag = document.createElement('span'); tag.textContent = z.issue.replace(/^Nº\s*/, '');
+        a.append(img, tag);
         const item = document.createElement('li'); item.append(a); return item;
       }));
-      card.querySelector('.tower__card-label').hidden = !issues.length;
+      card.querySelector('.tower__card-label').textContent = issues.length ? 'Appears in' : 'Appears in · first issue coming';
       swap(false);
     }
     // its issue links open the zine like the back button would: no reload

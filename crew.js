@@ -146,7 +146,7 @@ void main() {`)
     float n = gfbm(vMapUv * vec2(${(W / FH * 3).toFixed(2)}, 3.0) + uSeed);
     float d = length(q) + (n - 0.5) * 0.9;
     float r = uReveal * ${(W / FH * 0.75).toFixed(2)};
-    float soak = 1.0 - smoothstep(r - 0.12, r + 0.02, d);
+    float soak = (1.0 - smoothstep(r - 0.12, r + 0.02, d)) * smoothstep(0.0, 0.04, uReveal);   // fully closed: no spot at all
     float rim = smoothstep(0.16, 0.0, abs(d - r)) * step(0.01, uReveal);   // the darker tide line at the edge
     // greased paper: darker and warmer, mostly see-through, a little mottled
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.78, 0.7, 0.52), max(soak * 0.8, rim * 0.6));
@@ -173,7 +173,7 @@ void main() {`)
   function cutout(src, h, aspect, frames = 1) {
     const map = loadTex(src); if (frames > 1) map.repeat.set(1 / frames, 1);
     const geo = new THREE.PlaneGeometry(h * aspect, h); geo.translate(0, h / 2, 0);
-    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide }));
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide, color: 0xF2EEE6 }));   // unlit: the drawings keep their own ink, no shade over them
     m.rotation.y = FACING; m.castShadow = true; return m;
   }
   let figure = null;   // the drawing for the floor being built, if its member has one
@@ -244,7 +244,7 @@ void main() {`)
     const [px, pz, sit] = layout.who; person(g, px, pz, ink, r, sit);
     figure = null;
     // the facade in front of it, and the stone sides
-    const glow = r() < 0.12 ? 0.12 : 0.6 + 0.4 * r();   // a couple of flats are asleep
+    const glow = 0.6 + 0.4 * r();   // every flat's lights are on
     const fm = nightMat(greaseMaterial(), frontGlow, glow);
     const front = new THREE.Mesh(new THREE.PlaneGeometry(W, FH), fm); front.position.set(0, y + FH / 2, 0); front.receiveShadow = true; building.add(front);
     const side = new THREE.Mesh(new THREE.PlaneGeometry(DP, FH), nightMat(new THREE.MeshLambertMaterial({ map: sideTex[lv % 3] }), sideGlow[lv % 3], glow));
@@ -253,22 +253,19 @@ void main() {`)
     // relief: a cornice along the floor line and a sill under every window, front and side
     box(W + 0.16, 0.09, 0.16, -W / 2 - 0.08, y - 0.045, -0.02, STONE_DARK);
     box(0.16, 0.09, DP + 0.08, W / 2 - 0.02, y - 0.045, -DP, STONE_DARK);
-    for (const f of WIN) box(WW * W + 0.14, 0.05, 0.12, -W / 2 + f * W - 0.07, y + FH * 0.2 - 0.07, 0, STONE_DARK);
+    const sills = WIN.map(f => box(WW * W + 0.14, 0.05, 0.12, -W / 2 + f * W - 0.07, y + FH * 0.2 - 0.07, 0, STONE_DARK));   // hidden while the flat is open
     for (const f of [0.18, 0.58]) box(0.12, 0.05, 0.26 * DP + 0.14, W / 2, y + FH * 0.2 - 0.07, -DP + f * DP - 0.07, STONE_DARK);
     // the interior's ceiling (dark, so the room reads as a box)
     box(W, 0.02, DP, -W / 2, y + FH - SLAB, -DP, 0x6E6252);
     wallMat.emissive = new THREE.Color(0xFFB36A); wallMat.emissiveIntensity = 0;
-    const rm = { k, y, glow, sideMat, group: g, layout, props: [], name: names[k], ink, wallMat, front, mat: fm, on: 0, goal: 0, pt: new THREE.Vector2(0.5, 0.5), ptGoal: new THREE.Vector2(0.5, 0.5) };
+    const rm = { k, y, glow, sills, sideMat, group: g, layout, props: [], name: names[k], ink, wallMat, front, mat: fm, on: 0, goal: 0, pt: new THREE.Vector2(0.5, 0.5), ptGoal: new THREE.Vector2(0.5, 0.5) };
     front.userData.room = rm; rooms.push(rm); facades.push(front);
   }
-  // the crown: a heavy cornice, a stepped-back top floor, a water tank, the antenna and the sign
+  // the crown: a heavy cornice, a stepped-back top floor, a water tank and the sign
   box(W + 0.4, 0.22, DP + 0.4, -W / 2 - 0.2, top - 0.02, -DP - 0.2, STONE_DARK);
   box(W - 0.8, 0.7, DP - 0.8, -W / 2 + 0.4, top + 0.2, -DP + 0.4, BRICK);
   box(W - 0.6, 0.08, DP - 0.6, -W / 2 + 0.3, top + 0.9, -DP + 0.3, STONE_DARK);
   const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.6, 16), mat(0x8A6A4E)); tank.position.set(W / 2 - 0.9, top + 1.3, -DP + 0.8); tank.castShadow = true; building.add(tank);
-  box(0.03, 1.4, 0.03, -W / 2 + 0.7, top + 0.98, -DP + 0.7, INK);
-  const blink = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 0xFF48B0 }));
-  blink.position.set(-W / 2 + 0.715, top + 2.42, -DP + 0.715); building.add(blink);
   const logo = new THREE.TextureLoader().load('img/junki-logo.png', t => { t.colorSpace = THREE.SRGBColorSpace; dirty = true; });
   for (const lx of [-0.8, 0.8]) box(0.05, 0.6, 0.05, lx, top + 0.98, -0.9, INK);
   const board = box(2.1, 0.85, 0.08, -1.05, top + 1.45, -0.95, new THREE.MeshLambertMaterial({ color: 0xFFE800 }));
@@ -300,6 +297,28 @@ void main() {`)
   let smokeFrame = 0;
   // the pavement (catches the tower's shadow)
   const pave = box(W + 6, 0.12, DP + 3, -W / 2 - 3, -0.12, -DP - 1.5, 0xD9D2C4); pave.castShadow = false;
+  // the street in front: kerb, road with a dashed centre line, a manhole, a drain by the kerb
+  { const kerb = box(W + 16, 0.14, 0.18, -W / 2 - 8, -0.14, 1.5, 0xBDB4A6); kerb.castShadow = false;
+    const road = box(W + 16, 0.1, 4, -W / 2 - 8, -0.24, 1.68, 0x3A3A44); road.castShadow = false;
+    for (let x = -W / 2 - 7.5; x < W / 2 + 7.5; x += 1.6) { const d = box(0.8, 0.012, 0.08, x, -0.14, 3.6, 0xE8E2D2); d.castShadow = false; }
+    const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.02, 24), mat(0x24242A)); hole.position.set(W / 2 - 1.2, -0.13, 2.7); hole.receiveShadow = true; building.add(hole);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.025, 6, 24), mat(0x4A4A52)); ring.rotation.x = Math.PI / 2; ring.position.set(W / 2 - 1.2, -0.12, 2.7); building.add(ring);
+    box(0.6, 0.02, 0.18, -W / 2 + 0.6, -0.14, 1.7, 0x1A1A20);   // the drain grate at the kerb
+    for (let i = 0; i < 5; i++) box(0.04, 0.025, 0.16, -W / 2 + 0.66 + i * 0.12, -0.135, 1.71, 0x55555C); }
+  // a fire hydrant, a bin and a tree on the pavement
+  { const red = mat(0xD8342C), hy = new THREE.Group(); hy.position.set(-W / 2 - 1.2, 0, 1.05); building.add(hy);
+    const cyl = (r1, r2, h, y, m, g) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 14), m); c.position.y = y; c.castShadow = c.receiveShadow = true; g.add(c); return c; };
+    cyl(0.13, 0.15, 0.06, 0.03, red, hy); cyl(0.1, 0.1, 0.42, 0.27, red, hy); cyl(0.12, 0.12, 0.05, 0.5, red, hy);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), red); cap.position.y = 0.52; cap.castShadow = true; hy.add(cap);
+    const noz = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.34, 10), red); noz.rotation.z = Math.PI / 2; noz.position.y = 0.33; noz.castShadow = true; hy.add(noz);
+    const bin = new THREE.Group(); bin.position.set(W / 2 + 0.6, 0, 0.9); building.add(bin);
+    cyl(0.2, 0.17, 0.62, 0.31, mat(0x2F6B4A), bin); cyl(0.23, 0.23, 0.05, 0.645, mat(0x245839), bin);
+    const tree = new THREE.Group(); tree.position.set(W / 2 + 1.9, 0, 0.6); building.add(tree);
+    box(0.7, 0.03, 0.7, -0.35, 0, -0.35, 0x6B4F36, tree);   // the tree pit
+    cyl(0.07, 0.1, 1.6, 0.8, mat(0x5A3F2B), tree);
+    const leaf = mat(0x3E7A45, { flatShading: true }), leaf2 = mat(0x4F8E4E, { flatShading: true });
+    for (const [x, y, z, r, m] of [[0, 1.9, 0, 0.62, leaf], [0.35, 1.65, 0.15, 0.42, leaf2], [-0.3, 1.7, -0.1, 0.45, leaf2], [0.05, 2.35, 0.05, 0.42, leaf]]) {
+      const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; tree.add(b); } }
 
   // the furniture: one file for the whole tower, each piece cloned into the flats that use it
   new GLTFLoader().load('models/furniture.glb', gltf => {
@@ -386,7 +405,7 @@ void main() {`)
     if ((p < 0.05) !== atTop) { atTop = p < 0.05; report(); }
     const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
     setNight(0.8 + 0.2 * ss(0.0, 0.1, p));   // dusk at the roof, night all the way down
-    const goalY = top + 0.8 - p * (top + 0.8 - FH * 1.45);
+    const goalY = top + 0.8 - p * (top + 0.8 - FH * 1.2);   // ends low enough to see the street
     const ny = reduce ? goalY : camY + (goalY - camY) * Math.min(1, dt * 9);
     if (Math.abs(ny - camY) > 1e-4) { camY = ny; dirty = true; place(); }
     focusFloor(); placeCard();
@@ -398,9 +417,9 @@ void main() {`)
       if (rm.pt.distanceToSquared(rm.ptGoal) > 1e-6) { rm.pt.lerp(rm.ptGoal, Math.min(1, dt * 5)); dirty = true; }
       u.uReveal.value = (reduce ? rm.goal : rm.on) * 1.3;   // 1.3: soaks right out to the corners   u.uPt.value.copy(rm.pt);
       rm.wallMat.color.setScalar(0.7 + 0.3 * rm.on);
+      const sv = rm.on < 0.3; if (rm.sills[0].visible !== sv) for (const m of rm.sills) m.visible = sv;
       rm.wallMat.emissiveIntensity = rm.sideMat.emissiveIntensity = Math.max(Math.max(0, dark) * 0.4 * rm.glow, rm.on * 0.45);
     }
-    const b = !reduce && (now % 1600) < 800; if (blink.visible !== b) { blink.visible = b; dirty = true; }
     const sf = reduce ? 0 : Math.floor(now / 600) % SMOKE_FRAMES;
     if (sf !== smokeFrame) { smokeFrame = sf; smoker.material.map.offset.x = sf / SMOKE_FRAMES; dirty = true; }
     if (!dirty) return;
