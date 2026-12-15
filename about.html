@@ -37,16 +37,16 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=92",
-        "./detail.js": "./detail.js?v=92",
-        "./covers.js": "./covers.js?v=92",
-        "./zine-mesh.js": "./zine-mesh.js?v=92",
-        "./wheel-steps.js": "./wheel-steps.js?v=92",
-        "./trail.js": "./trail.js?v=92",
-        "./gallery.js": "./gallery.js?v=92",
-        "./landing.js": "./landing.js?v=92",
-        "./perf.js": "./perf.js?v=92",
-        "./reader.js": "./reader.js?v=92"
+        "./hero.js": "./hero.js?v=93",
+        "./detail.js": "./detail.js?v=93",
+        "./covers.js": "./covers.js?v=93",
+        "./zine-mesh.js": "./zine-mesh.js?v=93",
+        "./wheel-steps.js": "./wheel-steps.js?v=93",
+        "./trail.js": "./trail.js?v=93",
+        "./gallery.js": "./gallery.js?v=93",
+        "./landing.js": "./landing.js?v=93",
+        "./perf.js": "./perf.js?v=93",
+        "./reader.js": "./reader.js?v=93"
       }
     }
   </script>
@@ -54,16 +54,16 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=92">
-  <link rel="modulepreload" href="./covers.js?v=92">
-  <link rel="modulepreload" href="./zine-mesh.js?v=92">
-  <link rel="modulepreload" href="./perf.js?v=92">
-  <link rel="modulepreload" href="./wheel-steps.js?v=92">
-  <link rel="modulepreload" href="./detail.js?v=92">
-  <link rel="modulepreload" href="./trail.js?v=92">
-  <link rel="modulepreload" href="./landing.js?v=92">
-  <link rel="modulepreload" href="./gallery.js?v=92">
-  <link rel="modulepreload" href="./reader.js?v=92">
+  <link rel="modulepreload" href="./hero.js?v=93">
+  <link rel="modulepreload" href="./covers.js?v=93">
+  <link rel="modulepreload" href="./zine-mesh.js?v=93">
+  <link rel="modulepreload" href="./perf.js?v=93">
+  <link rel="modulepreload" href="./wheel-steps.js?v=93">
+  <link rel="modulepreload" href="./detail.js?v=93">
+  <link rel="modulepreload" href="./trail.js?v=93">
+  <link rel="modulepreload" href="./landing.js?v=93">
+  <link rel="modulepreload" href="./gallery.js?v=93">
+  <link rel="modulepreload" href="./reader.js?v=93">
   <style>
     :root {
       --paper: #F2F0EB;
@@ -882,6 +882,9 @@
     #about a.value { text-decoration: none; }
     #about .credits { margin-top: 14px; font-size: 12px; color: rgba(17,17,17,.55); }
     #about .credits a { color: inherit; }
+    /* the night skyline closes the page: its ground is the paper colour, so the city rises out of it */
+    #about .about-sky { position: relative; z-index: 1; margin-top: clamp(8px, 4vw, 48px); line-height: 0; }
+    #about .about-sky img { display: block; width: 100%; height: clamp(260px, 38.5vw, 760px); object-fit: cover; object-position: center bottom; }
     #about a.value:hover, #about a.value:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 
 
@@ -1000,6 +1003,8 @@
       </div>
       <p class="credits">Icons: <a href="https://www.streamlinehq.com/icons/pixel" target="_blank" rel="noopener">Pixel by Streamline</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p>
     </main>
+    <!-- the old Junki skyline, in riso blue with the windows lit pink -->
+    <div class="about-sky" aria-hidden="true"><img src="img/about/skyline.webp" srcset="img/about/skyline-1000.webp 1000w, img/about/skyline.webp 2000w" sizes="100vw" width="2000" height="770" alt="" loading="lazy" decoding="async"></div>
   </section>
   <div id="wipe" aria-hidden="true"><i></i></div>
 
@@ -1062,9 +1067,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=92"></script>
+  <script src="zines.js?v=93"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=92"></script>
+  <script src="order.js?v=93"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // Failsafe: never leave the page hidden behind the preloader.
@@ -1073,6 +1078,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=92"></script>
+  <script type="module" src="hero.js?v=93"></script>
 </body>
 </html>
