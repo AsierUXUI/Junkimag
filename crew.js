@@ -15,7 +15,7 @@ import { pixelRatio, onQualityChange } from './perf.js';
 
 const INK = 0x111111, PAPER = 0xF2F0EB;
 const INKS = ['#FF48B0', '#0078BF', '#FFE800', '#00A95C', '#FF6C2F', '#765BA7'];
-const W = 4.2, DP = 2.6, FH = 1.3, SLAB = 0.12;   // tower width, depth, floor height, slab
+const W = 4.2, DP = 2.6, FH = 1.65, SLAB = 0.12;   // tower width, depth, floor height, slab
 const RW = W;   // (the back-wall texture is sized from the room width)
 const STONE = '#E4D6BF', STONE_DARK = 0xCDBB9E, GLASS = '#1F4E79';
 const FACING = Math.atan2(0.36, 1);   // turns a flat cut-out towards the camera's 3/4 view
@@ -26,7 +26,7 @@ const FIGURES = [
   { name: /^asier/i, face: 'img/crew/asier-stamp.png' },
 ];
 
-export function createCrewTower({ section, canvas, names, pill }) {
+export function createCrewTower({ section, canvas, names, pill, onMember }) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch = matchMedia('(hover: none)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -251,7 +251,8 @@ void main() {`)
   // the smoking guy from the old site, sitting on top of the water tank (6 frames)
   const SMOKE_FRAMES = 6;
   const smoker = cutout('img/crew/smoker.png', 0.7, 324 / 328, SMOKE_FRAMES);
-  smoker.position.set(tank.position.x, tank.position.y + 0.3 - 0.02, tank.position.z); building.add(smoker);
+  // tilted so his bum and his shoes both rest on the lid (contact points measured on the drawing)
+  smoker.rotation.z = 0.206; smoker.position.set(tank.position.x, tank.position.y + 0.3 - 0.067, tank.position.z); building.add(smoker);
   // room lights: a couple of warm bulbs that follow the floors in view (cheaper than one per flat)
   const bulbs = [0, 1].map(() => { const l = new THREE.PointLight(0xFFC27A, 0, 0, 2); scene.add(l); return l; });
   const DAY = { sky: new THREE.Color(0xEAF1FF), ground: new THREE.Color(0xC9B79A), sun: new THREE.Color(0xFFE6C4) };
@@ -264,6 +265,7 @@ void main() {`)
     for (const m of glowMats) m.emissiveIntensity = n * m.userData.glow;
     for (const rm of rooms) rm.wallMat.emissiveIntensity = n * 0.3 * rm.glow;
     section.style.setProperty('--night', n.toFixed(3)); section.classList.toggle('is-night', n > 0.5);
+    document.documentElement.classList.toggle('tower-night', n > 0.3);   // the phone nav gets a paper pill
   }
   function placeBulbs() {
     const near = [...rooms].sort((a, b) => (b === hover) - (a === hover) || Math.abs(a.y + FH / 2 - camY) - Math.abs(b.y + FH / 2 - camY));
@@ -280,10 +282,14 @@ void main() {`)
   });
 
   // ── camera: scrolling the section takes you from the roof down to the street ──
-  let Wpx = 1, Hpx = 1, dirty = true, visible = false, raf = 0, last = 0, prog = -1, camY = top + 0.8;
+  let wide = false, Wpx = 1, Hpx = 1, dirty = true, visible = false, raf = 0, last = 0, prog = -1, camY = top + 0.8;
   function size() {
     Wpx = canvas.clientWidth; Hpx = canvas.clientHeight; if (!Wpx || !Hpx) return;
-    renderer.setSize(Wpx, Hpx, false); camera.aspect = Wpx / Hpx; camera.updateProjectionMatrix(); dirty = true;
+    renderer.setSize(Wpx, Hpx, false); camera.aspect = Wpx / Hpx;
+    // wide screens with a mouse: the tower stands right of centre, the member card takes the left
+    wide = !touch && Wpx >= 1000;
+    if (wide) camera.setViewOffset(Wpx, Hpx, -Wpx * 0.15, 0, Wpx, Hpx); else camera.clearViewOffset();
+    camera.updateProjectionMatrix(); dirty = true;
   }
   onQualityChange(r => { renderer.setPixelRatio(r); size(); });
   function progress() {
@@ -292,7 +298,7 @@ void main() {`)
   }
   function place() {
     const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const dist = Math.max((W + 2.2) / camera.aspect / (2 * t), 3.4 * FH / (2 * t));
+    const dist = Math.max((W + 2.2) / (wide ? 0.66 : 1) / camera.aspect / (2 * t), 3.0 * FH / (2 * t));
     // a three-quarter view from the front right, so the side and its shadows show
     camera.position.set(dist * 0.36, camY + 0.9, dist);
     camera.lookAt(0.2, camY, -DP * 0.3);
@@ -305,7 +311,7 @@ void main() {`)
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
   let hover = null, lastPtr = null;
   function setHover(rm, uv) {
-    if (rm !== hover) { if (hover) hover.goal = 0; hover = rm; if (rm) { rm.goal = 1; if (rm.on < 0.05 && uv) rm.pt.copy(uv); } dirty = true; }
+    if (rm !== hover) { if (rm) onMember?.(rm.k); if (hover) hover.goal = 0; hover = rm; if (rm) { rm.goal = 1; if (rm.on < 0.05 && uv) rm.pt.copy(uv); } dirty = true; }
     if (rm && uv) rm.ptGoal.copy(uv);
   }
   function pick(e) {
@@ -319,7 +325,7 @@ void main() {`)
     canvas.style.cursor = rm ? 'pointer' : '';
     if (pill) {
       pill.textContent = rm ? rm.name : '';
-      pill.classList.toggle('is-on', !!rm);
+      pill.classList.toggle('is-on', !!rm && !wide);
       pill.style.transform = `translate(${e.clientX - r.left + 16}px, ${e.clientY - r.top - 18}px)`;
     }
   }
@@ -359,7 +365,7 @@ void main() {`)
     if (!dirty) return;
     place(); placeBulbs(); renderer.render(scene, camera); dirty = false;
   }
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) { last = 0; raf = requestAnimationFrame(frame); } }, { rootMargin: '100px 0px' });
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) document.documentElement.classList.remove('tower-night'); if (visible && !raf) { last = 0; raf = requestAnimationFrame(frame); } }, { rootMargin: '100px 0px' });
   io.observe(section);
   addEventListener('resize', size); size(); place(); if (touch) centreFloor();
   return { refresh() { size(); dirty = true; } };

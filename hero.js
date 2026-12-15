@@ -1059,11 +1059,36 @@ function init() {
   const aboutEl = $('about'), wipeEl = $('wipe');
   // the crew's 3D building: only built once About is open and you scroll near it
   { const sec = $('tower'); let made = false;
+    const members = sec ? [...sec.querySelectorAll('#crew-names li')] : [];
+    // the card left of the tower: name, a short bio and the issues they're in (from the list's data-*)
+    const card = sec?.querySelector('.tower__card');
+    function showMember(k) {
+      const li = members[k]; if (!card || !li) return;
+      const name = li.textContent.trim();
+      const issues = (li.dataset.issues || '').split(/\s+/).map(s => (window.JUNKI_ZINES || []).find(z => z.slug === s)).filter(Boolean);
+      card.querySelector('.tower__card-no').textContent = 'Nº ' + String(k + 1).padStart(2, '0');
+      card.querySelector('.tower__card-name').textContent = name;
+      card.querySelector('.tower__card-bio').textContent = li.dataset.bio || `Placeholder bio for ${name}: a line or two about what they make, and where to find their work.`;
+      const ul = card.querySelector('.tower__card-issues'); ul.replaceChildren(...issues.map(z => {
+        const a = document.createElement('a'); a.href = encodeURIComponent(z.slug);
+        a.style.setProperty('--a', z.inks?.[0] || '#111'); a.style.setProperty('--b', z.inks?.[1] || '#111');
+        a.innerHTML = `<span class="tower__card-dot"></span>${z.issue} <span>${z.title}</span>`;
+        const item = document.createElement('li'); item.append(a); return item;
+      }));
+      card.querySelector('.tower__card-label').hidden = !issues.length;
+      card.classList.add('is-on'); card.classList.remove('is-swap'); void card.offsetWidth; card.classList.add('is-swap');
+    }
+    // its issue links open the zine like the back button would: no reload
+    card?.addEventListener('click', e => {
+      const a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+      e.preventDefault(); history.pushState({}, '', a.getAttribute('href')); dispatchEvent(new PopStateEvent('popstate'));
+    });
     if (sec) new IntersectionObserver(([e]) => {
       if (made || !e.isIntersecting || mode !== 'about') return; made = true;
       import('./crew.js').then(({ createCrewTower }) => createCrewTower({
         section: sec, canvas: sec.querySelector('.tower__gl'), pill: sec.querySelector('.tower__pill'),
-        names: [...sec.querySelectorAll('#crew-names li')].map(li => li.textContent.trim()),
+        names: members.map(li => li.textContent.trim()),
+        onMember: showMember,
       })).catch(err => console.error(err));
     }, { rootMargin: '600px 0px' }).observe(sec); }
   aboutEl.querySelectorAll(':is(.lead, .manifesto > *, .crew__note, .row, .credits)')
