@@ -1,44 +1,106 @@
 // ── The crew's building (About) ──────────────────────────────────────
-// A block of flats cut open at the front, one floor per member (the first name on the
-// list lives at the top), a stairwell up the right side, a roof with the Junki sign and
-// the Mind Inc. door at street level. Scrolling the page takes you down through it;
-// pointing at a floor switches its light on.
-// Placeholder people and furniture for now: each floor's real drawing goes on its back wall later.
+// A stone tower of flats, one floor per member (the first name on the list lives at the
+// top): cornices and window sills casting the sun's shadows, a shopfront with the
+// Mind Inc. door at street level, a stepped crown with the Junki sign on top.
+// Pointing at a floor greases its facade like oil on paper: the stone soaks through
+// translucent from the pointer outwards and you see the room behind, with their name
+// on the back wall. On touch screens the floor in the middle of the view does it.
+// Scrolling the page takes you down the tower, roof to street.
+// Placeholder people and furniture for now: each floor's real drawing goes in later.
 import * as THREE from 'three';
 import { pixelRatio, onQualityChange } from './perf.js';
 
 const INK = 0x111111, PAPER = 0xF2F0EB;
 const INKS = ['#FF48B0', '#0078BF', '#FFE800', '#00A95C', '#FF6C2F', '#765BA7'];
-const RW = 3.4, SW = 1.1, D = 2, FH = 1.25, SLAB = 0.1, WALL = 0.12;   // room width, stairwell width, depth, floor height
-const X0 = -(RW + SW) / 2, XS = X0 + RW;   // left edge of the rooms, left edge of the stairwell
+const W = 4.2, DP = 2.6, FH = 1.3, SLAB = 0.12;   // tower width, depth, floor height, slab
+const RW = W;   // (the back-wall texture is sized from the room width)
+const STONE = '#E4D6BF', STONE_DARK = 0xCDBB9E, GLASS = '#1F4E79';
 
 export function createCrewTower({ section, canvas, names, pill }) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const touch = matchMedia('(hover: none)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(pixelRatio());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 200);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d0c0, 1.6));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(-4, 6, 8); scene.add(sun);
+  const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 300);
+  // late-afternoon light: a warm low sun from the left for long cornice shadows, a cool sky fill
+  scene.add(new THREE.HemisphereLight(0xEAF1FF, 0xC9B79A, 1.25));
+  const sun = new THREE.DirectionalLight(0xFFE6C4, 2.4);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
+  scene.add(sun, sun.target);
 
-  const N = names.length, LEVELS = N + 2;   // street floor, one per member, roof
-  const top = (N + 1) * FH;
+  const N = names.length;
+  const top = (N + 1) * FH;   // street floor + one per member
   const mats = new Map();
   const mat = (c, o = {}) => { const k = new THREE.Color(c).getHexString() + JSON.stringify(o); if (!mats.has(k)) mats.set(k, new THREE.MeshLambertMaterial({ color: c, ...o })); return mats.get(k); };
-  const lineMat = new THREE.LineBasicMaterial({ color: INK });
   const building = new THREE.Group(); scene.add(building);
-  // a box with ink outlines, placed by its min corner
+  // a box placed by its min corner; casts and catches shadows
   function box(w, h, d, x, y, z, m, parent = building) {
-    const g = new THREE.BoxGeometry(w, h, d);
-    const mesh = new THREE.Mesh(g, typeof m === 'object' && m.isMaterial ? m : mat(m));
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof m === 'object' && m.isMaterial ? m : mat(m));
     mesh.position.set(x + w / 2, y + h / 2, z + d / 2);
-    mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), lineMat));
+    mesh.castShadow = mesh.receiveShadow = true;
     parent.add(mesh); return mesh;
   }
   const lighten = (hex, k) => { const c = new THREE.Color(hex); return c.lerp(new THREE.Color(0xffffff), k); };
+  const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 
-  // a back wall drawn on a canvas: colour, halftone dots, the member's name on a sign
+  // ── facades, painted once ──
+  const WIN = [0.16, 0.39, 0.62];   // window left edges across the front (fractions of the width)
+  const WW = 0.22;                  // window width (fraction)
+  function stone(x, w, h) {
+    x.fillStyle = STONE; x.fillRect(0, 0, w, h);
+    // plaster speckle and a few hairline joints
+    for (let i = 0; i < w * h / 60; i++) { x.fillStyle = `rgba(90,70,40,${Math.random() * 0.06})`; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    x.strokeStyle = 'rgba(120,95,60,.18)'; x.lineWidth = 2;
+    for (let yy = h / 3; yy < h; yy += h / 3) { x.beginPath(); x.moveTo(0, yy); x.lineTo(w, yy); x.stroke(); }
+  }
+  function windowAt(x, wx, wy, ww, wh, lit) {
+    x.fillStyle = '#F2F0EB'; x.fillRect(wx - 8, wy - 8, ww + 16, wh + 16);   // frame
+    const g = x.createLinearGradient(wx, wy, wx + ww, wy + wh);
+    g.addColorStop(0, lit ? '#FF8CCB' : '#3B6E9C'); g.addColorStop(1, lit ? '#FF48B0' : GLASS);
+    x.fillStyle = g; x.fillRect(wx, wy, ww, wh);
+    x.fillStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.moveTo(wx, wy + wh * 0.55); x.lineTo(wx + ww * 0.55, wy); x.lineTo(wx + ww * 0.75, wy); x.lineTo(wx, wy + wh * 0.8); x.fill();   // a glint
+    x.fillStyle = '#F2F0EB'; x.fillRect(wx + ww / 2 - 3, wy, 6, wh); x.fillRect(wx, wy + wh * 0.38, ww, 6);   // glazing bars
+  }
+  const FW = 1024, FHpx = Math.round(1024 * FH / W);
+  const frontTex = canvasTex(FW, FHpx, (x, w, h) => { stone(x, w, h); for (const f of WIN) windowAt(x, f * w, h * 0.2, WW * w, h * 0.58, false); });
+  const sideTex = [0, 1, 2].map(v => canvasTex(640, Math.round(640 * FH / DP), (x, w, h) => {
+    stone(x, w, h); for (const f of [0.18, 0.58]) windowAt(x, f * w, h * 0.2, 0.26 * w, h * 0.58, (v + f * 10 | 0) % 3 === 0);
+  }));
+
+  // the greased facade: the stone texture, lit like the rest, made see-through around the
+  // pointer by a blotchy mask that spreads out (uReveal 0 → 1) from where you point (uPt)
+  function greaseMaterial() {
+    const m = new THREE.MeshLambertMaterial({ map: frontTex, transparent: true });
+    m.userData.u = { uReveal: { value: 0 }, uPt: { value: new THREE.Vector2(0.5, 0.5) }, uSeed: { value: Math.random() * 10 } };
+    m.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, m.userData.u);
+      sh.fragmentShader = sh.fragmentShader
+        .replace('void main() {', `uniform float uReveal, uSeed; uniform vec2 uPt;
+float gh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float gn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(gh(i), gh(i + vec2(1, 0)), f.x), mix(gh(i + vec2(0, 1)), gh(i + vec2(1, 1)), f.x), f.y); }
+float gfbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * gn(p); p *= 2.03; a *= 0.5; } return s; }
+void main() {`)
+        .replace('#include <map_fragment>', `#include <map_fragment>
+  {
+    // distance from the pointer in facade units, roughened so the edge creeps like a stain
+    vec2 q = (vMapUv - uPt) * vec2(${(W / FH).toFixed(3)}, 1.0);
+    float n = gfbm(vMapUv * vec2(${(W / FH * 3).toFixed(2)}, 3.0) + uSeed);
+    float d = length(q) + (n - 0.5) * 0.9;
+    float r = uReveal * ${(W / FH * 0.75).toFixed(2)};
+    float soak = 1.0 - smoothstep(r - 0.12, r + 0.02, d);
+    float rim = smoothstep(0.16, 0.0, abs(d - r)) * step(0.01, uReveal);   // the darker tide line at the edge
+    // greased paper: darker and warmer, mostly see-through, a little mottled
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.78, 0.7, 0.52), max(soak * 0.8, rim * 0.6));
+    diffuseColor.a *= 1.0 - soak * (0.86 - 0.12 * n);
+  }`);
+    };
+    return m;
+  }
+
   function wallTexture(name, ink, n) {
     const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * (FH - SLAB) / RW);
     const x = c.getContext('2d');
@@ -69,7 +131,7 @@ export function createCrewTower({ section, canvas, names, pill }) {
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), mat(0xE9C9A6)); head.position.y = sitting ? 0.74 : 0.86; p.add(head);
     const hair = new THREE.Mesh(new THREE.SphereGeometry(0.125, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(INK)); hair.position.copy(head.position); hair.position.y += 0.02; p.add(hair);
     if (!sitting) for (const s of [-1, 1]) { const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.22, 3, 6), mat(INK)); leg.position.set(s * 0.06, 0.13, 0); p.add(leg); }
-    p.position.set(Math.max(x, 1.75), 0, z); p.rotation.y = (r() - 0.5) * 1.2; g.add(p); return p;
+    p.position.set(Math.max(x, 1.75), 0, z); p.traverse(o => { if (o.isMesh) o.castShadow = true; }); p.rotation.y = (r() - 0.5) * 1.2; g.add(p); return p;
   }
   const PROPS = [
     (g, r, ink) => { box(0.9, 0.06, 0.5, 0.3, 0.42, 0.25, PAPER, g); box(0.06, 0.42, 0.06, 0.32, 0, 0.27, INK, g); box(0.06, 0.42, 0.06, 1.12, 0, 0.27, INK, g); box(0.2, 0.24, 0.16, 0.5, 0.48, 0.32, ink, g); person(g, 0.75, 1.0, ink, r, true); },   // drawing desk
@@ -82,73 +144,78 @@ export function createCrewTower({ section, canvas, names, pill }) {
   function plant(g, x, z) { box(0.18, 0.2, 0.18, x, 0, z, 0xC0603A, g); const l = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), mat(0x3E9A4A)); l.position.set(x + 0.09, 0.38, z + 0.09); g.add(l); }
   function lamp(g, x, z, on) { box(0.03, 0.7, 0.03, x, 0, z, INK, g); const s = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.16, 12, 1, true), on); s.position.set(x + 0.015, 0.74, z + 0.015); g.add(s); }
 
-  // ── the building ──
-  const rooms = [];
-  for (let lv = 0; lv < LEVELS - 1; lv++) {
-    const y = lv * FH;
-    // floor slab (its front edge is the cut you look at) and the stairwell's slab
-    box(RW + SW + WALL * 2, SLAB, D + 0.1, X0 - WALL, y - SLAB, -D, 0xE9E2D3);
-    // the stairwell: a dim shaft with a flight of steps per floor, zig-zagging
-    box(SW, FH - SLAB, 0.04, XS, y, -D, 0xBFC9D4);
-    const flip = lv % 2;
-    for (let s = 0; s < 7; s++) box(SW * 0.5, (FH - SLAB) / 7, 0.34, XS + (flip ? SW * 0.5 : 0), y + s * (FH - SLAB) / 7, -D + 0.1 + s * 0.24, 0xD9D2C4);
-    box(0.04, FH - SLAB, D, XS, y, -D, 0xE9E2D3);   // wall between room and stairs
-    if (lv === 0) {
-      // street floor: Mind Inc.'s door and a sign over it
-      const g = new THREE.Group(); g.position.set(X0, y, -D); building.add(g);
-      box(RW, FH - SLAB, 0.04, 0, 0, 0, 0x5B7FA6, g);
-      box(0.7, 0.95, 0.06, RW / 2 - 0.35, 0, 0.04, 0xFF48B0, g);
-      const sc = document.createElement('canvas'); sc.width = 512; sc.height = 96; const sx = sc.getContext('2d');
-      sx.fillStyle = '#FFE800'; sx.fillRect(0, 0, 512, 96); sx.fillStyle = '#111'; sx.font = '800 58px "Bricolage Grotesque", "Arial Black", sans-serif'; sx.textAlign = 'center'; sx.fillText('MIND INC.', 256, 70);
-      const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace;
-      const sign = box(1.6, 0.3, 0.06, RW / 2 - 0.8, 0.98, 0.06, new THREE.MeshLambertMaterial({ map: st }), g);
-      sign.userData.sign = true;
-      plant(g, 0.3, 0.5); plant(g, RW - 0.6, 0.5);
-      continue;
-    }
-    const k = N - lv;   // member index: the first name lives at the top
-    const ink = INKS[k % INKS.length];
-    const r = rand(k * 977 + 13);
-    const g = new THREE.Group(); g.position.set(X0, y, -D); building.add(g);
-    const wallMat = new THREE.MeshLambertMaterial({ map: null, color: 0xffffff, emissive: 0x000000 });
-    const back = box(RW, FH - SLAB, 0.04, 0, 0, 0, wallMat, g);
-    box(RW, 0.02, D, 0, 0, 0, lighten(ink, 0.8), g);   // floor
+  // ── the tower ──
+  const rooms = [], facades = [];
+  // street floor: shop window, the pink door, the yellow Mind Inc. sign
+  const shopTex = canvasTex(FW, FHpx, (x, w, h) => {
+    stone(x, w, h);
+    windowAt(x, w * 0.06, h * 0.22, w * 0.3, h * 0.66, false); windowAt(x, w * 0.64, h * 0.22, w * 0.3, h * 0.66, false);
+    x.fillStyle = '#F2F0EB'; x.fillRect(w * 0.42 - 8, h * 0.26 - 8, w * 0.16 + 16, h * 0.74 + 8);
+    x.fillStyle = '#FF48B0'; x.fillRect(w * 0.42, h * 0.26, w * 0.16, h * 0.74);
+    x.fillStyle = '#111'; x.beginPath(); x.arc(w * 0.555, h * 0.64, 6, 0, 7); x.fill();
+  });
+  const shop = new THREE.Mesh(new THREE.PlaneGeometry(W, FH), new THREE.MeshLambertMaterial({ map: shopTex }));
+  shop.position.set(0, FH / 2, 0); shop.receiveShadow = true; building.add(shop);
+  const signTex = canvasTex(512, 96, (x) => { x.fillStyle = '#FFE800'; x.fillRect(0, 0, 512, 96); x.fillStyle = '#111'; x.font = '800 58px "Bricolage Grotesque", "Arial Black", sans-serif'; x.textAlign = 'center'; x.fillText('MIND INC.', 256, 70); });
+  const sign = box(1.6, 0.26, 0.08, -0.8, FH * 0.8, 0.02, new THREE.MeshLambertMaterial({ map: signTex }));   // over the door, under the cornice
+  sign.material.map = signTex;
+  box(W + 0.3, 0.14, 0.3, -W / 2 - 0.15, FH - 0.07, -0.05, STONE_DARK);   // the shop's cornice
+  for (const sx of [-W / 2 + 0.1, W / 2 - 0.4]) box(0.3, 0.42, 0.3, sx, 0, 0.02, 0xA77B5A);   // planters
+  // member floors
+  for (let lv = 1; lv <= N; lv++) {
+    const y = lv * FH, k = N - lv;   // the first name lives at the top
+    const ink = INKS[k % INKS.length], r = rand(k * 977 + 13);
+    // the room behind the facade
+    const g = new THREE.Group(); g.position.set(-W / 2, y, -DP); building.add(g);
+    const wallMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(W, FH - SLAB), wallMat); back.position.set(W / 2, (FH - SLAB) / 2, 0.02); back.receiveShadow = true; g.add(back);
+    box(W, 0.02, DP, 0, 0, 0, lighten(ink, 0.8), g);   // floor
     const shade = new THREE.MeshBasicMaterial({ color: 0xFFF6C8 });
     PROPS[(k + (r() * 2 | 0)) % PROPS.length](g, r, ink);
-    if (r() > 0.4) plant(g, RW - 0.45, 0.3); else lamp(g, RW - 0.4, 0.3, shade);
-    // the window in the side wall
-    rooms.push({ k, name: names[k], ink, wallMat, back, group: g, y, on: 0, goal: 0.35, tex: null });
+    if (r() > 0.4) plant(g, W - 0.55, 0.3); else lamp(g, W - 0.5, 0.3, shade);
+    // the facade in front of it, and the stone sides
+    const fm = greaseMaterial();
+    const front = new THREE.Mesh(new THREE.PlaneGeometry(W, FH), fm); front.position.set(0, y + FH / 2, 0); front.receiveShadow = true; building.add(front);
+    const side = new THREE.Mesh(new THREE.PlaneGeometry(DP, FH), new THREE.MeshLambertMaterial({ map: sideTex[lv % 3] }));
+    side.rotation.y = Math.PI / 2; side.position.set(W / 2, y + FH / 2, -DP / 2); side.receiveShadow = true; building.add(side);
+    const sideL = side.clone(); sideL.rotation.y = -Math.PI / 2; sideL.position.x = -W / 2; building.add(sideL);
+    // relief: a cornice along the floor line and a sill under every window, front and side
+    box(W + 0.16, 0.09, 0.16, -W / 2 - 0.08, y - 0.045, -0.02, STONE_DARK);
+    box(0.16, 0.09, DP + 0.08, W / 2 - 0.02, y - 0.045, -DP, STONE_DARK);
+    for (const f of WIN) box(WW * W + 0.14, 0.05, 0.12, -W / 2 + f * W - 0.07, y + FH * 0.2 - 0.07, 0, STONE_DARK);
+    for (const f of [0.18, 0.58]) box(0.12, 0.05, 0.26 * DP + 0.14, W / 2, y + FH * 0.2 - 0.07, -DP + f * DP - 0.07, STONE_DARK);
+    // the interior's ceiling (dark, so the room reads as a box)
+    box(W, 0.02, DP, -W / 2, y + FH - SLAB, -DP, 0x6E6252);
+    const rm = { k, name: names[k], ink, wallMat, front, mat: fm, on: 0, goal: 0, pt: new THREE.Vector2(0.5, 0.5), ptGoal: new THREE.Vector2(0.5, 0.5) };
+    front.userData.room = rm; rooms.push(rm); facades.push(front);
   }
-  // outside walls: the left side (blue, with windows) and the right
-  for (const [x, c] of [[X0 - WALL, 0x7FA3CB], [XS + SW, 0x7FA3CB]]) box(WALL, top, D + 0.1, x, -SLAB, -D, c);
-  for (let lv = 1; lv <= N; lv++) box(0.02, 0.5, 0.5, X0 - WALL - 0.02, lv * FH + 0.35, -D * 0.55, PAPER);
-  // the roof: parapet, a water tank, an antenna with a blinking light and the Junki sign
-  const roofY = top;
-  box(RW + SW + WALL * 2, SLAB, D + 0.1, X0 - WALL, roofY - SLAB, -D, 0xB8574A);
-  box(RW + SW + WALL * 2, 0.22, 0.08, X0 - WALL, roofY, -0.02, 0xE9E2D3);
-  box(0.6, 0.55, 0.6, XS + 0.2, roofY, -D + 0.3, 0x9AA5B0);
-  box(0.03, 1.1, 0.03, X0 + 0.5, roofY, -D + 0.4, INK);
+  // the crown: a heavy cornice, a stepped-back top floor, a water tank, the antenna and the sign
+  box(W + 0.4, 0.22, DP + 0.4, -W / 2 - 0.2, top - 0.02, -DP - 0.2, STONE_DARK);
+  box(W - 0.8, 0.7, DP - 0.8, -W / 2 + 0.4, top + 0.2, -DP + 0.4, STONE);
+  box(W - 0.6, 0.08, DP - 0.6, -W / 2 + 0.3, top + 0.9, -DP + 0.3, STONE_DARK);
+  const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.6, 16), mat(0x8A6A4E)); tank.position.set(W / 2 - 0.9, top + 1.3, -DP + 0.8); tank.castShadow = true; building.add(tank);
+  box(0.03, 1.4, 0.03, -W / 2 + 0.7, top + 0.98, -DP + 0.7, INK);
   const blink = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 0xFF48B0 }));
-  blink.position.set(X0 + 0.515, roofY + 1.14, -D + 0.415); building.add(blink);
+  blink.position.set(-W / 2 + 0.715, top + 2.42, -DP + 0.715); building.add(blink);
   const logo = new THREE.TextureLoader().load('img/junki-logo.png', t => { t.colorSpace = THREE.SRGBColorSpace; dirty = true; });
-  box(0.05, 0.75, 0.05, X0 + 1.1, roofY, -D + 0.5, INK); box(0.05, 0.75, 0.05, X0 + 2.5, roofY, -D + 0.5, INK);
-  const board = box(1.9, 0.75, 0.06, X0 + 0.85, roofY + 0.7, -D + 0.45, new THREE.MeshBasicMaterial({ color: 0xFFE800 }));
-  const logoPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.62), new THREE.MeshBasicMaterial({ map: logo, transparent: true }));
-  logoPlane.position.set(0, 0, 0.032); board.add(logoPlane);
-  // the pavement
-  box(RW + SW + 2.4, 0.12, D + 1.4, X0 - 1.2, -SLAB - 0.12, -D - 0.2, 0xD9D2C4);
+  for (const lx of [-0.8, 0.8]) box(0.05, 0.6, 0.05, lx, top + 0.98, -0.9, INK);
+  const board = box(2.1, 0.85, 0.08, -1.05, top + 1.45, -0.95, new THREE.MeshLambertMaterial({ color: 0xFFE800 }));
+  const logoPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.7), new THREE.MeshBasicMaterial({ map: logo, transparent: true }));
+  logoPlane.position.set(0, 0, 0.042); board.add(logoPlane);
+  // the pavement (catches the tower's shadow)
+  const pave = box(W + 6, 0.12, DP + 3, -W / 2 - 3, -0.12, -DP - 1.5, 0xD9D2C4); pave.castShadow = false;
 
   // names on the back walls once the display font is in
   (document.fonts?.ready || Promise.resolve()).then(() => {
-    for (const rm of rooms) { rm.tex = wallTexture(rm.name, rm.ink, rm.k + 1); rm.wallMat.map = rm.tex; rm.wallMat.needsUpdate = true; }
+    for (const rm of rooms) { rm.wallMat.map = wallTexture(rm.name, rm.ink, rm.k + 1); rm.wallMat.needsUpdate = true; }
     dirty = true;
   });
 
   // ── camera: scrolling the section takes you from the roof down to the street ──
-  let W = 1, H = 1, dirty = true, visible = false, raf = 0, last = 0, prog = -1, camY = top + 0.6;
+  let Wpx = 1, Hpx = 1, dirty = true, visible = false, raf = 0, last = 0, prog = -1, camY = top + 0.8;
   function size() {
-    W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return;
-    renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); dirty = true;
+    Wpx = canvas.clientWidth; Hpx = canvas.clientHeight; if (!Wpx || !Hpx) return;
+    renderer.setSize(Wpx, Hpx, false); camera.aspect = Wpx / Hpx; camera.updateProjectionMatrix(); dirty = true;
   }
   onQualityChange(r => { renderer.setPixelRatio(r); size(); });
   function progress() {
@@ -157,54 +224,64 @@ export function createCrewTower({ section, canvas, names, pill }) {
   }
   function place() {
     const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const fitW = (RW + SW + 1.2) / camera.aspect / (2 * t), fitH = 3.3 * FH / (2 * t);
-    const dist = Math.max(fitW, fitH);
-    camera.position.set(-dist * 0.32, camY + 0.5, dist);
-    camera.lookAt(0.15, camY, -D * 0.45);
+    const dist = Math.max((W + 2.2) / camera.aspect / (2 * t), 3.4 * FH / (2 * t));
+    // a three-quarter view from the front right, so the side and its shadows show
+    camera.position.set(dist * 0.36, camY + 0.9, dist);
+    camera.lookAt(0.2, camY, -DP * 0.3);
+    // the sun's shadow box follows the floors in view
+    sun.position.set(-9, camY + 9, 12); sun.target.position.set(0, camY - 1, -DP / 2);
+    const sc = sun.shadow.camera; sc.left = -7; sc.right = 7; sc.top = 9; sc.bottom = -9; sc.near = 1; sc.far = 40; sc.updateProjectionMatrix();
   }
 
-  // ── pointing at a floor lights it ──
+  // ── grease: point at a floor ──
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
   let hover = null, lastPtr = null;
+  function setHover(rm, uv) {
+    if (rm !== hover) { if (hover) hover.goal = 0; hover = rm; if (rm) { rm.goal = 1; if (rm.on < 0.05 && uv) rm.pt.copy(uv); } dirty = true; }
+    if (rm && uv) rm.ptGoal.copy(uv);
+  }
   function pick(e) {
     lastPtr = { clientX: e.clientX, clientY: e.clientY };
     const r = canvas.getBoundingClientRect();
     ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     ray.setFromCamera(ptr, camera);
-    // the first solid thing under the pointer (walls and floors in front block the ones behind)
-    const hit = ray.intersectObject(building, true).find(h => h.object.isMesh);
-    let rm = null;
-    if (hit) for (let o = hit.object; o; o = o.parent) { rm = rooms.find(x => x.group === o); if (rm) break; }
-    if (rm !== hover) {
-      if (hover) hover.goal = 0.35;
-      hover = rm; if (rm) rm.goal = 1;
-      canvas.style.cursor = rm ? 'pointer' : '';
-      dirty = true;
-    }
+    const hit = ray.intersectObjects(facades, false)[0];
+    const rm = hit?.object.userData.room || null;
+    setHover(rm, hit?.uv);
+    canvas.style.cursor = rm ? 'pointer' : '';
     if (pill) {
       pill.textContent = rm ? rm.name : '';
       pill.classList.toggle('is-on', !!rm);
       pill.style.transform = `translate(${e.clientX - r.left + 16}px, ${e.clientY - r.top - 18}px)`;
     }
   }
-  canvas.addEventListener('pointermove', pick);
-  canvas.addEventListener('pointerdown', pick);
-  canvas.addEventListener('pointerleave', () => { lastPtr = null; if (hover) hover.goal = 0.35; hover = null; pill?.classList.remove('is-on'); dirty = true; });
+  if (!touch) {
+    canvas.addEventListener('pointermove', pick);
+    canvas.addEventListener('pointerleave', () => { lastPtr = null; setHover(null); pill?.classList.remove('is-on'); });
+  }
+  // touch: the floor in the middle of the view soaks through on its own
+  function centreFloor() {
+    ptr.set(0, 0.05); ray.setFromCamera(ptr, camera);
+    const hit = ray.intersectObjects(facades, false)[0];
+    setHover(hit?.object.userData.room || null, hit ? new THREE.Vector2(0.5, 0.5) : null);
+  }
 
   function frame(now) {
     raf = visible ? requestAnimationFrame(frame) : 0;
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     const p = progress();
     if (p !== prog) { prog = p; dirty = true; }
-    const goalY = top + 0.6 - p * (top + 0.6 - FH * 1.45);   // ends with the street floor near the bottom, over the skyline
+    const goalY = top + 0.8 - p * (top + 0.8 - FH * 1.45);
     const ny = reduce ? goalY : camY + (goalY - camY) * Math.min(1, dt * 9);
-    if (Math.abs(ny - camY) > 1e-4) { camY = ny; dirty = true; if (lastPtr) { place(); pick(lastPtr); } }
+    if (Math.abs(ny - camY) > 1e-4) { camY = ny; dirty = true; place(); if (touch) centreFloor(); else if (lastPtr) pick(lastPtr); }
     for (const rm of rooms) {
-      if (Math.abs(rm.goal - rm.on) > 0.01) { rm.on += (rm.goal - rm.on) * Math.min(1, dt * 12); dirty = true; }
-      // lit: the full colour with a pink glow; off: dimmed, like a room at night
-      const v = rm.on;
-      rm.wallMat.color.setScalar(0.55 + 0.45 * Math.min(1, v * 1.4));
-      rm.wallMat.emissive.setRGB(0.25 * Math.max(0, v - 0.5), 0.02 * Math.max(0, v - 0.5), 0.12 * Math.max(0, v - 0.5));
+      const u = rm.mat.userData.u;
+      // soaks in slowly, dries a little quicker
+      if (Math.abs(rm.goal - rm.on) > 0.002) { rm.on += (rm.goal - rm.on) * Math.min(1, dt * (rm.goal ? 2.6 : 4)); dirty = true; }
+      else if (rm.on !== rm.goal) { rm.on = rm.goal; dirty = true; }
+      if (rm.pt.distanceToSquared(rm.ptGoal) > 1e-6) { rm.pt.lerp(rm.ptGoal, Math.min(1, dt * 5)); dirty = true; }
+      u.uReveal.value = reduce ? rm.goal : rm.on; u.uPt.value.copy(rm.pt);
+      rm.wallMat.color.setScalar(0.7 + 0.3 * rm.on);
     }
     const b = !reduce && (now % 1600) < 800; if (blink.visible !== b) { blink.visible = b; dirty = true; }
     if (!dirty) return;
@@ -212,6 +289,6 @@ export function createCrewTower({ section, canvas, names, pill }) {
   }
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) { last = 0; raf = requestAnimationFrame(frame); } }, { rootMargin: '100px 0px' });
   io.observe(section);
-  addEventListener('resize', size); size();
+  addEventListener('resize', size); size(); place(); if (touch) centreFloor();
   return { refresh() { size(); dirty = true; } };
 }
