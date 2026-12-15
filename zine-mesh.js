@@ -51,7 +51,7 @@ export function createZineKit(renderer, { height = 2, thickness = 0.012, envInte
     for (const y of [-ZH / 4, ZH / 4]) {
       const s = new THREE.Mesh(stapleGeo, stapleMat); s.position.set(-ZW / 2 - ZH * 0.00075, y, FT / 2); inner.add(s);
     }
-    let insideLoaded = false, open = 0;
+    let insideLoaded = false, insideShown = 0, open = 0;
     const item = { inner, mesh, flap, front, back, loaded: false, dims: { w: ZW, h: ZH, d: ZT + 2 * FT } };
     item.setOpen = a => {
       if (a === open) return; open = a;
@@ -61,20 +61,27 @@ export function createZineKit(renderer, { height = 2, thickness = 0.012, envInte
       if (a > 0) item.loadInside();
     };
     // the inside pages: fetched ahead of time (hero.js) so the first open isn't blank
-    item.loadInside = () => { if (!insideLoaded) { insideLoaded = true; loadInside(zine, insideCover, firstPage); } };
+    item.loadInside = () => { if (!insideLoaded) { insideLoaded = true; loadInside(zine, insideCover, firstPage, () => { insideShown++; item.onInside?.(); }); } };
+    // both inside pages have a picture (the small one at least): the cover may open
+    item.insideReady = () => !zine.read?.dir || insideShown >= 2;
     firstPage.color.setScalar(0.62);
     return item;
   }
   // real scans: the inside cover is page 2, the first page under it is page 3
-  function loadInside(zine, insideCover, firstPage) {
+  function loadInside(zine, insideCover, firstPage, shown) {
     const dir = zine.read?.dir; if (!dir) return;
     const loader = new THREE.TextureLoader();
     for (const [mat, n] of [[insideCover, '02'], [firstPage, '03']]) {
-      loader.load(`${dir}/pages/${n}.jpg`, t => {
+      let full = false, first = true;
+      const put = t => {
         t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
         if (mat === insideCover) mat.color.set(0xffffff);
-        mat.map = t; mat.needsUpdate = true;
-      });
+        const old = mat.map; mat.map = t; mat.needsUpdate = true; if (old && old !== t) old.dispose();
+        if (first) { first = false; shown(); }
+      };
+      // a small copy first (quick on any connection), then the full scan over it
+      loader.load(`${dir}/preview/${n}.jpg`, t => { if (full) t.dispose(); else put(t); }, undefined, () => {});
+      loader.load(`${dir}/pages/${n}.jpg`, t => { full = true; put(t); });
     }
   }
 
