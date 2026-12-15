@@ -1063,7 +1063,8 @@ function init() {
     const warm = () => import('./crew.js').catch(() => {});
     document.querySelectorAll('[data-view="about"]').forEach(l => ['pointerenter', 'touchstart', 'focus'].forEach(t => l.addEventListener(t, warm, { once: true, passive: true })));
     const members = sec ? [...sec.querySelectorAll('#crew-names li')] : [];
-    // the card left of the tower: name, a short bio and the issues they're in (from the list's data-*)
+    // the card for the floor in focus: name, a short bio and the issues they're in (from the list's data-*).
+    // Left of the tower on wide screens; a slim one under the open flat otherwise
     const card = sec?.querySelector('.tower__card');
     // wide screens with a mouse: the About text lives in that card while you're up at the roof
     // (phones keep it above the tower). It's moved, not copied, so the page has it once.
@@ -1107,10 +1108,11 @@ function init() {
     if (sec) new IntersectionObserver(([e]) => {
       if (made || !e.isIntersecting || mode !== 'about') return; made = true;
       import('./crew.js').then(({ createCrewTower }) => createCrewTower({
-        section: sec, canvas: sec.querySelector('.tower__gl'), pill: sec.querySelector('.tower__pill'),
+        section: sec, canvas: sec.querySelector('.tower__gl'),
         names: members.map(li => li.textContent.trim()),
         onState: ({ member, atTop }) => {
           if (member !== null) showMember(member);
+          else if (!wideMq.matches) card?.classList.remove('is-on');   // narrow: the card only shows under an open flat
           else if (atTop) showAbout();
         },
       })).catch(err => console.error(err));
