@@ -2,7 +2,7 @@
 // One list, used by the home page hero and by the catalog.
 // Add, remove or edit entries here.
 //
-//   slug          used in links: catalog.html?zine=<slug>
+//   slug          the zine's address: /<slug> (e.g. /issue-05); keep it lowercase, no spaces
 //   title         shown in the hero meta block and on the catalog card
 //   issue         printed on the cover ("Nº 01")
 //   year          leave null until known (shows "—")
@@ -19,7 +19,7 @@
 //   contents      for the box set: what's inside, shown instead of contributors
 //   format        shown in the home page table; defaults to 'A5, stapled'
 //
-// Optional, used on the zine's own page (index.html?zine=<slug>):
+// Optional, used on the zine's own page (/<slug>):
 //   intro         paragraph under the hero (falls back to description)
 //   pages         number of pages, shown in the details table, e.g. 24
 //   size          page size, e.g. '148 × 210 mm' (that's the default)
