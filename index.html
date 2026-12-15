@@ -38,16 +38,17 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=100",
-        "./detail.js": "./detail.js?v=100",
-        "./covers.js": "./covers.js?v=100",
-        "./zine-mesh.js": "./zine-mesh.js?v=100",
-        "./wheel-steps.js": "./wheel-steps.js?v=100",
-        "./trail.js": "./trail.js?v=100",
-        "./gallery.js": "./gallery.js?v=100",
-        "./landing.js": "./landing.js?v=100",
-        "./perf.js": "./perf.js?v=100",
-        "./reader.js": "./reader.js?v=100"
+        "./hero.js": "./hero.js?v=103",
+        "./detail.js": "./detail.js?v=103",
+        "./covers.js": "./covers.js?v=103",
+        "./zine-mesh.js": "./zine-mesh.js?v=103",
+        "./wheel-steps.js": "./wheel-steps.js?v=103",
+        "./trail.js": "./trail.js?v=103",
+        "./gallery.js": "./gallery.js?v=103",
+        "./landing.js": "./landing.js?v=103",
+        "./perf.js": "./perf.js?v=103",
+        "./reader.js": "./reader.js?v=103",
+        "./crew.js": "./crew.js?v=103"
       }
     }
   </script>
@@ -55,16 +56,16 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=100">
-  <link rel="modulepreload" href="./covers.js?v=100">
-  <link rel="modulepreload" href="./zine-mesh.js?v=100">
-  <link rel="modulepreload" href="./perf.js?v=100">
-  <link rel="modulepreload" href="./wheel-steps.js?v=100">
-  <link rel="modulepreload" href="./detail.js?v=100">
-  <link rel="modulepreload" href="./trail.js?v=100">
-  <link rel="modulepreload" href="./landing.js?v=100">
-  <link rel="modulepreload" href="./gallery.js?v=100">
-  <link rel="modulepreload" href="./reader.js?v=100">
+  <link rel="modulepreload" href="./hero.js?v=103">
+  <link rel="modulepreload" href="./covers.js?v=103">
+  <link rel="modulepreload" href="./zine-mesh.js?v=103">
+  <link rel="modulepreload" href="./perf.js?v=103">
+  <link rel="modulepreload" href="./wheel-steps.js?v=103">
+  <link rel="modulepreload" href="./detail.js?v=103">
+  <link rel="modulepreload" href="./trail.js?v=103">
+  <link rel="modulepreload" href="./landing.js?v=103">
+  <link rel="modulepreload" href="./gallery.js?v=103">
+  <link rel="modulepreload" href="./reader.js?v=103">
   <style>
     /* the carousel's hill and circular text take the two inks of the zine in front (hero.js) */
     @property --hill-a { syntax: '<color>'; inherits: true; initial-value: #E4FF5C; }
@@ -818,7 +819,7 @@
     #about { display: none; position: relative; }
     .is-about #about { display: block; }
     /* About prints in line by line (each line gets --i from hero.js) */
-    #about.is-reveal :is(.lead, .manifesto > *, .crew .label, .crew__list li, .crew__note, .row, .credits) {
+    #about.is-reveal :is(.lead, .manifesto > *, .crew__note, .row, .credits) {
       animation: about-line .6s var(--ease-out) calc(var(--i, 0) * 28ms) both;
     }
     @keyframes about-line { from { opacity: 0; transform: translateY(26px); } }
@@ -864,15 +865,14 @@
       #about main {
         max-width: 1180px; padding-left: 40px; padding-right: 40px;
         display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: clamp(48px, 7vw, 120px);
-        grid-template-areas: "lead crew" "manifesto crew" "rows crew" "credits crew";
-        grid-template-rows: auto auto auto 1fr; align-items: start;
+        grid-template-areas: "lead note" "manifesto rows" "manifesto credits";
+        grid-template-rows: auto auto 1fr; align-items: start;
       }
       #about .lead { grid-area: lead; justify-self: start; }
       #about .manifesto { grid-area: manifesto; }
-      #about .crew { grid-area: crew; margin-bottom: 0; }
+      #about .crew__note { grid-area: note; margin-top: 0; }
       #about .rows { grid-area: rows; }
       #about .credits { grid-area: credits; }
-      #about .building { width: min(100%, 540px); }
     }
     #about .lead { font-size: clamp(18px, 1.6vw, 24px); line-height: 1.35; letter-spacing: -0.03em; margin-bottom: 36px; }
     /* the Mind Inc. manifesto: a statement, one thought per line */
@@ -882,46 +882,6 @@
     #about .manifesto p:not(.manifesto__head) { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; letter-spacing: -0.01em; max-width: 34em; }
     #about .manifesto p + p:not(.manifesto__head) { margin-top: .5em; }
     #about .manifesto__end { font-weight: 700; color: var(--pink); }
-    #about .crew { margin-bottom: 36px; }
-    #about .crew .label { display: block; margin-bottom: 10px; }
-    /* the crew lives in a building: one window each, lit pink when you hover it (placeholder
-       figures until the real drawings are in) */
-    #about .building { width: min(100%, 500px); margin: 46px 0 0; }
-    /* names on the outer windows hang inwards, so long ones stay on the screen */
-    #about .room:nth-child(4n+1) .room__name { left: 0; transform: translate(0, 4px); }
-    #about .room:nth-child(4n) .room__name { left: auto; right: 0; transform: translate(0, 4px); }
-    #about .room:nth-child(4n+1):is(:hover, :focus-visible, .is-on) .room__name,
-    #about .room:nth-child(4n):is(:hover, :focus-visible, .is-on) .room__name { transform: translate(0, 0); }
-    #about .building__roof { height: 26px; margin: 0 10%; border: 2px solid var(--ink); border-bottom: 0; background: var(--paper); position: relative; }
-    #about .building__roof::before { content: ''; position: absolute; left: 22%; bottom: 100%; width: 2px; height: 30px; background: var(--ink); }
-    #about .building__roof::after { content: ''; position: absolute; left: calc(22% - 3px); bottom: calc(100% + 30px); width: 8px; height: 8px; border-radius: 50%; background: var(--pink); animation: antenna 1.6s steps(1) infinite; }
-    @keyframes antenna { 50% { opacity: .15; } }
-    #about .crew__list {
-      list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
-      padding: 14px; border: 2px solid var(--ink); background: var(--paper);
-    }
-    #about .room {
-      position: relative; aspect-ratio: 5 / 4; background: var(--blue); color: #0A5A93;
-      border: 2px solid var(--ink); box-shadow: inset 0 0 0 3px var(--paper); cursor: pointer; outline: none;
-      display: flex; align-items: flex-end; justify-content: center;
-      transition: background-color .12s steps(2), color .12s steps(2);
-    }
-    #about .room::before { content: ''; position: absolute; left: 50%; top: 3px; bottom: 3px; width: 2px; margin-left: -1px; background: var(--paper); opacity: .5; }
-    #about .room__guy { position: relative; height: 72%; width: auto; fill: currentColor; margin-bottom: 3px; }
-    #about .room__name {
-      position: absolute; left: 50%; bottom: calc(100% + 6px); z-index: 2; transform: translate(-50%, 4px);
-      background: var(--ink); color: var(--paper); white-space: nowrap; pointer-events: none;
-      font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em;
-      font-size: 14px; padding: 5px 10px; border-radius: 999px; opacity: 0;
-      transition: opacity .15s, transform .2s var(--ease-out);
-    }
-    #about .room:is(:hover, :focus-visible, .is-on) { background: var(--pink); color: var(--ink); z-index: 3; }
-    #about .room:is(:hover, :focus-visible, .is-on) .room__name { opacity: 1; transform: translate(-50%, 0); }
-    #about .building__ground { position: relative; height: 58px; border: 2px solid var(--ink); border-top: 0; background: var(--paper); }
-    #about .building__door { position: absolute; left: 50%; bottom: 0; width: 34px; height: 44px; margin-left: -17px; border: 2px solid var(--ink); border-bottom: 0; background: var(--pink); }
-    #about .building__sign { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-family: var(--label); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; }
-    #about .building__hint { margin-top: 10px; font-family: var(--label); font-size: var(--fs-label); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
-    @media (hover: none) { #about .building__hint { font-size: 0; } #about .building__hint::after { content: 'Tap the windows to meet the crew'; font-size: var(--fs-label); } }
     #about .crew__note { margin-top: 12px; font-size: clamp(15px, 1.2vw, 18px); color: rgba(17,17,17,.7); }
     #about .row {
       display: flex; justify-content: space-between; gap: 24px; padding: 10px 0;
@@ -933,6 +893,21 @@
     #about a.value { text-decoration: none; }
     #about .credits { margin-top: 14px; font-size: 12px; color: rgba(17,17,17,.55); }
     #about .credits a { color: inherit; }
+    /* the crew's building in 3D: the view stays put while the page scrolls you down its floors */
+    #about .tower { position: relative; z-index: 1; height: calc(100svh + 16 * 26svh); }
+    #about .tower__stick { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+    #about .tower__gl { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+    #about .tower__label { position: absolute; left: 50%; top: clamp(76px, 11vh, 110px); transform: translateX(-50%); z-index: 1; }
+    #about .tower__hint { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; color: var(--muted); }
+    #about .tower__hint, #about .tower__label { font-family: var(--label); font-size: var(--fs-label); letter-spacing: .2em; text-transform: uppercase; }
+    #about .tower__pill {
+      position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; white-space: nowrap;
+      background: var(--ink); color: var(--paper); padding: 6px 12px; border-radius: 999px;
+      font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 15px; letter-spacing: -0.01em;
+      opacity: 0; transition: opacity .15s;
+    }
+    #about .tower__pill.is-on { opacity: 1; }
+    @media (hover: none) { #about .tower__pill { display: none; } }
     /* the night skyline closes the page: its ground is the paper colour, so the city rises out of it */
     #about .about-sky { position: relative; z-index: 1; margin-top: clamp(8px, 4vw, 48px); line-height: 0; }
     /* hover: the windows around the pointer switch their lights on */
@@ -1046,42 +1021,7 @@
         <p>It is the evolution of your brain.</p>
         <p class="manifesto__end">It is very important.</p>
       </section>
-      <section class="crew" aria-labelledby="crew-title">
-        <h2 class="label" id="crew-title">Collaborators</h2>
-        <!-- Jonas first: he started Junki. -->
-        <div class="building">
-          <div class="building__roof" aria-hidden="true"></div>
-          <!-- one room per member: a placeholder figure until the real drawings are in -->
-          <ul class="crew__list">
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-1"/></svg><span class="room__name">Jonas Kleis</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-2"/></svg><span class="room__name">Mads Antkowiak</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-3"/></svg><span class="room__name">Elive</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-4"/></svg><span class="room__name">EnterTheRealAbyss</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-1"/></svg><span class="room__name">Damien</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-2"/></svg><span class="room__name">Sylle</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-3"/></svg><span class="room__name">Ulle</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-4"/></svg><span class="room__name">Teis Kragh</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-1"/></svg><span class="room__name">Asier Morais</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-2"/></svg><span class="room__name">Thit Bitsch</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-3"/></svg><span class="room__name">Henrik Kublick</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-4"/></svg><span class="room__name">MailBoxPlant</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-1"/></svg><span class="room__name">Steve</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-2"/></svg><span class="room__name">Lava Blok</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-3"/></svg><span class="room__name">August Dyre</span></li>
-            <li class="room" tabindex="0"><svg class="room__guy" viewBox="0 0 40 48" aria-hidden="true"><use href="#guy-4"/></svg><span class="room__name">Sala</span></li>
-          </ul>
-          <div class="building__ground" aria-hidden="true"><span class="building__sign">Mind Inc.</span><span class="building__door"></span></div>
-        </div>
-        <p class="building__hint" aria-hidden="true">Hover the windows to meet the crew</p>
-        <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-          <!-- placeholder people (40 × 48, feet on the floor): standing, at a desk, waving, leaning -->
-          <symbol id="guy-1" viewBox="0 0 40 48"><circle cx="20" cy="11" r="6"/><rect x="13" y="19" width="14" height="17" rx="5"/><rect x="14.5" y="33" width="4.5" height="15" rx="2"/><rect x="21" y="33" width="4.5" height="15" rx="2"/></symbol>
-          <symbol id="guy-2" viewBox="0 0 40 48"><circle cx="14" cy="17" r="5.5"/><rect x="8" y="24" width="12" height="13" rx="4.5"/><path d="M17 27h12v3H17z"/><rect x="22" y="33" width="16" height="3"/><rect x="34" y="36" width="2.5" height="12"/><rect x="9" y="36" width="10" height="4" rx="2"/><rect x="15" y="38" width="4" height="10" rx="2"/><rect x="3" y="40" width="2.5" height="8"/></symbol>
-          <symbol id="guy-3" viewBox="0 0 40 48"><circle cx="18" cy="11" r="6"/><rect x="11" y="19" width="14" height="17" rx="5"/><path d="M22 22l9-12 3 2-9 12z"/><rect x="12.5" y="33" width="4.5" height="15" rx="2"/><rect x="19" y="33" width="4.5" height="15" rx="2"/></symbol>
-          <symbol id="guy-4" viewBox="0 0 40 48"><circle cx="24" cy="12" r="6"/><path d="M15 21q4-3 9-1l4 2-6 15h-9z"/><rect x="15" y="34" width="4.5" height="14" rx="2"/><rect x="21" y="34" width="4.5" height="14" rx="2"/><path d="M28 22l8 6-2 2-8-5z"/><rect x="35" y="25" width="5" height="1.5"/></symbol>
-        </svg>
-        <p class="crew__note">Based in Copenhagen, made by a crew of several nationalities.</p>
-      </section>
+      <p class="crew__note">Based in Copenhagen, made by a crew of several nationalities.</p>
       <div class="rows">
         <div class="row"><span class="label"><i class="px" style="--px:url(img/icons/pixel/email-envelope-close.svg)" aria-hidden="true"></i>Contact</span><a class="value" href="mailto:junkimagazine@comic.com">junkimagazine@comic.com</a></div>
         <div class="row"><span class="label"><i class="px" style="--px:url(img/icons/pixel/logo-social-media-instagram.svg)" aria-hidden="true"></i>Instagram</span><a class="value" href="https://www.instagram.com/junkimag/" target="_blank" rel="noopener">@junkimag ↗</a></div>
@@ -1089,6 +1029,34 @@
       </div>
       <p class="credits">Icons: <a href="https://www.streamlinehq.com/icons/pixel" target="_blank" rel="noopener">Pixel by Streamline</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p>
     </main>
+    <!-- the crew's building: one floor each (the first name lives at the top); crew.js draws it in 3D.
+         The list is what search engines and screen readers get. -->
+    <section class="tower" id="tower" aria-labelledby="crew-title">
+      <div class="tower__stick">
+        <h2 class="label tower__label" id="crew-title">Collaborators</h2>
+        <canvas class="tower__gl" aria-hidden="true"></canvas>
+        <div class="tower__pill" aria-hidden="true"></div>
+        <p class="tower__hint" aria-hidden="true">Scroll down through the building</p>
+      </div>
+      <ul class="sr-only" id="crew-names">
+        <li>Jonas Kleis</li>
+        <li>Mads Antkowiak</li>
+        <li>Elive</li>
+        <li>EnterTheRealAbyss</li>
+        <li>Damien</li>
+        <li>Sylle</li>
+        <li>Ulle</li>
+        <li>Teis Kragh</li>
+        <li>Asier Morais</li>
+        <li>Thit Bitsch</li>
+        <li>Henrik Kublick</li>
+        <li>MailBoxPlant</li>
+        <li>Steve</li>
+        <li>Lava Blok</li>
+        <li>August Dyre</li>
+        <li>Sala</li>
+      </ul>
+    </section>
     <!-- the old Junki skyline, in riso blue with the windows lit pink -->
     <div class="about-sky" aria-hidden="true"><img src="img/about/skyline.webp" srcset="img/about/skyline-1000.webp 1000w, img/about/skyline.webp 2000w" sizes="100vw" width="2000" height="770" alt="" loading="lazy" decoding="async"><img class="about-sky__lights" src="img/about/skyline-lights.webp" srcset="img/about/skyline-lights-1000.webp 1000w, img/about/skyline-lights.webp 2000w" sizes="100vw" width="2000" height="770" alt="" loading="lazy" decoding="async"></div>
   </section>
@@ -1153,17 +1121,11 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=100"></script>
+  <script src="zines.js?v=103"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=100"></script>
+  <script src="order.js?v=103"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
-    // About's building: tap a window to light it (one at a time); hover does it with a mouse
-    document.addEventListener('click', function (e) {
-      var room = e.target.closest && e.target.closest('#about .room');
-      document.querySelectorAll('#about .room.is-on').forEach(function (r) { if (r !== room) r.classList.remove('is-on'); });
-      if (room) room.classList.toggle('is-on');
-    });
     // About's skyline: the lights follow the pointer
     (function () {
       var sky = document.querySelector('#about .about-sky'); if (!sky) return;
@@ -1181,6 +1143,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=100"></script>
+  <script type="module" src="hero.js?v=103"></script>
 </body>
 </html>
