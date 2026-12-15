@@ -7,6 +7,7 @@
 // our own implementation, tuned for a paper background instead of black.
 
 import * as THREE from 'three';
+import { pixelRatio, onQualityChange } from './perf.js';
 
 const CONFIG = {
   cardHeight: 0.62,      // × gallery height
@@ -124,7 +125,8 @@ export function createGallery({ root, showPill, onLightbox, onMeasure }) {
   try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); }
   catch (e) { renderer = null; }
   if (renderer) {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setPixelRatio(pixelRatio());
+    onQualityChange(r => { renderer.setPixelRatio(r); measure(); wake(); });
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
   }

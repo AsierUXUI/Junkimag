@@ -14,6 +14,7 @@ import { createWheelStepper } from './wheel-steps.js';
 import { createDetailView } from './detail.js';
 import { createTrail } from './trail.js';
 import { createLanding } from './landing.js';
+import { pixelRatio, onQualityChange, sample as sampleFrame, hold as holdQuality } from './perf.js';
 
 // Every tunable value lives here. Add ?debug to the URL for a live panel.
 const CONFIG = {
@@ -132,7 +133,8 @@ function startFallback() {
 }
 
 function init() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(pixelRatio());
+  onQualityChange(r => { renderer.setPixelRatio(r); renderer.setSize(hero.clientWidth, hero.clientHeight, false); dirty = true; });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = CONFIG.exposure;
@@ -246,6 +248,7 @@ function init() {
   // ── Frame ──────────────────────────────────────────────────────────
   function frame(now) {
     requestAnimationFrame(frame);
+    sampleFrame(now);
     let dt = (now - lastT) / 1000; lastT = now;
     dt = Math.min(dt, MAX_DT);
     clock += dt;
@@ -978,6 +981,7 @@ function init() {
   }
 
   function switchView(view, { push = true } = {}) {
+    holdQuality(1200);   // switching views is a one-off heavy moment
     if (view === 'zines') {
       if (mode === 'home') return;
       if (mode === 'detail') { closeDetail({ push }); return; }
