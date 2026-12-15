@@ -2,9 +2,10 @@
 // A stone tower of flats, one floor per member (the first name on the list lives at the
 // top): cornices and window sills casting the sun's shadows, a shopfront with the
 // Mind Inc. door at street level, a stepped crown with the Junki sign on top.
-// Pointing at a floor greases its facade like oil on paper: the stone soaks through
-// translucent from the pointer outwards and you see the room behind, with their name
-// on the back wall. On touch screens there's no pointing: every flat stays open, you just scroll.
+// Scrolling picks the floor: the one in focus greases its facade like oil on paper, the
+// stone soaks through clear from the middle outwards and you see the room behind, and
+// their card shows (left of the tower on wide screens, just under the flat otherwise).
+// The pointer is kept free for the things inside the rooms (clickable later).
 // Scrolling the page takes you down the tower, roof to street; once you're past the roof
 // night falls, the windows glow and the light comes from inside the rooms, and it's
 // day again by the time you reach the street.
@@ -52,7 +53,7 @@ const FIGURES = [
   { name: /^asier/i, face: 'img/crew/asier-stamp.webp' },
 ];
 
-export function createCrewTower({ section, canvas, names, pill, onState }) {
+export function createCrewTower({ section, canvas, names, onState }) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch = matchMedia('(hover: none)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -214,6 +215,12 @@ void main() {`)
   sign.material.map = signTex;
   box(W + 0.3, 0.14, 0.3, -W / 2 - 0.15, FH - 0.07, -0.05, STONE_DARK);   // the shop's cornice
   for (const sx of [-W / 2 + 0.1, W / 2 - 0.4]) box(0.3, 0.42, 0.3, sx, 0, 0.02, 0xA77B5A);   // planters
+  // the shop's sides: plain brick, so the corner reads as solid down to the street
+  { const t = canvasTex(640, Math.round(640 * FH / DP), (x, w, h) => stone(x, w, h));
+    const sd = new THREE.Mesh(new THREE.PlaneGeometry(DP, FH), new THREE.MeshLambertMaterial({ map: t }));
+    sd.rotation.y = Math.PI / 2; sd.position.set(W / 2, FH / 2, -DP / 2); sd.receiveShadow = true; building.add(sd);
+    const sl = sd.clone(); sl.rotation.y = -Math.PI / 2; sl.position.x = -W / 2; building.add(sl);
+    box(0.3, 0.14, DP + 0.1, W / 2 - 0.15, FH - 0.07, -DP - 0.05, STONE_DARK); }   // the cornice round the corner
   // member floors
   for (let lv = 1; lv <= N; lv++) {
     const y = lv * FH, k = N - lv;   // the first name lives at the top
@@ -344,34 +351,32 @@ void main() {`)
     const sc = sun.shadow.camera; sc.left = -7; sc.right = 7; sc.top = 9; sc.bottom = -9; sc.near = 1; sc.far = 40; sc.updateProjectionMatrix();
   }
 
-  // ── grease: point at a floor ──
-  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-  let hover = null, lastPtr = null;
-  function setHover(rm, uv) {
-    if (rm !== hover) { if (hover) hover.goal = 0; hover = rm; report(); if (rm) { rm.goal = 1; if (rm.on < 0.05 && uv) rm.pt.copy(uv); } dirty = true; }
-    if (rm && uv) rm.ptGoal.copy(uv);
+  // ── grease: the floor in focus opens as you scroll ──
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), facadePlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hitP = new THREE.Vector3();
+  let hover = null;
+  function setHover(rm) {
+    if (rm === hover) return;
+    if (hover) hover.goal = 0;
+    hover = rm; if (rm) rm.goal = 1;
+    report(); dirty = true;
   }
-  function pick(e) {
-    lastPtr = { clientX: e.clientX, clientY: e.clientY };
-    const r = canvas.getBoundingClientRect();
-    ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
-    ray.setFromCamera(ptr, camera);
-    const hit = ray.intersectObjects(facades, false)[0];
-    const rm = hit?.object.userData.room || null;
-    setHover(rm, hit?.uv);
-    canvas.style.cursor = rm ? 'pointer' : '';
-    if (pill) {
-      pill.textContent = rm ? rm.name : '';
-      pill.classList.toggle('is-on', !!rm && !wide);
-      pill.style.transform = `translate(${e.clientX - r.left + 16}px, ${e.clientY - r.top - 18}px)`;
-    }
+  // which floor sits at the focus point: the middle of the tower on wide screens, higher up
+  // on narrow ones so the card has room underneath
+  function focusFloor() {
+    if (atTop) return setHover(null);   // up at the roof: nothing open, the About card shows
+    ptr.set(wide ? 0.3 : 0, wide ? 0.05 : 0.3); ray.setFromCamera(ptr, camera);
+    if (!ray.ray.intersectPlane(facadePlane, hitP)) return;
+    const k = hover && Math.abs(hitP.y - (hover.y + FH / 2)) < FH * 0.6 ? hover : rooms.find(rm => hitP.y >= rm.y && hitP.y < rm.y + FH);   // a little hysteresis
+    setHover(k || null);
   }
-  if (!touch) {
-    canvas.addEventListener('pointermove', pick);
-    canvas.addEventListener('pointerleave', () => { lastPtr = null; setHover(null); pill?.classList.remove('is-on'); });
+  // where the open flat's floor line is on screen, for the card under it (CSS var --room-bottom)
+  const v3 = new THREE.Vector3(); let cardY = '';
+  function placeCard() {
+    if (!hover || wide) return;
+    v3.set(0, hover.y - 0.05, 0.1).project(camera);
+    const px = ((1 - v3.y) / 2 * Hpx).toFixed(0) + 'px';
+    if (px !== cardY) { cardY = px; section.style.setProperty('--room-bottom', px); }
   }
-  // touch: no pointing, so every flat is open all the time and you just scroll past them
-  if (touch) for (const rm of rooms) { rm.goal = rm.on = 1; rm.pt.set(0.5, 0.5); rm.ptGoal.set(0.5, 0.5); }
 
   function frame(now) {
     raf = visible ? requestAnimationFrame(frame) : 0;
@@ -383,14 +388,15 @@ void main() {`)
     setNight(0.8 + 0.2 * ss(0.0, 0.1, p));   // dusk at the roof, night all the way down
     const goalY = top + 0.8 - p * (top + 0.8 - FH * 1.45);
     const ny = reduce ? goalY : camY + (goalY - camY) * Math.min(1, dt * 9);
-    if (Math.abs(ny - camY) > 1e-4) { camY = ny; dirty = true; place(); if (!touch && lastPtr) pick(lastPtr); }
+    if (Math.abs(ny - camY) > 1e-4) { camY = ny; dirty = true; place(); }
+    focusFloor(); placeCard();
     for (const rm of rooms) {
       const u = rm.mat.userData.u;
       // soaks in slowly, dries a little quicker
       if (Math.abs(rm.goal - rm.on) > 0.002) { rm.on += (rm.goal - rm.on) * Math.min(1, dt * (rm.goal ? 2.6 : 4)); dirty = true; }
       else if (rm.on !== rm.goal) { rm.on = rm.goal; dirty = true; }
       if (rm.pt.distanceToSquared(rm.ptGoal) > 1e-6) { rm.pt.lerp(rm.ptGoal, Math.min(1, dt * 5)); dirty = true; }
-      u.uReveal.value = (reduce ? rm.goal : rm.on) * (touch ? 1.3 : 1);   u.uPt.value.copy(rm.pt);   // touch ×1.3: the whole facade clear
+      u.uReveal.value = (reduce ? rm.goal : rm.on) * 1.3;   // 1.3: soaks right out to the corners   u.uPt.value.copy(rm.pt);
       rm.wallMat.color.setScalar(0.7 + 0.3 * rm.on);
       rm.wallMat.emissiveIntensity = rm.sideMat.emissiveIntensity = Math.max(Math.max(0, dark) * 0.4 * rm.glow, rm.on * 0.45);
     }
@@ -402,6 +408,6 @@ void main() {`)
   }
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) document.documentElement.classList.remove('tower-night'); if (visible && !raf) { last = 0; raf = requestAnimationFrame(frame); } }, { rootMargin: '100px 0px' });
   io.observe(section);
-  addEventListener('resize', size); size(); place(); report();
+  addEventListener('resize', size); size(); place(); focusFloor(); report();
   return { refresh() { size(); dirty = true; } };
 }
