@@ -6,7 +6,8 @@
 // translucent from the pointer outwards and you see the room behind, with their name
 // on the back wall. On touch screens the floor in the middle of the view does it.
 // Scrolling the page takes you down the tower, roof to street.
-// Placeholder people and furniture for now: each floor's real drawing goes in later.
+// Placeholder people and furniture for now; members with their own drawing get it instead
+// (FIGURES below), and the smoking guy from the old site sits on the roof.
 import * as THREE from 'three';
 import { pixelRatio, onQualityChange } from './perf.js';
 
@@ -15,6 +16,13 @@ const INKS = ['#FF48B0', '#0078BF', '#FFE800', '#00A95C', '#FF6C2F', '#765BA7'];
 const W = 4.2, DP = 2.6, FH = 1.3, SLAB = 0.12;   // tower width, depth, floor height, slab
 const RW = W;   // (the back-wall texture is sized from the room width)
 const STONE = '#E4D6BF', STONE_DARK = 0xCDBB9E, GLASS = '#1F4E79';
+const FACING = Math.atan2(0.36, 1);   // turns a flat cut-out towards the camera's 3/4 view
+// members' own drawings, matched by the start of their name:
+// cutout = a paper cut-out standing in the flat; face = a picture on the placeholder's head
+const FIGURES = [
+  { name: /^jonas/i, cutout: 'img/crew/jonas.png', h: 1.0, aspect: 527 / 700 },
+  { name: /^asier/i, face: 'img/crew/asier-stamp.png' },
+];
 
 export function createCrewTower({ section, canvas, names, pill }) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -124,12 +132,27 @@ void main() {`)
 
   // ── placeholder people and furniture ──
   const rand = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const loadTex = src => { const t = new THREE.TextureLoader().load(src, () => { dirty = true; }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  // a flat drawing standing on its bottom edge, turned to the camera; its shadow follows the outline
+  function cutout(src, h, aspect, frames = 1) {
+    const map = loadTex(src); if (frames > 1) map.repeat.set(1 / frames, 1);
+    const geo = new THREE.PlaneGeometry(h * aspect, h); geo.translate(0, h / 2, 0);
+    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide }));
+    m.rotation.y = FACING; m.castShadow = true; return m;
+  }
+  let figure = null;   // the drawing for the floor being built, if its member has one
   function person(g, x, z, shirt, r, sitting) {
+    if (figure?.cutout) { const c = cutout(figure.cutout, figure.h, figure.aspect); c.position.set(Math.max(x, 2.4), 0, z); g.add(c); return c; }
     const p = new THREE.Group();
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, sitting ? 0.2 : 0.34, 4, 10), mat(shirt));
     body.position.y = sitting ? 0.42 : 0.42; p.add(body);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), mat(0xE9C9A6)); head.position.y = sitting ? 0.74 : 0.86; p.add(head);
     const hair = new THREE.Mesh(new THREE.SphereGeometry(0.125, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(INK)); hair.position.copy(head.position); hair.position.y += 0.02; p.add(hair);
+    if (figure?.face) {   // a postage stamp for a face, always turned to the camera
+      head.visible = hair.visible = false;
+      const stamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: loadTex(figure.face), alphaTest: 0.5 }));
+      stamp.scale.setScalar(0.44); stamp.position.y = head.position.y + 0.08; p.add(stamp);
+    }
     if (!sitting) for (const s of [-1, 1]) { const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.22, 3, 6), mat(INK)); leg.position.set(s * 0.06, 0.13, 0); p.add(leg); }
     p.position.set(Math.max(x, 1.75), 0, z); p.traverse(o => { if (o.isMesh) o.castShadow = true; }); p.rotation.y = (r() - 0.5) * 1.2; g.add(p); return p;
   }
@@ -171,7 +194,9 @@ void main() {`)
     const back = new THREE.Mesh(new THREE.PlaneGeometry(W, FH - SLAB), wallMat); back.position.set(W / 2, (FH - SLAB) / 2, 0.02); back.receiveShadow = true; g.add(back);
     box(W, 0.02, DP, 0, 0, 0, lighten(ink, 0.8), g);   // floor
     const shade = new THREE.MeshBasicMaterial({ color: 0xFFF6C8 });
+    figure = FIGURES.find(f => f.name.test(names[k].trim())) || null;
     PROPS[(k + (r() * 2 | 0)) % PROPS.length](g, r, ink);
+    figure = null;
     if (r() > 0.4) plant(g, W - 0.55, 0.3); else lamp(g, W - 0.5, 0.3, shade);
     // the facade in front of it, and the stone sides
     const fm = greaseMaterial();
@@ -202,6 +227,11 @@ void main() {`)
   const board = box(2.1, 0.85, 0.08, -1.05, top + 1.45, -0.95, new THREE.MeshLambertMaterial({ color: 0xFFE800 }));
   const logoPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.7), new THREE.MeshBasicMaterial({ map: logo, transparent: true }));
   logoPlane.position.set(0, 0, 0.042); board.add(logoPlane);
+  // the smoking guy from the old site, sitting on the front cornice right of the sign (6 frames)
+  const SMOKE_FRAMES = 6;
+  const smoker = cutout('img/crew/smoker.png', 0.8, 324 / 328, SMOKE_FRAMES);
+  smoker.position.set(1.5, top + 0.2, -0.2); building.add(smoker);
+  let smokeFrame = 0;
   // the pavement (catches the tower's shadow)
   const pave = box(W + 6, 0.12, DP + 3, -W / 2 - 3, -0.12, -DP - 1.5, 0xD9D2C4); pave.castShadow = false;
 
@@ -284,6 +314,8 @@ void main() {`)
       rm.wallMat.color.setScalar(0.7 + 0.3 * rm.on);
     }
     const b = !reduce && (now % 1600) < 800; if (blink.visible !== b) { blink.visible = b; dirty = true; }
+    const sf = reduce ? 0 : Math.floor(now / 600) % SMOKE_FRAMES;
+    if (sf !== smokeFrame) { smokeFrame = sf; smoker.material.map.offset.x = sf / SMOKE_FRAMES; dirty = true; }
     if (!dirty) return;
     place(); renderer.render(scene, camera); dirty = false;
   }
