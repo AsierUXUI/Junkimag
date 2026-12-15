@@ -39,16 +39,16 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=96",
-        "./detail.js": "./detail.js?v=96",
-        "./covers.js": "./covers.js?v=96",
-        "./zine-mesh.js": "./zine-mesh.js?v=96",
-        "./wheel-steps.js": "./wheel-steps.js?v=96",
-        "./trail.js": "./trail.js?v=96",
-        "./gallery.js": "./gallery.js?v=96",
-        "./landing.js": "./landing.js?v=96",
-        "./perf.js": "./perf.js?v=96",
-        "./reader.js": "./reader.js?v=96"
+        "./hero.js": "./hero.js?v=97",
+        "./detail.js": "./detail.js?v=97",
+        "./covers.js": "./covers.js?v=97",
+        "./zine-mesh.js": "./zine-mesh.js?v=97",
+        "./wheel-steps.js": "./wheel-steps.js?v=97",
+        "./trail.js": "./trail.js?v=97",
+        "./gallery.js": "./gallery.js?v=97",
+        "./landing.js": "./landing.js?v=97",
+        "./perf.js": "./perf.js?v=97",
+        "./reader.js": "./reader.js?v=97"
       }
     }
   </script>
@@ -56,17 +56,22 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=96">
-  <link rel="modulepreload" href="./covers.js?v=96">
-  <link rel="modulepreload" href="./zine-mesh.js?v=96">
-  <link rel="modulepreload" href="./perf.js?v=96">
-  <link rel="modulepreload" href="./wheel-steps.js?v=96">
-  <link rel="modulepreload" href="./detail.js?v=96">
-  <link rel="modulepreload" href="./trail.js?v=96">
-  <link rel="modulepreload" href="./landing.js?v=96">
-  <link rel="modulepreload" href="./gallery.js?v=96">
-  <link rel="modulepreload" href="./reader.js?v=96">
+  <link rel="modulepreload" href="./hero.js?v=97">
+  <link rel="modulepreload" href="./covers.js?v=97">
+  <link rel="modulepreload" href="./zine-mesh.js?v=97">
+  <link rel="modulepreload" href="./perf.js?v=97">
+  <link rel="modulepreload" href="./wheel-steps.js?v=97">
+  <link rel="modulepreload" href="./detail.js?v=97">
+  <link rel="modulepreload" href="./trail.js?v=97">
+  <link rel="modulepreload" href="./landing.js?v=97">
+  <link rel="modulepreload" href="./gallery.js?v=97">
+  <link rel="modulepreload" href="./reader.js?v=97">
   <style>
+    /* the carousel's hill and circular text take the two inks of the zine in front (hero.js) */
+    @property --hill-a { syntax: '<color>'; inherits: true; initial-value: #E4FF5C; }
+    @property --hill-b { syntax: '<color>'; inherits: true; initial-value: #8EE000; }
+    @property --ring { syntax: '<color>'; inherits: true; initial-value: #FF48B0; }
+    html { transition: --hill-a .7s var(--ease-io), --hill-b .7s var(--ease-io), --ring .7s var(--ease-io); }
     :root {
       --paper: #F2F0EB;
       --ink: #111111;
@@ -161,7 +166,7 @@
     /* the hill continues as solid lime from the bottom of its shape down to the bottom of the screen
        (on wide screens the shape already reaches past the bottom, so this collapses to nothing) */
     .shape-layer__fill {
-      display: block; position: absolute; left: 50%; bottom: 0; background: #8EE000;   /* continues the lime gradient's end colour */
+      display: block; position: absolute; left: 50%; bottom: 0; background: var(--hill-b);   /* continues the hill gradient's end colour */
       overflow: hidden;
       --u: calc(77vw * 0.96 / 1030);   /* one SVG unit of the hill */
       width: calc(var(--u) * 982.8); top: calc(52% + var(--u) * 440 - 2px);
@@ -183,7 +188,7 @@
     }
     .shape-layer__badge text {
       font-family: var(--display); font-weight: 800; font-size: 82px;
-      letter-spacing: 0.01em; fill: var(--pink); text-transform: uppercase;
+      letter-spacing: 0.01em; fill: var(--ring); text-transform: uppercase;
     }
 
     /* ── UI layer ── */
@@ -823,7 +828,7 @@
     /* About ↔ the rest: the lime hill rises to fill the screen and lifts away (shape drawn by hero.js) */
     #wipe {
       position: fixed; inset: 0; z-index: 35; visibility: hidden; pointer-events: none;
-      background: linear-gradient(170deg, #E4FF5C, #8EE000 80%);
+      background: linear-gradient(170deg, var(--hill-a), var(--hill-b) 80%);
     }
     #wipe.is-on { visibility: visible; pointer-events: auto; }
     #wipe i {
@@ -966,8 +971,8 @@
         <defs>
           <!-- lime gradient for the hill behind the zines -->
           <linearGradient id="shape-lime" x1="0" y1="0" x2="0.35" y2="1">
-            <stop offset="0" stop-color="#E4FF5C"/>
-            <stop offset="1" stop-color="#8EE000"/>
+            <stop offset="0" style="stop-color: var(--hill-a)"/>
+            <stop offset="1" style="stop-color: var(--hill-b)"/>
           </linearGradient>
           <clipPath id="shape-clip"><path d="M23.6 440 A500 500 0 0 1 1006.4 440 Z"/></clipPath>
         </defs>
@@ -1114,9 +1119,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=96"></script>
+  <script src="zines.js?v=97"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=96"></script>
+  <script src="order.js?v=97"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // About's building: tap a window to light it (one at a time); hover does it with a mouse
@@ -1142,6 +1147,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=96"></script>
+  <script type="module" src="hero.js?v=97"></script>
 </body>
 </html>

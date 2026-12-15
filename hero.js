@@ -709,8 +709,22 @@ function init() {
     if (!introDone && clock - introStart < 0.9) return;
     if (Math.abs(x - target) < 0.15 && Math.abs(v) < 2.5) swapMeta(target);
   }
+  // the hill and the circular text take the zine's two inks: the lighter one fills the hill,
+  // the darker one prints the text (no inks: the house lime and pink)
+  function paintHill(index) {
+    const inks = (ZINES[index]?.inks || []).filter(Boolean);
+    const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const lum = h => rgb(h).reduce((t, c, i) => t + c * [0.299, 0.587, 0.114][i], 0);
+    let hill = '#8EE000', ring = '#FF48B0', light = '#E4FF5C';
+    if (inks.length >= 2) {
+      [ring, hill] = [...inks].sort((a, b) => lum(a) - lum(b));
+      light = '#' + rgb(hill).map(c => Math.round(c + (255 - c) * 0.45).toString(16).padStart(2, '0')).join('');
+    }
+    html.style.setProperty('--hill-a', light); html.style.setProperty('--hill-b', hill); html.style.setProperty('--ring', ring);
+  }
   function swapMeta(index) {
     swapping = true;
+    paintHill(index);
     const first = shownIndex < 0;
     const done = () => { shownIndex = index; swapping = false; announce(index); };
     if (first || reduce) { renderMeta(index, !reduce && first); done(); return; }
@@ -1176,6 +1190,7 @@ function init() {
   // Reloading a zine's page (or coming back to it in the same visit): no loading screen and no
   // fly-in. The page is there at once, with its cover as a plain picture where the 3D zine goes
   // (the browser has it from the page's own preload); the 3D zine takes over as soon as it's drawn.
+  paintHill(startIndex);
   let poster = null, revealed = false;
   function dropPoster() {
     const p = poster; if (!p) return; poster = null;

@@ -73,6 +73,7 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
     uniform vec2 uLens;     // lens centre, in "p" units (height = 1, origin centre)
     // morph into the carousel's lime hill (0 = landing, 1 = exactly the hill)
     uniform float uMorph;
+    uniform vec3 uHillA, uHillB;   // the hill's colours (they follow the zine in front)
     uniform vec4 uHill;     // the hill's SVG box in device px from the top-left: x, y, w, h
     uniform float uFill;    // 1 on phones: the hill continues as a solid block below
     uniform vec2 uPoly[32]; // the hill outline, in SVG units (1030 × 440)
@@ -179,7 +180,7 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
         vec2 uvH = vec2(sv.x / 1030.0, (sv.y + 90.0) / 1030.0);
         float aH = texture(uTex, mix(uvL, uvH, e)).a;
         float g = clamp(((sv.x / 1030.0) * 0.35 + (sv.y - 22.0) / 418.0) / 1.1225, 0.0, 1.0);
-        vec3 lime = sv.y > 440.0 ? vec3(0.557, 0.878, 0.0) : mix(vec3(0.894, 1.0, 0.361), vec3(0.557, 0.878, 0.0), g);
+        vec3 lime = sv.y > 440.0 ? uHillB : mix(uHillA, uHillB, g);
         vec3 hillCol = mix(lime, INK, aH * mix(0.78, 0.13, e));
         vec3 inCol = mix(col, hillCol, smoothstep(0.3, 0.9, uMorph));
         col = mix(PAPER, inCol, inHill);
@@ -207,7 +208,7 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
     const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const U = n => gl.getUniformLocation(prog, n);
     const u = { tex: U('uTex'), res: U('uRes'), time: U('uTime'), tile: U('uTile'), r: U('uR'), zoom: U('uZoom'), lens: U('uLens'), dpr: U('uDpr'),
-      morph: U('uMorph'), bend: U('uBend'), reach: U('uReach'), hill: U('uHill'), fill: U('uFill'), poly: U('uPoly') };
+      morph: U('uMorph'), bend: U('uBend'), reach: U('uReach'), hill: U('uHill'), fill: U('uFill'), poly: U('uPoly'), hillA: U('uHillA'), hillB: U('uHillB') };
 
     // the carousel's hill: its outline (sampled once from the SVG path) and where it sits now
     const shapeSvg = document.getElementById('shape');
@@ -293,6 +294,13 @@ export function createLanding({ root, onEnter = () => {}, onSection = () => {} }
       const hin = Math.min(1, Math.max(0, (m - 0.62) / 0.3));
       document.documentElement.style.setProperty('--hill-in', (hin * hin * (3 - 2 * hin)).toFixed(3));
       if (m > 0 && shapeSvg) {
+        const cs = getComputedStyle(document.documentElement);
+        const col = n => {
+          const v = cs.getPropertyValue(n).trim();
+          const c = v[0] === '#' ? [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16)) : (v.match(/[\d.]+/g) || [142, 224, 0]).slice(0, 3);
+          return c.map(x => x / 255);
+        };
+        gl.uniform3fv(u.hillA, col('--hill-a')); gl.uniform3fv(u.hillB, col('--hill-b'));
         const r = shapeSvg.getBoundingClientRect();
         gl.uniform4f(u.hill, r.left * dpr, r.top * dpr, r.width * dpr, r.height * dpr);
         // farthest screen corner from the hill's box (its ridge starts ~12% down the box)
