@@ -1175,7 +1175,9 @@ function init() {
   // middle of the dive). Do that early instead, a piece at a time while the page is idle.
   if (pageFirst) ready.then(() => warmUp());
   function warmUp() {
-    const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 600 }) : f => setTimeout(() => f(null), 120);
+    // a few ms of uploads per animation frame: the landing keeps animating, so waiting for idle
+    // time took several seconds and a quick click still hit the hitch
+    const idle = f => requestAnimationFrame(() => setTimeout(() => { const t0 = performance.now(); f({ timeRemaining: () => 8 - (performance.now() - t0) }); }, 0));
     const textures = [];
     for (const it of items) if (it.loaded) it.inner.traverse(o => {
       for (const m of [].concat(o.material || [])) for (const k of ['map', 'roughnessMap', 'bumpMap']) if (m[k] && !textures.includes(m[k])) textures.push(m[k]);
@@ -1184,15 +1186,16 @@ function init() {
       if (mode !== 'landing' || introStart >= 0) return;   // already gone: nothing left to save
       if (textures.length) {
         do renderer.initTexture(textures.shift());
-        while (textures.length && deadline && deadline.timeRemaining() > 12);
+        while (textures.length && deadline.timeRemaining() > 0);
         idle(step); return;
       }
-      // last: one draw of every zine into a single pixel, so their programs are linked and ready
+      // last: one draw of every zine, so their programs are linked and ready
       const vis = items.map(it => it.group.visible), culled = [];
       for (const it of items) { it.group.visible = true; it.inner.traverse(o => { if (o.isMesh) { culled.push([o, o.frustumCulled]); o.frustumCulled = false; } }); }
-      renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1);
+      // a full-size draw (the canvas is still invisible under the landing): the GPU sets up its
+      // buffers and finishes the shaders now, not on the first frame after "Enter the mind"
       renderer.render(scene, camera);
-      renderer.setScissorTest(false);
+      renderer.clear();
       items.forEach((it, i) => { it.group.visible = vis[i]; });
       for (const [o, f] of culled) o.frustumCulled = f;
       dirty = true;
