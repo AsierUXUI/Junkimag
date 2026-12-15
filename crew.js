@@ -5,7 +5,9 @@
 // Pointing at a floor greases its facade like oil on paper: the stone soaks through
 // translucent from the pointer outwards and you see the room behind, with their name
 // on the back wall. On touch screens the floor in the middle of the view does it.
-// Scrolling the page takes you down the tower, roof to street.
+// Scrolling the page takes you down the tower, roof to street; once you're past the roof
+// night falls, the windows glow and the light comes from inside the rooms, and it's
+// day again by the time you reach the street.
 // Placeholder people and furniture for now; members with their own drawing get it instead
 // (FIGURES below), and the smoking guy from the old site sits on the roof.
 import * as THREE from 'three';
@@ -34,7 +36,7 @@ export function createCrewTower({ section, canvas, names, pill }) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 300);
   // late-afternoon light: a warm low sun from the left for long cornice shadows, a cool sky fill
-  scene.add(new THREE.HemisphereLight(0xEAF1FF, 0xC9B79A, 1.25));
+  const hemi = new THREE.HemisphereLight(0xEAF1FF, 0xC9B79A, 1.25); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xFFE6C4, 2.4);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
   scene.add(sun, sun.target);
@@ -72,11 +74,25 @@ export function createCrewTower({ section, canvas, names, pill }) {
     x.fillStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.moveTo(wx, wy + wh * 0.55); x.lineTo(wx + ww * 0.55, wy); x.lineTo(wx + ww * 0.75, wy); x.lineTo(wx, wy + wh * 0.8); x.fill();   // a glint
     x.fillStyle = '#F2F0EB'; x.fillRect(wx + ww / 2 - 3, wy, 6, wh); x.fillRect(wx, wy + wh * 0.38, ww, 6);   // glazing bars
   }
+  // the night version: black everywhere but the windows, which glow (used as emissive maps)
+  function glowAt(x, wx, wy, ww, wh, pink) {
+    const g = x.createLinearGradient(wx, wy, wx, wy + wh);
+    g.addColorStop(0, pink ? '#FF8CCB' : '#FFE2A0'); g.addColorStop(1, pink ? '#FF48B0' : '#FFB04A');
+    x.fillStyle = g; x.fillRect(wx, wy, ww, wh);
+    x.fillStyle = '#000'; x.fillRect(wx + ww / 2 - 3, wy, 6, wh); x.fillRect(wx, wy + wh * 0.38, ww, 6);
+  }
+  const night = (w, h, draw) => canvasTex(w, h, (x) => { x.fillStyle = '#000'; x.fillRect(0, 0, w, h); draw(x, w, h); });
+  const glowMats = [];   // materials whose windows light up at night ({ userData.glow } = how bright)
   const FW = 1024, FHpx = Math.round(1024 * FH / W);
   const frontTex = canvasTex(FW, FHpx, (x, w, h) => { stone(x, w, h); for (const f of WIN) windowAt(x, f * w, h * 0.2, WW * w, h * 0.58, false); });
   const sideTex = [0, 1, 2].map(v => canvasTex(640, Math.round(640 * FH / DP), (x, w, h) => {
     stone(x, w, h); for (const f of [0.18, 0.58]) windowAt(x, f * w, h * 0.2, 0.26 * w, h * 0.58, (v + f * 10 | 0) % 3 === 0);
   }));
+  const frontGlow = night(FW, FHpx, (x, w, h) => { for (const f of WIN) glowAt(x, f * w, h * 0.2, WW * w, h * 0.58); });
+  const sideGlow = [0, 1, 2].map(v => night(320, Math.round(320 * FH / DP), (x, w, h) => {
+    for (const f of [0.18, 0.58]) glowAt(x, f * w, h * 0.2, 0.26 * w, h * 0.58, (v + f * 10 | 0) % 3 === 0);
+  }));
+  const nightMat = (m, map, glow) => { m.emissive = new THREE.Color(0xffffff); m.emissiveMap = map; m.emissiveIntensity = 0; m.userData.glow = glow; glowMats.push(m); return m; };
 
   // the greased facade: the stone texture, lit like the rest, made see-through around the
   // pointer by a blotchy mask that spreads out (uReveal 0 → 1) from where you point (uPt)
@@ -177,7 +193,10 @@ void main() {`)
     x.fillStyle = '#FF48B0'; x.fillRect(w * 0.42, h * 0.26, w * 0.16, h * 0.74);
     x.fillStyle = '#111'; x.beginPath(); x.arc(w * 0.555, h * 0.64, 6, 0, 7); x.fill();
   });
-  const shop = new THREE.Mesh(new THREE.PlaneGeometry(W, FH), new THREE.MeshLambertMaterial({ map: shopTex }));
+  const shopGlow = night(FW, FHpx, (x, w, h) => {
+    glowAt(x, w * 0.06, h * 0.22, w * 0.3, h * 0.66); glowAt(x, w * 0.64, h * 0.22, w * 0.3, h * 0.66);
+  });
+  const shop = new THREE.Mesh(new THREE.PlaneGeometry(W, FH), nightMat(new THREE.MeshLambertMaterial({ map: shopTex }), shopGlow, 0.9));
   shop.position.set(0, FH / 2, 0); shop.receiveShadow = true; building.add(shop);
   const signTex = canvasTex(512, 96, (x) => { x.fillStyle = '#FFE800'; x.fillRect(0, 0, 512, 96); x.fillStyle = '#111'; x.font = '800 58px "Bricolage Grotesque", "Arial Black", sans-serif'; x.textAlign = 'center'; x.fillText('MIND INC.', 256, 70); });
   const sign = box(1.6, 0.26, 0.08, -0.8, FH * 0.8, 0.02, new THREE.MeshLambertMaterial({ map: signTex }));   // over the door, under the cornice
@@ -199,9 +218,10 @@ void main() {`)
     figure = null;
     if (r() > 0.4) plant(g, W - 0.55, 0.3); else lamp(g, W - 0.5, 0.3, shade);
     // the facade in front of it, and the stone sides
-    const fm = greaseMaterial();
+    const glow = r() < 0.12 ? 0.12 : 0.6 + 0.4 * r();   // a couple of flats are asleep
+    const fm = nightMat(greaseMaterial(), frontGlow, glow);
     const front = new THREE.Mesh(new THREE.PlaneGeometry(W, FH), fm); front.position.set(0, y + FH / 2, 0); front.receiveShadow = true; building.add(front);
-    const side = new THREE.Mesh(new THREE.PlaneGeometry(DP, FH), new THREE.MeshLambertMaterial({ map: sideTex[lv % 3] }));
+    const side = new THREE.Mesh(new THREE.PlaneGeometry(DP, FH), nightMat(new THREE.MeshLambertMaterial({ map: sideTex[lv % 3] }), sideGlow[lv % 3], glow));
     side.rotation.y = Math.PI / 2; side.position.set(W / 2, y + FH / 2, -DP / 2); side.receiveShadow = true; building.add(side);
     const sideL = side.clone(); sideL.rotation.y = -Math.PI / 2; sideL.position.x = -W / 2; building.add(sideL);
     // relief: a cornice along the floor line and a sill under every window, front and side
@@ -211,7 +231,8 @@ void main() {`)
     for (const f of [0.18, 0.58]) box(0.12, 0.05, 0.26 * DP + 0.14, W / 2, y + FH * 0.2 - 0.07, -DP + f * DP - 0.07, STONE_DARK);
     // the interior's ceiling (dark, so the room reads as a box)
     box(W, 0.02, DP, -W / 2, y + FH - SLAB, -DP, 0x6E6252);
-    const rm = { k, name: names[k], ink, wallMat, front, mat: fm, on: 0, goal: 0, pt: new THREE.Vector2(0.5, 0.5), ptGoal: new THREE.Vector2(0.5, 0.5) };
+    wallMat.emissive = new THREE.Color(0xFFB36A); wallMat.emissiveIntensity = 0;
+    const rm = { k, y, glow, name: names[k], ink, wallMat, front, mat: fm, on: 0, goal: 0, pt: new THREE.Vector2(0.5, 0.5), ptGoal: new THREE.Vector2(0.5, 0.5) };
     front.userData.room = rm; rooms.push(rm); facades.push(front);
   }
   // the crown: a heavy cornice, a stepped-back top floor, a water tank, the antenna and the sign
@@ -227,10 +248,27 @@ void main() {`)
   const board = box(2.1, 0.85, 0.08, -1.05, top + 1.45, -0.95, new THREE.MeshLambertMaterial({ color: 0xFFE800 }));
   const logoPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.7), new THREE.MeshBasicMaterial({ map: logo, transparent: true }));
   logoPlane.position.set(0, 0, 0.042); board.add(logoPlane);
-  // the smoking guy from the old site, sitting on the front cornice right of the sign (6 frames)
+  // the smoking guy from the old site, sitting on top of the water tank (6 frames)
   const SMOKE_FRAMES = 6;
-  const smoker = cutout('img/crew/smoker.png', 0.8, 324 / 328, SMOKE_FRAMES);
-  smoker.position.set(1.5, top + 0.2, -0.2); building.add(smoker);
+  const smoker = cutout('img/crew/smoker.png', 0.7, 324 / 328, SMOKE_FRAMES);
+  smoker.position.set(tank.position.x, tank.position.y + 0.3 - 0.02, tank.position.z); building.add(smoker);
+  // room lights: a couple of warm bulbs that follow the floors in view (cheaper than one per flat)
+  const bulbs = [0, 1].map(() => { const l = new THREE.PointLight(0xFFC27A, 0, 0, 2); scene.add(l); return l; });
+  const DAY = { sky: new THREE.Color(0xEAF1FF), ground: new THREE.Color(0xC9B79A), sun: new THREE.Color(0xFFE6C4) };
+  const NIGHT = { sky: new THREE.Color(0x5A6B9C), ground: new THREE.Color(0x1C1A26), sun: new THREE.Color(0x8FA6E0) };
+  let dark = -1;
+  function setNight(n) {
+    if (Math.abs(n - dark) < 1e-3) return; dark = n; dirty = true;
+    hemi.intensity = 1.25 + (0.3 - 1.25) * n; hemi.color.lerpColors(DAY.sky, NIGHT.sky, n); hemi.groundColor.lerpColors(DAY.ground, NIGHT.ground, n);
+    sun.intensity = 2.4 + (0.45 - 2.4) * n; sun.color.lerpColors(DAY.sun, NIGHT.sun, n);
+    for (const m of glowMats) m.emissiveIntensity = n * m.userData.glow;
+    for (const rm of rooms) rm.wallMat.emissiveIntensity = n * 0.3 * rm.glow;
+    section.style.setProperty('--night', n.toFixed(3)); section.classList.toggle('is-night', n > 0.5);
+  }
+  function placeBulbs() {
+    const near = [...rooms].sort((a, b) => (b === hover) - (a === hover) || Math.abs(a.y + FH / 2 - camY) - Math.abs(b.y + FH / 2 - camY));
+    bulbs.forEach((l, i) => { const rm = near[i]; l.position.set(0.3, rm.y + FH - 0.35, -DP * 0.4); l.intensity = dark * 5 * rm.glow; });
+  }
   let smokeFrame = 0;
   // the pavement (catches the tower's shadow)
   const pave = box(W + 6, 0.12, DP + 3, -W / 2 - 3, -0.12, -DP - 1.5, 0xD9D2C4); pave.castShadow = false;
@@ -301,6 +339,8 @@ void main() {`)
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     const p = progress();
     if (p !== prog) { prog = p; dirty = true; }
+    const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    setNight(ss(0.015, 0.09, p) * (1 - ss(0.9, 0.985, p)));
     const goalY = top + 0.8 - p * (top + 0.8 - FH * 1.45);
     const ny = reduce ? goalY : camY + (goalY - camY) * Math.min(1, dt * 9);
     if (Math.abs(ny - camY) > 1e-4) { camY = ny; dirty = true; place(); if (touch) centreFloor(); else if (lastPtr) pick(lastPtr); }
@@ -317,7 +357,7 @@ void main() {`)
     const sf = reduce ? 0 : Math.floor(now / 600) % SMOKE_FRAMES;
     if (sf !== smokeFrame) { smokeFrame = sf; smoker.material.map.offset.x = sf / SMOKE_FRAMES; dirty = true; }
     if (!dirty) return;
-    place(); renderer.render(scene, camera); dirty = false;
+    place(); placeBulbs(); renderer.render(scene, camera); dirty = false;
   }
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) { last = 0; raf = requestAnimationFrame(frame); } }, { rootMargin: '100px 0px' });
   io.observe(section);
