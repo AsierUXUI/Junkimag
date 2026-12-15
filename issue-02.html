@@ -39,16 +39,16 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=98",
-        "./detail.js": "./detail.js?v=98",
-        "./covers.js": "./covers.js?v=98",
-        "./zine-mesh.js": "./zine-mesh.js?v=98",
-        "./wheel-steps.js": "./wheel-steps.js?v=98",
-        "./trail.js": "./trail.js?v=98",
-        "./gallery.js": "./gallery.js?v=98",
-        "./landing.js": "./landing.js?v=98",
-        "./perf.js": "./perf.js?v=98",
-        "./reader.js": "./reader.js?v=98"
+        "./hero.js": "./hero.js?v=99",
+        "./detail.js": "./detail.js?v=99",
+        "./covers.js": "./covers.js?v=99",
+        "./zine-mesh.js": "./zine-mesh.js?v=99",
+        "./wheel-steps.js": "./wheel-steps.js?v=99",
+        "./trail.js": "./trail.js?v=99",
+        "./gallery.js": "./gallery.js?v=99",
+        "./landing.js": "./landing.js?v=99",
+        "./perf.js": "./perf.js?v=99",
+        "./reader.js": "./reader.js?v=99"
       }
     }
   </script>
@@ -56,16 +56,16 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=98">
-  <link rel="modulepreload" href="./covers.js?v=98">
-  <link rel="modulepreload" href="./zine-mesh.js?v=98">
-  <link rel="modulepreload" href="./perf.js?v=98">
-  <link rel="modulepreload" href="./wheel-steps.js?v=98">
-  <link rel="modulepreload" href="./detail.js?v=98">
-  <link rel="modulepreload" href="./trail.js?v=98">
-  <link rel="modulepreload" href="./landing.js?v=98">
-  <link rel="modulepreload" href="./gallery.js?v=98">
-  <link rel="modulepreload" href="./reader.js?v=98">
+  <link rel="modulepreload" href="./hero.js?v=99">
+  <link rel="modulepreload" href="./covers.js?v=99">
+  <link rel="modulepreload" href="./zine-mesh.js?v=99">
+  <link rel="modulepreload" href="./perf.js?v=99">
+  <link rel="modulepreload" href="./wheel-steps.js?v=99">
+  <link rel="modulepreload" href="./detail.js?v=99">
+  <link rel="modulepreload" href="./trail.js?v=99">
+  <link rel="modulepreload" href="./landing.js?v=99">
+  <link rel="modulepreload" href="./gallery.js?v=99">
+  <link rel="modulepreload" href="./reader.js?v=99">
   <style>
     /* the carousel's hill and circular text take the two inks of the zine in front (hero.js) */
     @property --hill-a { syntax: '<color>'; inherits: true; initial-value: #E4FF5C; }
@@ -819,7 +819,7 @@
     #about { display: none; position: relative; }
     .is-about #about { display: block; }
     /* About prints in line by line (each line gets --i from hero.js) */
-    #about.is-reveal :is(h1, .lead, .manifesto > *, .crew .label, .crew__list li, .crew__note, .row, .credits) {
+    #about.is-reveal :is(.lead, .manifesto > *, .crew .label, .crew__list li, .crew__note, .row, .credits) {
       animation: about-line .6s var(--ease-out) calc(var(--i, 0) * 28ms) both;
     }
     @keyframes about-line { from { opacity: 0; transform: translateY(26px); } }
@@ -858,15 +858,23 @@
       mask-composite: intersect;
     }
     /* keep the heading and intro crisp over the drawing */
-    #about h1, #about .lead { position: relative; }
-    #about h1 { text-shadow: 0 0 18px var(--paper), 0 0 6px var(--paper); }
+    #about .lead { position: relative; }
     #about .lead { display: inline-block; background: var(--paper); padding: 2px 6px; margin-left: -6px; }
-    #about h1 {
-      font-family: var(--display); font-weight: 800; text-transform: uppercase;
-      font-size: clamp(44px, 7vw, 104px); line-height: 0.95; letter-spacing: -0.04em;
-      margin-bottom: 28px;
+    /* desktop: two columns, the words on the left and the crew's building on the right */
+    @media (min-width: 1024px) {
+      #about main {
+        max-width: 1180px; padding-left: 40px; padding-right: 40px;
+        display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: clamp(48px, 7vw, 120px);
+        grid-template-areas: "lead crew" "manifesto crew" "rows crew" "credits crew";
+        grid-template-rows: auto auto auto 1fr; align-items: start;
+      }
+      #about .lead { grid-area: lead; justify-self: start; }
+      #about .manifesto { grid-area: manifesto; }
+      #about .crew { grid-area: crew; margin-bottom: 0; }
+      #about .rows { grid-area: rows; }
+      #about .credits { grid-area: credits; }
+      #about .building { width: min(100%, 480px); }
     }
-    #about h1 span { color: var(--pink); }
     #about .lead { font-size: clamp(18px, 1.6vw, 24px); line-height: 1.35; letter-spacing: -0.03em; margin-bottom: 36px; }
     /* the Mind Inc. manifesto: a statement, one thought per line */
     #about .manifesto { margin: 8px 0 52px; }
@@ -1021,7 +1029,7 @@
 
     <main>
 
-      <h1>About <span>Junki</span></h1>
+      <h1 class="sr-only">About Junki</h1>
       <p class="lead">Psychadelic Mysticism delivered by Mind Inc.</p>
       <section class="manifesto" aria-labelledby="manifesto-title">
         <h2 class="manifesto__mark" id="manifesto-title">ҦɎiɈ</h2>
@@ -1137,9 +1145,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=98"></script>
+  <script src="zines.js?v=99"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=98"></script>
+  <script src="order.js?v=99"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // About's building: tap a window to light it (one at a time); hover does it with a mouse
@@ -1165,6 +1173,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=98"></script>
+  <script type="module" src="hero.js?v=99"></script>
 </body>
 </html>

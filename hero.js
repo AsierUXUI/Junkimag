@@ -1057,7 +1057,7 @@ function init() {
   // ── About ↔ the rest: the lime hill rises to fill the screen, the view
   // changes behind it, then it lifts away (or sinks back into the hill)
   const aboutEl = $('about'), wipeEl = $('wipe');
-  aboutEl.querySelectorAll(':is(h1, .lead, .manifesto > *, .crew .label, .crew__list li, .crew__note, .row, .credits)')
+  aboutEl.querySelectorAll(':is(.lead, .manifesto > *, .crew .label, .crew__list li, .crew__note, .row, .credits)')
     .forEach((el, i) => el.style.setProperty('--i', i));
   // the hill is a circle arc (centre 515, 532, radius 500 in its SVG units): sampled into points
   // so the wipe can stretch it, plus the two bottom corners
