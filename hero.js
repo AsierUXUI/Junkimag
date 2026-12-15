@@ -912,6 +912,7 @@ function init() {
     it.override = { kind: 'detail', from, start: clock, dur: reduce || instant ? 0 : CONFIG.openDuration };
     if (push) history.pushState({ zine: ZINES[index].slug }, '', detailUrl(ZINES[index]));
     document.title = zineTitle(ZINES[index]);
+    paintHill(index);   // the detail page prints in the zine's own ink, like the carousel
     detail.show(ZINES[index]);
     updateNav();
     marksDirty = true; dirty = true;
@@ -949,6 +950,7 @@ function init() {
     it.override = { kind: 'detail', from: detailPose(0, new THREE.Matrix4(), 0.9), start: clock + (reduce ? 0 : 0.15), dur: reduce ? 0 : CONFIG.openDuration };
     history.pushState({ zine: ZINES[index].slug }, '', detailUrl(ZINES[index]));
     document.title = zineTitle(ZINES[index]);
+    paintHill(index);   // the detail page prints in the zine's own ink, like the carousel
     detail.show(ZINES[index]);
     dirty = true;
   }
@@ -1088,10 +1090,9 @@ function init() {
       const li = members[k]; if (!card || !li) return;
       const name = li.textContent.trim();
       const issues = (li.dataset.issues || '').split(/\s+/).map(s => (window.JUNKI_ZINES || []).find(z => z.slug === s)).filter(Boolean);
-      card.querySelector('.tower__card-no').textContent = 'Junki crew · Nº';
+      card.querySelector('.tower__card-no').textContent = 'Junki crew';
       card.querySelector('.tower__card-name').textContent = name;
-      card.querySelector('.tower__card-bio').textContent = li.dataset.bio || `Placeholder bio for ${name}: a line or two about what they make, and where to find their work.`;
-      cardMember.dataset.no = String(k + 1).padStart(2, '0');
+      card.querySelector('.tower__card-bio').textContent = li.dataset.bio || `Placeholder bio for ${name}. A short paragraph about who they are and what they make: drawings, comics, words, photos. Where they're based, what they're working on now, and where to find more of their work.`;
       // the issues as mini covers, fanned a little askew
       const tilt = [-5, 3, -2, 6, -4, 2, -6, 4];
       const ul = card.querySelector('.tower__card-issues'); ul.replaceChildren(...issues.map((z, i) => {

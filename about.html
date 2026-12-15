@@ -37,17 +37,17 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=122",
-        "./detail.js": "./detail.js?v=122",
-        "./covers.js": "./covers.js?v=122",
-        "./zine-mesh.js": "./zine-mesh.js?v=122",
-        "./wheel-steps.js": "./wheel-steps.js?v=122",
-        "./trail.js": "./trail.js?v=122",
-        "./gallery.js": "./gallery.js?v=122",
-        "./landing.js": "./landing.js?v=122",
-        "./perf.js": "./perf.js?v=122",
-        "./reader.js": "./reader.js?v=122",
-        "./crew.js": "./crew.js?v=122"
+        "./hero.js": "./hero.js?v=123",
+        "./detail.js": "./detail.js?v=123",
+        "./covers.js": "./covers.js?v=123",
+        "./zine-mesh.js": "./zine-mesh.js?v=123",
+        "./wheel-steps.js": "./wheel-steps.js?v=123",
+        "./trail.js": "./trail.js?v=123",
+        "./gallery.js": "./gallery.js?v=123",
+        "./landing.js": "./landing.js?v=123",
+        "./perf.js": "./perf.js?v=123",
+        "./reader.js": "./reader.js?v=123",
+        "./crew.js": "./crew.js?v=123"
       }
     }
   </script>
@@ -55,22 +55,24 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=122">
-  <link rel="modulepreload" href="./covers.js?v=122">
-  <link rel="modulepreload" href="./zine-mesh.js?v=122">
-  <link rel="modulepreload" href="./perf.js?v=122">
-  <link rel="modulepreload" href="./wheel-steps.js?v=122">
-  <link rel="modulepreload" href="./detail.js?v=122">
-  <link rel="modulepreload" href="./trail.js?v=122">
-  <link rel="modulepreload" href="./landing.js?v=122">
-  <link rel="modulepreload" href="./gallery.js?v=122">
-  <link rel="modulepreload" href="./reader.js?v=122">
+  <link rel="modulepreload" href="./hero.js?v=123">
+  <link rel="modulepreload" href="./covers.js?v=123">
+  <link rel="modulepreload" href="./zine-mesh.js?v=123">
+  <link rel="modulepreload" href="./perf.js?v=123">
+  <link rel="modulepreload" href="./wheel-steps.js?v=123">
+  <link rel="modulepreload" href="./detail.js?v=123">
+  <link rel="modulepreload" href="./trail.js?v=123">
+  <link rel="modulepreload" href="./landing.js?v=123">
+  <link rel="modulepreload" href="./gallery.js?v=123">
+  <link rel="modulepreload" href="./reader.js?v=123">
   <style>
     /* the carousel's hill and circular text take the two inks of the zine in front (hero.js) */
     @property --hill-a { syntax: '<color>'; inherits: true; initial-value: #E4FF5C; }
     @property --hill-b { syntax: '<color>'; inherits: true; initial-value: #8EE000; }
     @property --ring { syntax: '<color>'; inherits: true; initial-value: #FF48B0; }
     html { transition: --hill-a .7s var(--ease-io), --hill-b .7s var(--ease-io), --ring .7s var(--ease-io); }
+    /* …and so does each zine's own page: its accent prints in the darker of the two inks */
+    #detail, .reader { --pink: var(--ring); }
     :root {
       --paper: #F2F0EB;
       --ink: #111111;
@@ -947,6 +949,7 @@
     #about .tower.is-night .tower__label { color: #F2F0EB; }
     #about .tower.is-night .tower__hint { color: rgba(242, 240, 235, .7); }
     #about .tower__label { position: absolute; left: 50%; top: clamp(76px, 11vh, 110px); transform: translateX(-50%); z-index: 1; }
+    #about .tower__hint { transition: opacity .25s, color .5s; }
     #about .tower__hint { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; color: var(--muted); }
     #about .tower__hint, #about .tower__label { font-family: var(--label); font-size: var(--fs-label); letter-spacing: .2em; text-transform: uppercase; }
     /* the member card, left of the tower on wide screens with a mouse (crew.js shifts the tower right) */
@@ -963,10 +966,6 @@
     }
     #about .tower__card.is-on { opacity: 1; visibility: visible; }
     #about .tower__card-member:not([hidden]) { position: relative; display: flex; flex-direction: column; height: 100%; }
-    #about .tower__card-member::after {   /* the floor number, big and pink, printed behind */
-      content: attr(data-no); position: absolute; right: -6px; top: -14px; z-index: -1; pointer-events: none;
-      font-family: var(--display); font-weight: 800; font-size: 112px; line-height: 1; letter-spacing: -0.06em; color: var(--pink); opacity: .9;
-    }
     #about .tower__card-no, #about .tower__card-label { font-family: var(--label); font-size: var(--fs-label); letter-spacing: .2em; text-transform: uppercase; margin: 0; }
     #about .tower__card-name { font-family: var(--display); font-weight: 800; text-transform: uppercase; line-height: .9; letter-spacing: -0.03em; overflow-wrap: anywhere; margin: 0; }
     #about .tower__card-issues { list-style: none; margin: 0; padding: 0 0 0 14px; display: flex; flex-wrap: wrap; }
@@ -977,23 +976,20 @@
     #about .tower__zine span { position: absolute; left: 4px; bottom: 4px; background: var(--ink); color: var(--paper); font-family: var(--label); font-size: 10px; letter-spacing: .08em; padding: 2px 4px; }
     #about .tower__zine:hover, #about .tower__zine:focus-visible { translate: 0 -8px; rotate: 0deg; z-index: 1; }
     @media (prefers-reduced-motion: reduce) { #about .tower__zine { transition: none; } }
-    /* narrow screens: a slim slip just under the open flat (crew.js sets --room-bottom) */
+    /* narrow screens: the slip sits along the bottom, under the open flat, with everything on it */
     @media not all and (hover: hover) and (min-width: 1000px) {
       #about .tower__card {
-        left: 50%; translate: -50% 0; rotate: -1deg; width: min(360px, calc(100% - 40px));
-        top: min(calc(var(--room-bottom, 60%) + 22px), calc(100% - 170px)); padding: 16px 18px 14px;
+        left: 50%; bottom: 18px; translate: -50% 0; rotate: -1deg; width: min(420px, calc(100% - 32px));
+        max-height: 42svh; overflow-y: auto; overscroll-behavior: contain; padding: 18px 18px 16px;
       }
-      #about .tower__card-about, #about .tower__card-bio, #about .tower__card-label { display: none; }
-      #about .tower__card-member:not([hidden]) { flex-direction: row; align-items: center; gap: 14px; }
-      #about .tower__card-member::after { font-size: 64px; top: -8px; right: -4px; }
-      #about .tower__card-name { font-size: 24px; margin-top: 4px; }
-      #about .tower__card-member > :is(.tower__card-no, .tower__card-name) { flex: none; }
-      #about .tower__card-member > .tower__card-no { position: absolute; left: 0; top: -4px; }
-      #about .tower__card-member > .tower__card-name { padding-top: 12px; max-width: 55%; }
-      #about .tower__card-issues { margin-left: auto; flex-wrap: nowrap; }
-      #about .tower__card-issues li { margin-left: -16px; }
-      #about .tower__zine { width: 34px; }
-      #about .tower__zine span { display: none; }
+      #about .tower__card::before { top: 0; }
+      #about .tower__card.is-on ~ .tower__hint { opacity: 0; }
+      #about .tower__card-about { display: none; }
+      #about .tower__card-name { font-size: 26px; margin: 6px 0 8px; }
+      #about .tower__card-bio { margin: 0 0 12px; font-family: var(--label); font-size: 12px; line-height: 1.5; letter-spacing: .02em; }
+      #about .tower__card-label { padding-top: 10px; border-top: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent); }
+      #about .tower__card-issues { margin-top: 10px; }
+      #about .tower__zine { width: 44px; }
     }
     /* wide screens with a mouse: left of the tower, one fixed size for the About text and every member */
     @media (hover: hover) and (min-width: 1000px) {
@@ -1017,8 +1013,8 @@
       #about .tower__card-about .company { font-size: 12px; }
       #about .tower__card-about .credits { font-size: 11px; margin-top: 10px; }
       #about .tower__card-member::after { font-size: clamp(120px, 11vw, 170px); }
-      #about .tower__card-name { font-size: clamp(34px, 3.4vw, 54px); margin: 58px 0 16px; }
-      #about .tower__card-bio { margin: 0; max-width: 32ch; font-family: var(--label); font-size: 13px; line-height: 1.55; letter-spacing: .02em; }
+      #about .tower__card-name { font-size: clamp(34px, 3.4vw, 54px); margin: 14px 0 16px; }
+      #about .tower__card-bio { margin: 0; font-family: var(--label); font-size: 13px; line-height: 1.55; letter-spacing: .02em; }
       #about .tower__card-label { margin-top: auto; padding-top: 18px; border-top: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent); }
       #about .tower__card-issues { margin-top: 14px; }
       #about .tower__zine { width: clamp(58px, 4.6vw, 74px); }
@@ -1264,9 +1260,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=122"></script>
+  <script src="zines.js?v=123"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=122"></script>
+  <script src="order.js?v=123"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // About's skyline: the lights follow the pointer
@@ -1286,6 +1282,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=122"></script>
+  <script type="module" src="hero.js?v=123"></script>
 </body>
 </html>
