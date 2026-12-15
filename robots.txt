@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://asieruxui.github.io/Junkimag/sitemap.xml
+Sitemap: https://junkimagazine.com/sitemap.xml
