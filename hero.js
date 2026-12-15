@@ -190,6 +190,8 @@ function init() {
 
   async function loadTextures(item) {
     await kit.loadTextures(item, item.zine);
+    // upload to the GPU now, so its first frame on screen doesn't have to
+    for (const m of [item.front, item.back]) if (m?.map) renderer.initTexture(m.map);
     dirty = true;
   }
 
@@ -297,7 +299,7 @@ function init() {
     for (const it of items) {
       const d = it.i - x, ad = Math.abs(d);
       const inRange = ad <= CONFIG.renderRadius + 0.5 || !!it.override;
-      it.group.visible = inRange && (introStart >= 0 || reduce);
+      it.group.visible = inRange && (introStart >= 0 || reduce) && !!it.ready;
       if (inRange && it.i !== detailIndex && !it.override && (mode !== 'home' ? away > CONFIG.othersHideAt : away > 0.97)) it.group.visible = false;
       if (!inRange) continue;
       if (!it.loaded) loadTextures(it);
@@ -542,7 +544,7 @@ function init() {
     else if (o.kind === 'exit') detailPose(0, _target, 1.25);
     else naturalWorld(it, _target);
     if (o.from && t < 1) blendMatrix(o.from, _target, e, _world); else _world.copy(_target);
-    it.group.visible = true;
+    it.group.visible = !!it.ready;
     it.inner.matrixAutoUpdate = false;
     _inv.copy(it.group.matrixWorld).invert();
     it.inner.matrix.multiplyMatrices(_inv, _world);
@@ -1174,6 +1176,13 @@ function init() {
         // let the counter repaint (a timeout, not a frame: frames pause in background tabs)
         await new Promise(r => setTimeout(r, 0));
       }
+      // then every other zine in the background (nearest first), and after them the inside
+      // pages the hover pose shows, so nothing turns up blank later on
+      const rest = items.filter(it => !first.includes(it)).sort((a, b) => Math.abs(a.i - startIndex) - Math.abs(b.i - startIndex));
+      (async () => {
+        for (const it of rest) { await loadTextures(it); await new Promise(r => setTimeout(r, 30)); }
+        for (const it of [...first, ...rest]) { it.loadInside?.(); await new Promise(r => setTimeout(r, 60)); }
+      })().catch(e => console.error(e));
       // compile shaders now, while the preloader is still up, so the intro doesn't stall
       for (const it of items) it.group.visible = true;
       renderer.compile(scene, camera);
