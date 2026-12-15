@@ -37,9 +37,11 @@ const ogImage = z => (fs.existsSync(`img/og/${z.slug}.jpg`) ? `img/og/${z.slug}.
 
 const org = { '@type': 'Organization', '@id': SITE + '#org', name: cfg.name, url: SITE, logo: abs('img/icon-512.png'), sameAs: [cfg.instagram], email: cfg.email };
 
-function head({ title, description, path, image, type = 'website', ld }) {
+function head({ title, description, path, image, type = 'website', ld, preload = [] }) {
   const url = abs(path);
   return [
+    // the covers the page opens on start downloading with the page itself, not after the 3D code
+    ...preload.filter(Boolean).map((src, i) => `<link rel="preload" as="image" href="${esc(src)}"${i ? '' : ' fetchpriority="high"'}>`),
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(description)}">`,
     `<link rel="canonical" href="${esc(url)}">`,
@@ -93,7 +95,7 @@ const itemList = { '@type': 'ItemList', name: 'Junki Magazine issues', itemListE
 pages.push({ file: 'index.html', path: '', h1: cfg.name, head: head({ title: cfg.name, description: cfg.description, path: '', image: 'img/og/home.jpg',
   ld: [org, { '@type': 'WebSite', name: cfg.name, url: SITE, publisher: { '@id': org['@id'] } }] }),
   body: body(`<p>${esc(cfg.description)}</p>`) });
-pages.push({ file: 'zines.html', path: 'zines', h1: `Zines — ${cfg.name}`, head: head({ title: `Zines — ${cfg.name}`, description: cfg.zinesDescription, path: 'zines', image: 'img/og/home.jpg',
+pages.push({ file: 'zines.html', path: 'zines', h1: `Zines — ${cfg.name}`, head: head({ title: `Zines — ${cfg.name}`, description: cfg.zinesDescription, path: 'zines', image: 'img/og/home.jpg', preload: [ZINES[0]?.front?.replace('/pages/', '/preview/'), ZINES[0]?.front],
   ld: [org, { ...itemList, url: abs('zines') }] }),
   body: body(`<p>${esc(cfg.zinesDescription)}</p>${ZINES.map(zineText).join('')}`) });
 pages.push({ file: 'about.html', path: 'about', h1: `About — ${cfg.name}`, head: head({ title: `About — ${cfg.name}`, description: cfg.aboutDescription, path: 'about', image: 'img/og/home.jpg',
@@ -107,7 +109,7 @@ for (const z of ZINES) {
     ...(images.length ? { image: images } : {}), category: 'Books > Comics & Graphic Novels' };
   const n = priceNum(z);
   if (n && !z.soon) product.offers = { '@type': 'Offer', price: n, priceCurrency: cfg.currency, availability: 'https://schema.org/InStock', url: abs(z.slug), seller: { '@id': org['@id'] } };
-  pages.push({ file: `${z.slug}.html`, path: z.slug, h1: title, head: head({ title, description: desc, path: z.slug, image: ogImage(z), type: 'product', ld: [org, product,
+  pages.push({ file: `${z.slug}.html`, path: z.slug, h1: title, head: head({ title, description: desc, path: z.slug, image: ogImage(z), type: 'product', preload: [z.front?.replace('/pages/', '/preview/'), z.front], ld: [org, product,
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Zines', item: abs('zines') }, { '@type': 'ListItem', position: 2, name: z.title, item: abs(z.slug) }] }] }),
     body: body(zineText(z)) });
 }
@@ -118,6 +120,8 @@ for (const z of ZINES) if (reserved.has(z.slug)) throw new Error(`zines.js: the 
 for (const p of pages) {
   let html = render(template, p);
   if (p.file !== 'index.html') html = html.replace('<html lang="en"', '<html lang="en" data-page="' + esc(p.path) + '"');
+  // the landing's loading picture only matters on the home page
+  if (p.file !== 'index.html') html = html.replace(/\n\s*<link rel="preload" as="image" href="img\/falling-guy\.webp">/, '');
   fs.writeFileSync(p.file, html);
 }
 const today = new Date().toISOString().slice(0, 10);

@@ -189,7 +189,7 @@ function init() {
   });
 
   async function loadTextures(item) {
-    await kit.loadTextures(item, item.zine);
+    await kit.loadTextures(item, item.zine, () => { dirty = true; });
     // upload to the GPU now, so its first frame on screen doesn't have to
     for (const m of [item.front, item.back]) if (m?.map) renderer.initTexture(m.map);
     dirty = true;
@@ -1165,17 +1165,16 @@ function init() {
 
   const ready = (async () => {
     try {
-      await waitForFonts();
-      const first = items.filter(it => Math.abs(it.i - startIndex) <= CONFIG.renderRadius);
+      // the zine you land on first, then its neighbours (all downloading at once)
+      const first = items.filter(it => Math.abs(it.i - startIndex) <= CONFIG.renderRadius)
+        .sort((a, b) => Math.abs(a.i - startIndex) - Math.abs(b.i - startIndex));
       let done = 0;
       const tick = () => { preloaderCount.textContent = Math.round(done / first.length * 100) + '%'; };
       tick();
-      for (const it of first) {
-        await loadTextures(it);
-        done++; tick();
-        // let the counter repaint (a timeout, not a frame: frames pause in background tabs)
-        await new Promise(r => setTimeout(r, 0));
-      }
+      // the one you land on gets the connection to itself, then its neighbours together
+      await loadTextures(first[0]); done++; tick();
+      await Promise.all(first.slice(1).map(it => loadTextures(it).then(() => { done++; tick(); })));
+      await waitForFonts();
       // then every other zine in the background (nearest first), and after them the inside
       // pages the hover pose shows, so nothing turns up blank later on
       const rest = items.filter(it => !first.includes(it)).sort((a, b) => Math.abs(a.i - startIndex) - Math.abs(b.i - startIndex));

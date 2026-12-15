@@ -148,13 +148,27 @@ export function createZineKit(renderer, { height = 2, thickness = 0.012, envInte
   }
 
   // Generates both covers and puts them on the materials.
-  async function loadTextures(item, zine) {
+  // Covers: a small preview first (img/zines/<issue>/preview/, ~25 KB) so the zine shows up at
+  // once, then the full scans swap in. Shown only once the front has a texture (item.ready).
+  const previewOf = src => (src && /\/pages\/\d+\.jpg$/.test(src) ? src.replace('/pages/', '/preview/') : null);
+  function apply(item, mat, c) {
+    if (!c) return;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
+    const old = mat.map; mat.map = t; mat.needsUpdate = true;
+    if (old) old.dispose();
+  }
+  async function loadTextures(item, zine, onUpdate = () => {}) {
     if (item.loaded) return; item.loaded = true;
-    const [f, b] = await Promise.all([makeCover(zine, 'front'), makeCover(zine, 'back')]);
-    for (const [mat, c] of [[item.front, f], [item.back, b]]) {
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
-      mat.map = t; mat.needsUpdate = true;
+    const pf = previewOf(zine.front), pb = previewOf(zine.back);
+    const full = Promise.all([makeCover(zine, 'front'), makeCover(zine, 'back')]);
+    if (pf) {
+      const quick = { ...zine, front: pf, back: pb };
+      const [f, b] = await Promise.all([makeCover(quick, 'front').catch(() => null), pb ? makeCover(quick, 'back').catch(() => null) : null]);
+      if (f && !item.full) { apply(item, item.front, f); if (b) apply(item, item.back, b); item.ready = true; onUpdate(); }
     }
+    const [f, b] = await full;
+    item.full = true;
+    apply(item, item.front, f); apply(item, item.back, b);
     item.frontCanvas = f; item.backCanvas = b;
     item.ready = true;   // covers in place: it may be shown now (never as a blank white block)
   }
