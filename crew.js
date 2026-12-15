@@ -4,7 +4,7 @@
 // Mind Inc. door at street level, a stepped crown with the Junki sign on top.
 // Scrolling picks the floor: the one in focus greases its facade like oil on paper, the
 // stone soaks through clear from the middle outwards and you see the room behind, and
-// their card shows (left of the tower on wide screens, just under the flat otherwise).
+// their card shows (left of the tower on wide screens, along the bottom otherwise).
 // The pointer is kept free for the things inside the rooms (clickable later).
 // Scrolling the page takes you down the tower, roof to street; once you're past the roof
 // night falls, the windows glow and the light comes from inside the rooms, and it's
@@ -380,21 +380,13 @@ void main() {`)
     report(); dirty = true;
   }
   // which floor sits at the focus point: the middle of the tower on wide screens, higher up
-  // on narrow ones so the card has room underneath
+  // on narrow ones, above the card along the bottom
   function focusFloor() {
     if (atTop) return setHover(null);   // up at the roof: nothing open, the About card shows
     ptr.set(wide ? 0.3 : 0, wide ? 0.05 : 0.3); ray.setFromCamera(ptr, camera);
     if (!ray.ray.intersectPlane(facadePlane, hitP)) return;
     const k = hover && Math.abs(hitP.y - (hover.y + FH / 2)) < FH * 0.6 ? hover : rooms.find(rm => hitP.y >= rm.y && hitP.y < rm.y + FH);   // a little hysteresis
     setHover(k || null);
-  }
-  // where the open flat's floor line is on screen, for the card under it (CSS var --room-bottom)
-  const v3 = new THREE.Vector3(); let cardY = '';
-  function placeCard() {
-    if (!hover || wide) return;
-    v3.set(0, hover.y - 0.05, 0.1).project(camera);
-    const px = ((1 - v3.y) / 2 * Hpx).toFixed(0) + 'px';
-    if (px !== cardY) { cardY = px; section.style.setProperty('--room-bottom', px); }
   }
 
   function frame(now) {
@@ -408,7 +400,7 @@ void main() {`)
     const goalY = top + 0.8 - p * (top + 0.8 - FH * 1.2);   // ends low enough to see the street
     const ny = reduce ? goalY : camY + (goalY - camY) * Math.min(1, dt * 9);
     if (Math.abs(ny - camY) > 1e-4) { camY = ny; dirty = true; place(); }
-    focusFloor(); placeCard();
+    focusFloor();
     for (const rm of rooms) {
       const u = rm.mat.userData.u;
       // soaks in slowly, dries a little quicker
