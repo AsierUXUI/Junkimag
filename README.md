@@ -16,3 +16,17 @@ engines and link previews see the right title, description, image and text:
 
 Link-preview images live in `img/og/` (`python3 tools/make-og.py` remakes them from the covers).
 When the site moves to its own domain, change `url` in `tools/site.config.json` and run the build again.
+
+## Domain and DNS
+
+The site is **https://junkimagazine.com**, served by GitHub Pages (the `CNAME` file in this repo).
+
+- **Domain** (registrar, yearly renewal, nameservers): Yayhosting, https://yayhosting.dk/client/clientarea.php?action=domaindetails#tabNameservers
+  - Nameservers are set to `ns1.desec.io` and `ns2.desec.org`.
+- **DNS records**: deSEC (free, non-profit), https://desec.io/domains/junkimagazine.com
+  - `A @`: 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153 (GitHub Pages)
+  - `AAAA @`: 2606:50c0:8000::153, 2606:50c0:8001::153, 2606:50c0:8002::153, 2606:50c0:8003::153
+  - `CNAME www`: asieruxui.github.io.
+  - Add any future records here, e.g. the TXT for Google Search Console or email (MX).
+
+If the domain changes, update `CNAME` and `url` in `tools/site.config.json`, then run `node tools/build-pages.mjs`.
