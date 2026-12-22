@@ -38,18 +38,18 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=138",
-        "./detail.js": "./detail.js?v=138",
-        "./covers.js": "./covers.js?v=138",
-        "./zine-mesh.js": "./zine-mesh.js?v=138",
-        "./wheel-steps.js": "./wheel-steps.js?v=138",
-        "./trail.js": "./trail.js?v=138",
-        "./gallery.js": "./gallery.js?v=138",
-        "./landing.js": "./landing.js?v=138",
-        "./perf.js": "./perf.js?v=138",
-        "./reader.js": "./reader.js?v=138",
-        "./crew.js": "./crew.js?v=138",
-        "./graffiti.js": "./graffiti.js?v=138"
+        "./hero.js": "./hero.js?v=139",
+        "./detail.js": "./detail.js?v=139",
+        "./covers.js": "./covers.js?v=139",
+        "./zine-mesh.js": "./zine-mesh.js?v=139",
+        "./wheel-steps.js": "./wheel-steps.js?v=139",
+        "./trail.js": "./trail.js?v=139",
+        "./gallery.js": "./gallery.js?v=139",
+        "./landing.js": "./landing.js?v=139",
+        "./perf.js": "./perf.js?v=139",
+        "./reader.js": "./reader.js?v=139",
+        "./crew.js": "./crew.js?v=139",
+        "./graffiti.js": "./graffiti.js?v=139"
       }
     }
   </script>
@@ -57,16 +57,16 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=138">
-  <link rel="modulepreload" href="./covers.js?v=138">
-  <link rel="modulepreload" href="./zine-mesh.js?v=138">
-  <link rel="modulepreload" href="./perf.js?v=138">
-  <link rel="modulepreload" href="./wheel-steps.js?v=138">
-  <link rel="modulepreload" href="./detail.js?v=138">
-  <link rel="modulepreload" href="./trail.js?v=138">
-  <link rel="modulepreload" href="./landing.js?v=138">
-  <link rel="modulepreload" href="./gallery.js?v=138">
-  <link rel="modulepreload" href="./reader.js?v=138">
+  <link rel="modulepreload" href="./hero.js?v=139">
+  <link rel="modulepreload" href="./covers.js?v=139">
+  <link rel="modulepreload" href="./zine-mesh.js?v=139">
+  <link rel="modulepreload" href="./perf.js?v=139">
+  <link rel="modulepreload" href="./wheel-steps.js?v=139">
+  <link rel="modulepreload" href="./detail.js?v=139">
+  <link rel="modulepreload" href="./trail.js?v=139">
+  <link rel="modulepreload" href="./landing.js?v=139">
+  <link rel="modulepreload" href="./gallery.js?v=139">
+  <link rel="modulepreload" href="./reader.js?v=139">
   <style>
     /* the carousel's hill and circular text take the two inks of the zine in front (hero.js) */
     @property --hill-a { syntax: '<color>'; inherits: true; initial-value: #E4FF5C; }
@@ -1026,9 +1026,12 @@
       #about .tower__card-about:not([hidden]) { display: block; }
       #about .tower__card.is-about { max-height: none; overflow: visible; padding: 16px 18px 14px; }
       #about .tower__card-about .about-intro { display: block; background: none; border: 0; box-shadow: none; padding: 0; }
-      #about .tower__card-about .manifesto { margin: 0 0 4px; }
-      #about .tower__card-about .manifesto p { font-size: 13.5px; line-height: 1.35; letter-spacing: -0.01em; }
-      #about .tower__card-about .manifesto p + p { margin-top: .3em; }
+      /* one manifesto line at a time, big, fading in; the box holds 3 lines so the card never jumps */
+      #about .tower__card-about .manifesto { margin: 0 0 4px; display: grid; min-height: calc(3 * 1.22 * 21px); align-items: center; cursor: pointer; }
+      #about .tower__card-about .manifesto p { grid-area: 1 / 1; margin: 0 !important; font-family: var(--display); font-weight: 800; font-size: 21px; line-height: 1.22; letter-spacing: -0.02em; text-wrap: balance;
+        opacity: 0; translate: 0 8px; transition: opacity .45s var(--ease-io), translate .45s var(--ease-io); }
+      #about .tower__card-about .manifesto p.is-now { opacity: 1; translate: 0 0; }
+      #about .tower__card-about .manifesto__end { color: var(--pink); }
       #about .tower__card-about .contacts { margin: 10px 0 6px; }
       #about .tower__card-about .contact { width: 38px; height: 38px; }
       #about .tower__card-about .company { font-size: 11px; margin: 0; }
@@ -1311,9 +1314,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=138"></script>
+  <script src="zines.js?v=139"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=138"></script>
+  <script src="order.js?v=139"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // About's skyline: the lights follow the pointer
@@ -1333,6 +1336,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=138"></script>
+  <script type="module" src="hero.js?v=139"></script>
 </body>
 </html>
