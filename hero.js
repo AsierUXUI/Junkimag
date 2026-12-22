@@ -1087,18 +1087,42 @@ function init() {
     const intro = aboutEl.querySelector('.about-intro'), introHome = intro?.parentElement;
     const cardAbout = card?.querySelector('.tower__card-about'), cardMember = card?.querySelector('.tower__card-member');
     const wideMq = matchMedia('(hover: hover) and (min-width: 1000px)');
+    // Every screen: the About text lives in that card while you're up at the roof. It's moved, not
+    // copied, so the page has it once. On narrow screens the card is a slip at the bottom, so the
+    // text is cut into slides with arrows underneath.
+    const SLIDES = [['.lead', '.manifesto__mark', '.manifesto__head'], ['.manifesto p:not(.manifesto__head)'], ['.contacts', '.company', '.credits']];
+    let slide = 0, pager = null;
+    if (intro) SLIDES.forEach((sels, k) => sels.forEach(sel => intro.querySelectorAll(sel).forEach(n => { n.dataset.slide = k; })));
+    function setSlide(k) {
+      slide = Math.max(0, Math.min(SLIDES.length - 1, k)); intro.dataset.at = slide;
+      if (!pager) return;
+      pager.querySelector('[data-go="-1"]').disabled = slide === 0;
+      pager.querySelector('[data-go="1"]').disabled = slide === SLIDES.length - 1;
+      pager.querySelectorAll('.about-pager__dot').forEach((d, i) => d.classList.toggle('is-on', i === slide));
+      pager.querySelector('.about-pager__count').textContent = `${slide + 1} / ${SLIDES.length}`;
+    }
+    if (intro && cardAbout) {
+      pager = document.createElement('div'); pager.className = 'about-pager';
+      pager.innerHTML = `<button type="button" class="about-pager__btn" data-go="-1" aria-label="Previous">←</button>
+        <span class="about-pager__dots" aria-hidden="true">${SLIDES.map(() => '<i class="about-pager__dot"></i>').join('')}</span><span class="sr-only about-pager__count"></span>
+        <button type="button" class="about-pager__btn" data-go="1" aria-label="Next">→</button>`;
+      pager.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { setSlide(slide + Number(b.dataset.go)); intro.classList.remove('is-turn'); void intro.offsetWidth; intro.classList.add('is-turn'); } });
+      // a sideways swipe on the card turns the slide too
+      let sx = null;
+      cardAbout.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+      cardAbout.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) pager.querySelector(`[data-go="${dx < 0 ? 1 : -1}"]`).click(); });
+    }
     function placeIntro() {
       if (!intro || !cardAbout) return;
-      const inCard = wideMq.matches;
-      (inCard ? cardAbout : introHome).append(intro);
-      aboutEl.classList.toggle('intro-in-card', inCard);
-      if (inCard) showAbout(); else card.classList.remove('is-on');
+      cardAbout.append(intro); if (pager) cardAbout.append(pager);
+      aboutEl.classList.add('intro-in-card');
+      setSlide(slide); showAbout();
     }
     function swap(about) {
       cardAbout.hidden = !about; cardMember.hidden = about; card.classList.toggle('is-about', about);
       card.classList.add('is-on'); card.classList.remove('is-swap'); void card.offsetWidth; card.classList.add('is-swap');
     }
-    function showAbout() { if (wideMq.matches && card && !card.classList.contains('is-about')) swap(true); }
+    function showAbout() { if (card && !card.classList.contains('is-about')) swap(true); }
     placeIntro(); wideMq.addEventListener?.('change', placeIntro);
     function showMember(k) {
       const li = members[k]; if (!card || !li) return;
@@ -1134,8 +1158,8 @@ function init() {
         names: members.map(li => li.textContent.trim()),
         onState: ({ member, atTop }) => {
           if (member !== null) showMember(member);
-          else if (!wideMq.matches) card?.classList.remove('is-on');   // narrow: the card only shows under an open flat
-          else if (atTop) showAbout();
+          else if (atTop) showAbout();   // the rooftop: the About card
+          else if (!wideMq.matches) card?.classList.remove('is-on');   // narrow, between floors: no card
         },
       })).catch(err => console.error(err));
       return made;

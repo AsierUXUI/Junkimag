@@ -473,9 +473,14 @@ void main() {`)
   // on narrow ones, above the card along the bottom
   function focusFloor() {
     if (atTop || ride) return setHover(null);   // up at the roof (or riding up): nothing open
-    ptr.set(wide ? 0.3 : 0, wide ? 0.05 : 0.3); ray.setFromCamera(ptr, camera);
+    // narrow: look a little above the middle (the card covers the bottom), sliding down at the very
+    // end of the scroll so the lowest flat, which never rises that high, still gets its turn
+    const endK = Math.min(1, Math.max(0, (prog - 0.88) / 0.1));
+    ptr.set(wide ? 0.3 : 0, wide ? 0.05 : 0.3 - 0.55 * endK); ray.setFromCamera(ptr, camera);
     if (!ray.ray.intersectPlane(facadePlane, hitP)) return;
     const k = hover && Math.abs(hitP.y - (hover.y + FH / 2)) < FH * 0.6 ? hover : rooms.find(rm => hitP.y >= rm.y && hitP.y < rm.y + FH);   // a little hysteresis
+    const lowest = rooms.reduce((m, rm) => rm.y < m.y ? rm : m, rooms[0]);
+    if (!k && endK > 0 && hitP.y < lowest.y) return setHover(lowest);   // past the bottom flat (looking at the shop): keep it open
     setHover(k || null);
   }
 
