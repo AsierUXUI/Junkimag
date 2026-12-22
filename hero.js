@@ -1064,6 +1064,17 @@ function init() {
   { const sec = $('tower'); let made = false;
     // start fetching the tower's code as soon as someone heads for About, so it's ready on arrival
     const warm = () => import('./crew.js').catch(() => {});
+    // and once the first page has settled, fetch the tower's files quietly in the background
+    // (not on slow or data-saving connections), so About opens from the cache
+    addEventListener('load', () => setTimeout(() => {
+      const c = navigator.connection; if (c?.saveData || /2g/.test(c?.effectiveType || '')) return;
+      (window.requestIdleCallback || setTimeout)(() => {
+        warm();
+        for (const href of ['models/furniture.glb', 'img/crew/smoker.webp', 'img/crew/jonas.webp', 'img/crew/asier-stamp.webp', 'img/mind-inc-wordmark.png']) {
+          const l = document.createElement('link'); l.rel = 'prefetch'; l.href = href; document.head.append(l);
+        }
+      });
+    }, 2500), { once: true });
     document.querySelectorAll('[data-view="about"]').forEach(l => ['pointerenter', 'touchstart', 'focus'].forEach(t => l.addEventListener(t, warm, { once: true, passive: true })));
     const members = sec ? [...sec.querySelectorAll('#crew-names li')] : [];
     // the card for the floor in focus: name, a short bio and the issues they're in (from the list's data-*).
