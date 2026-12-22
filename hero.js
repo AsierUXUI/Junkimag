@@ -1087,36 +1087,25 @@ function init() {
     const intro = aboutEl.querySelector('.about-intro'), introHome = intro?.parentElement;
     const cardAbout = card?.querySelector('.tower__card-about'), cardMember = card?.querySelector('.tower__card-member');
     const wideMq = matchMedia('(hover: hover) and (min-width: 1000px)');
-    // Every screen: the About text lives in that card while you're up at the roof. It's moved, not
-    // copied, so the page has it once. On narrow screens the card is a slip at the bottom, so the
-    // text is cut into slides with arrows underneath.
-    const SLIDES = [['.lead', '.manifesto__mark', '.manifesto__head'], ['.manifesto p:not(.manifesto__head)'], ['.contacts', '.company', '.credits']];
-    let slide = 0, pager = null;
-    if (intro) SLIDES.forEach((sels, k) => sels.forEach(sel => intro.querySelectorAll(sel).forEach(n => { n.dataset.slide = k; })));
-    function setSlide(k) {
-      slide = Math.max(0, Math.min(SLIDES.length - 1, k)); intro.dataset.at = slide;
-      if (!pager) return;
-      pager.querySelector('[data-go="-1"]').disabled = slide === 0;
-      pager.querySelector('[data-go="1"]').disabled = slide === SLIDES.length - 1;
-      pager.querySelectorAll('.about-pager__dot').forEach((d, i) => d.classList.toggle('is-on', i === slide));
-      pager.querySelector('.about-pager__count').textContent = `${slide + 1} / ${SLIDES.length}`;
-    }
-    if (intro && cardAbout) {
-      pager = document.createElement('div'); pager.className = 'about-pager';
-      pager.innerHTML = `<button type="button" class="about-pager__btn" data-go="-1" aria-label="Previous">←</button>
-        <span class="about-pager__dots" aria-hidden="true">${SLIDES.map(() => '<i class="about-pager__dot"></i>').join('')}</span><span class="sr-only about-pager__count"></span>
-        <button type="button" class="about-pager__btn" data-go="1" aria-label="Next">→</button>`;
-      pager.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { setSlide(slide + Number(b.dataset.go)); intro.classList.remove('is-turn'); void intro.offsetWidth; intro.classList.add('is-turn'); } });
-      // a sideways swipe on the card turns the slide too
-      let sx = null;
-      cardAbout.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
-      cardAbout.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) pager.querySelector(`[data-go="${dx < 0 ? 1 : -1}"]`).click(); });
+    // The About text lives in that card while you're up at the roof (moved, not copied, so the page
+    // has it once). On narrow screens the opening lines (the strapline, the mark and the headline)
+    // float over the sky above the roof instead, and the card keeps the manifesto and contacts.
+    const manifesto = intro?.querySelector('.manifesto');
+    const heroBits = intro ? ['.lead', '.manifesto__mark', '.manifesto__head'].map(q => intro.querySelector(q)) : [];
+    let hero = null;
+    if (intro && sec) {
+      hero = document.createElement('div'); hero.className = 'tower__hero'; sec.querySelector('.tower__stick').append(hero);
+      // it drifts off as soon as you start down the building
+      addEventListener('scroll', () => { if (mode === 'about') aboutEl.classList.toggle('below-roof', sec.getBoundingClientRect().top < -24); }, { passive: true });
     }
     function placeIntro() {
       if (!intro || !cardAbout) return;
-      cardAbout.append(intro); if (pager) cardAbout.append(pager);
+      cardAbout.append(intro);
       aboutEl.classList.add('intro-in-card');
-      setSlide(slide); showAbout();
+      const [lead, mark, head] = heroBits;
+      if (wideMq.matches) { manifesto.prepend(mark, head); intro.prepend(lead); }
+      else hero.append(lead, mark, head);
+      showAbout();
     }
     function swap(about) {
       cardAbout.hidden = !about; cardMember.hidden = about; card.classList.toggle('is-about', about);
