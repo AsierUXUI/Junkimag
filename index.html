@@ -38,17 +38,17 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=124",
-        "./detail.js": "./detail.js?v=124",
-        "./covers.js": "./covers.js?v=124",
-        "./zine-mesh.js": "./zine-mesh.js?v=124",
-        "./wheel-steps.js": "./wheel-steps.js?v=124",
-        "./trail.js": "./trail.js?v=124",
-        "./gallery.js": "./gallery.js?v=124",
-        "./landing.js": "./landing.js?v=124",
-        "./perf.js": "./perf.js?v=124",
-        "./reader.js": "./reader.js?v=124",
-        "./crew.js": "./crew.js?v=124"
+        "./hero.js": "./hero.js?v=125",
+        "./detail.js": "./detail.js?v=125",
+        "./covers.js": "./covers.js?v=125",
+        "./zine-mesh.js": "./zine-mesh.js?v=125",
+        "./wheel-steps.js": "./wheel-steps.js?v=125",
+        "./trail.js": "./trail.js?v=125",
+        "./gallery.js": "./gallery.js?v=125",
+        "./landing.js": "./landing.js?v=125",
+        "./perf.js": "./perf.js?v=125",
+        "./reader.js": "./reader.js?v=125",
+        "./crew.js": "./crew.js?v=125"
       }
     }
   </script>
@@ -56,16 +56,16 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=124">
-  <link rel="modulepreload" href="./covers.js?v=124">
-  <link rel="modulepreload" href="./zine-mesh.js?v=124">
-  <link rel="modulepreload" href="./perf.js?v=124">
-  <link rel="modulepreload" href="./wheel-steps.js?v=124">
-  <link rel="modulepreload" href="./detail.js?v=124">
-  <link rel="modulepreload" href="./trail.js?v=124">
-  <link rel="modulepreload" href="./landing.js?v=124">
-  <link rel="modulepreload" href="./gallery.js?v=124">
-  <link rel="modulepreload" href="./reader.js?v=124">
+  <link rel="modulepreload" href="./hero.js?v=125">
+  <link rel="modulepreload" href="./covers.js?v=125">
+  <link rel="modulepreload" href="./zine-mesh.js?v=125">
+  <link rel="modulepreload" href="./perf.js?v=125">
+  <link rel="modulepreload" href="./wheel-steps.js?v=125">
+  <link rel="modulepreload" href="./detail.js?v=125">
+  <link rel="modulepreload" href="./trail.js?v=125">
+  <link rel="modulepreload" href="./landing.js?v=125">
+  <link rel="modulepreload" href="./gallery.js?v=125">
+  <link rel="modulepreload" href="./reader.js?v=125">
   <style>
     /* the carousel's hill and circular text take the two inks of the zine in front (hero.js) */
     @property --hill-a { syntax: '<color>'; inherits: true; initial-value: #E4FF5C; }
@@ -846,6 +846,16 @@
       background: linear-gradient(170deg, var(--hill-a), var(--hill-b) 80%);
     }
     #wipe.is-on { visibility: visible; pointer-events: auto; }
+    /* into About: the cover is the night sky the tower stands in */
+    #wipe.is-night {
+      background:
+        radial-gradient(1.5px 1.5px at 12% 22%, #fff 60%, transparent), radial-gradient(1px 1px at 28% 64%, #fff 60%, transparent),
+        radial-gradient(1.5px 1.5px at 47% 18%, #fff 60%, transparent), radial-gradient(1px 1px at 66% 42%, #fff 60%, transparent),
+        radial-gradient(1.5px 1.5px at 83% 12%, #fff 60%, transparent), radial-gradient(1px 1px at 91% 70%, #fff 60%, transparent),
+        radial-gradient(1px 1px at 7% 84%, #fff 60%, transparent), radial-gradient(1.5px 1.5px at 58% 88%, #fff 60%, transparent),
+        linear-gradient(#0B1024, #161D3C 60%, #0B1024);
+    }
+    #wipe.is-night i { display: none; }
     #wipe i {
       position: absolute; inset: 0; background: var(--ink); opacity: .13;
       -webkit-mask: url(img/jonas-drawing.webp) center top / min(1400px, 140vw) auto repeat;
@@ -1261,9 +1271,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=124"></script>
+  <script src="zines.js?v=125"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=124"></script>
+  <script src="order.js?v=125"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // About's skyline: the lights follow the pointer
@@ -1283,6 +1293,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=124"></script>
+  <script type="module" src="hero.js?v=125"></script>
 </body>
 </html>
