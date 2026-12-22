@@ -38,7 +38,8 @@ export function createTrail({ inks = ['#FF48B0', '#0078BF'] } = {}) {
   addEventListener('resize', resize); resize();
 
   addEventListener('pointermove', e => {
-    if (!enabled || e.pointerType !== 'mouse') { last = null; return; }
+    // no trail while drawing in the gallery or spraying the building: the pen is the cursor then
+    if (!enabled || e.pointerType !== 'mouse' || document.querySelector('.is-drawing, .is-spraying')) { last = null; return; }
     const p = { x: e.clientX, y: e.clientY };
     if (!last) { last = p; return; }
     const dx = p.x - last.x, dy = p.y - last.y, dist = Math.hypot(dx, dy);
