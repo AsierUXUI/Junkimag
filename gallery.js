@@ -625,15 +625,24 @@ function createSketch(el, img) {
     const x = c.getContext('2d');
     x.drawImage(img, 0, 0, w, h);
     paint(x, strokes(), 0, 0, w, h);
-    c.toBlob(b => {
-      if (!b) return;
+    // made synchronously, so the save/share still counts as the tap that asked for it (phones block it otherwise)
+    const bin = atob(c.toDataURL('image/png').split(',')[1]), bytes = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+    const file = new File([bytes], 'junki-masterpiece.png', { type: 'image/png' });
+    const thanks = () => { modal.classList.add('is-open'); modal.querySelector('.sketch-modal__close').focus({ preventScroll: true }); };
+    // phones: the share sheet ("Save Image" puts it in Photos); a plain download often goes nowhere there
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+      navigator.share({ files: [file], title: 'Junki masterpiece' }).then(thanks, err => { if (err?.name !== 'AbortError') download(); });
+      return;
+    }
+    download();
+    function download() {
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(b); a.download = 'junki-masterpiece.png';
+      a.href = URL.createObjectURL(file); a.download = file.name;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      modal.classList.add('is-open');
-      modal.querySelector('.sketch-modal__close').focus({ preventScroll: true });
-    }, 'image/png');
+      thanks();
+    }
   }
   bar.addEventListener('click', e => {
     const act = e.target.closest('[data-act]')?.dataset.act;
