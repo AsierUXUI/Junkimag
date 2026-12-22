@@ -1070,7 +1070,7 @@ function init() {
       const c = navigator.connection; if (c?.saveData || /2g/.test(c?.effectiveType || '')) return;
       (window.requestIdleCallback || setTimeout)(() => {
         warm();
-        for (const href of ['models/furniture.glb', 'img/crew/smoker.webp', 'img/crew/jonas.webp', 'img/crew/asier-stamp.webp', 'img/mind-inc-wordmark.png']) {
+        for (const href of ['models/furniture.glb', 'img/crew/smoker.webp', 'img/crew/jonas.webp', 'img/crew/asier-stamp.webp', 'img/mind-inc-mark.png']) {
           const l = document.createElement('link'); l.rel = 'prefetch'; l.href = href; document.head.append(l);
         }
       });

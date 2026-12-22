@@ -197,7 +197,7 @@ void main() {`)
   // ── the tower ──
   const rooms = [], facades = [];
   const paintable = [];   // walls you can spray on (graffiti.js)
-  // street floor: shop window, the pink door, the yellow Mind Inc. sign
+  // street floor: shop windows, the pink door, and Mind Inc.'s neon in the window
   const shopTex = canvasTex(FW, FHpx, (x, w, h) => {
     stone(x, w, h);
     windowAt(x, w * 0.06, h * 0.22, w * 0.3, h * 0.66, false); windowAt(x, w * 0.64, h * 0.22, w * 0.3, h * 0.66, false);
@@ -211,11 +211,54 @@ void main() {`)
   const shop = new THREE.Mesh(new THREE.PlaneGeometry(W, FH), nightMat(new THREE.MeshLambertMaterial({ map: shopTex }), shopGlow, 0.9));
   shop.position.set(0, FH / 2, 0); shop.receiveShadow = true; building.add(shop);
   paintable.push({ key: 'shop', mesh: shop, w: W, h: FH });
-  // the shop sign: Mind Inc.'s hand-drawn wordmark on yellow
-  const signTex = canvasTex(512, 96, (x) => { x.fillStyle = '#FFE800'; x.fillRect(0, 0, 512, 96); });
-  { const im = new Image(); im.onload = () => { const x = signTex.image.getContext('2d'), h = 64, w = h * im.width / im.height; x.drawImage(im, 256 - w / 2, 16, w, h); signTex.needsUpdate = true; dirty = true; }; im.src = 'img/mind-inc-wordmark.png'; }
-  const sign = box(1.6, 0.26, 0.08, -0.8, FH * 0.8, 0.02, new THREE.MeshLambertMaterial({ map: signTex }));   // over the door, under the cornice
-  sign.material.map = signTex;
+  // the shop sign: Mind Inc.'s M·inc logo as a pink neon hanging in the left shop window.
+  // The tubes trace the outline of the letters (the logo minus a shrunk copy of itself), over a soft glow.
+  const neonTex = canvasTex(512, 512, () => {});
+  const neonMat = new THREE.MeshBasicMaterial({ map: neonTex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 });
+  { const im = new Image();
+    im.onload = () => {
+      const S = 512, L = 340, o = (S - L) / 2, T = 8;
+      const layer = () => { const c = document.createElement('canvas'); c.width = c.height = S; return [c, c.getContext('2d')]; };
+      const [tube, tx] = layer(), [inner, ix] = layer();
+      tx.drawImage(im, o, o, L, L); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#FF48B0'; tx.fillRect(0, 0, S, S);
+      ix.drawImage(tube, 0, 0); ix.globalCompositeOperation = 'destination-in';
+      for (let a = 0; a < 16; a++) ix.drawImage(tube, Math.cos(a / 16 * 6.283) * T, Math.sin(a / 16 * 6.283) * T);
+      tx.globalCompositeOperation = 'destination-out'; tx.drawImage(inner, 0, 0);
+      const x = neonTex.image.getContext('2d');
+      x.clearRect(0, 0, S, S);
+      x.shadowColor = '#FF48B0';
+      for (const b of [44, 22, 10]) { x.shadowBlur = b; x.drawImage(tube, 0, 0); }   // the glow round the tubes
+      x.shadowBlur = 0; x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.85;
+      x.filter = 'blur(1.5px)'; x.drawImage(tube, 0, 0); x.filter = 'none';
+      const [core, cx] = layer(); cx.drawImage(tube, 0, 0); cx.globalCompositeOperation = 'source-in'; cx.fillStyle = '#FFE3F2'; cx.fillRect(0, 0, S, S);
+      x.globalCompositeOperation = 'source-over'; x.globalAlpha = 0.9; x.filter = 'blur(0.6px)';
+      x.save(); x.translate(S / 2, S / 2); x.scale(0.985, 0.985); x.translate(-S / 2, -S / 2); x.drawImage(core, 0, 0); x.restore();   // the hot white-pink core of each tube
+      x.filter = 'none'; x.globalAlpha = 1;
+      neonTex.needsUpdate = true; neonMat.opacity = 1; dirty = true;
+    };
+    im.src = 'img/mind-inc-mark.png'; }
+  const neon = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.98), neonMat);
+  neon.position.set(-W / 2 + W * 0.21, FH * 0.45, 0.014); neon.renderOrder = 3; building.add(neon);
+  { // the black acrylic board it's mounted on, hanging from two chains, so the pink reads against the lit shop
+    const bc = document.createElement('canvas'); bc.width = bc.height = 256;
+    const bx = bc.getContext('2d'); bx.fillStyle = '#140C18'; bx.beginPath(); bx.roundRect(4, 4, 248, 248, 22); bx.fill();
+    bx.strokeStyle = 'rgba(255,72,176,.35)'; bx.lineWidth = 3; bx.stroke();
+    const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace;
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), new THREE.MeshBasicMaterial({ map: bt, transparent: true }));
+    board.position.set(neon.position.x, neon.position.y, 0.008); building.add(board);
+    for (const dx of [-0.3, 0.3]) box(0.012, FH * 0.78 - neon.position.y - 0.4, 0.012, neon.position.x + dx - 0.006, neon.position.y + 0.4, 0.006, 0x2A2A2A);
+  }
+  // a neon buzz: every few seconds it stutters off and on
+  let buzzAt = performance.now() + 3000, buzz = null;
+  const neonTick = now => {
+    if (reduce) return false;
+    if (!buzz && now > buzzAt) buzz = { t0: now, n: 2 + Math.floor(Math.random() * 3) };
+    if (!buzz) return false;
+    const k = Math.floor((now - buzz.t0) / 70);
+    if (k >= buzz.n * 2) { buzz = null; buzzAt = now + 4000 + Math.random() * 7000; neonMat.opacity = 1; return true; }
+    neonMat.opacity = k % 2 ? 1 : 0.25 + Math.random() * 0.2;
+    return true;
+  };
   box(W + 0.3, 0.14, 0.3, -W / 2 - 0.15, FH - 0.07, -0.05, STONE_DARK);   // the shop's cornice
   for (const sx of [-W / 2 + 0.1, W / 2 - 0.4]) box(0.3, 0.42, 0.3, sx, 0, 0.02, 0xA77B5A);   // planters
   // the shop's sides: plain brick, so the corner reads as solid down to the street
@@ -468,6 +511,7 @@ void main() {`)
     const sf = reduce ? 0 : Math.floor(now / 600) % SMOKE_FRAMES;
     if (sf !== smokeFrame) { smokeFrame = sf; smoker.material.map.offset.x = sf / SMOKE_FRAMES; dirty = true; }
     if (graffiti?.tick(now)) dirty = true;
+    if (neonTick(now)) dirty = true;
     if (!dirty) return;
     place(); placeBulbs(); renderer.render(scene, camera); dirty = false;
   }
