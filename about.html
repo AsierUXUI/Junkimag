@@ -37,18 +37,18 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=133",
-        "./detail.js": "./detail.js?v=133",
-        "./covers.js": "./covers.js?v=133",
-        "./zine-mesh.js": "./zine-mesh.js?v=133",
-        "./wheel-steps.js": "./wheel-steps.js?v=133",
-        "./trail.js": "./trail.js?v=133",
-        "./gallery.js": "./gallery.js?v=133",
-        "./landing.js": "./landing.js?v=133",
-        "./perf.js": "./perf.js?v=133",
-        "./reader.js": "./reader.js?v=133",
-        "./crew.js": "./crew.js?v=133",
-        "./graffiti.js": "./graffiti.js?v=133"
+        "./hero.js": "./hero.js?v=134",
+        "./detail.js": "./detail.js?v=134",
+        "./covers.js": "./covers.js?v=134",
+        "./zine-mesh.js": "./zine-mesh.js?v=134",
+        "./wheel-steps.js": "./wheel-steps.js?v=134",
+        "./trail.js": "./trail.js?v=134",
+        "./gallery.js": "./gallery.js?v=134",
+        "./landing.js": "./landing.js?v=134",
+        "./perf.js": "./perf.js?v=134",
+        "./reader.js": "./reader.js?v=134",
+        "./crew.js": "./crew.js?v=134",
+        "./graffiti.js": "./graffiti.js?v=134"
       }
     }
   </script>
@@ -56,16 +56,16 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=133">
-  <link rel="modulepreload" href="./covers.js?v=133">
-  <link rel="modulepreload" href="./zine-mesh.js?v=133">
-  <link rel="modulepreload" href="./perf.js?v=133">
-  <link rel="modulepreload" href="./wheel-steps.js?v=133">
-  <link rel="modulepreload" href="./detail.js?v=133">
-  <link rel="modulepreload" href="./trail.js?v=133">
-  <link rel="modulepreload" href="./landing.js?v=133">
-  <link rel="modulepreload" href="./gallery.js?v=133">
-  <link rel="modulepreload" href="./reader.js?v=133">
+  <link rel="modulepreload" href="./hero.js?v=134">
+  <link rel="modulepreload" href="./covers.js?v=134">
+  <link rel="modulepreload" href="./zine-mesh.js?v=134">
+  <link rel="modulepreload" href="./perf.js?v=134">
+  <link rel="modulepreload" href="./wheel-steps.js?v=134">
+  <link rel="modulepreload" href="./detail.js?v=134">
+  <link rel="modulepreload" href="./trail.js?v=134">
+  <link rel="modulepreload" href="./landing.js?v=134">
+  <link rel="modulepreload" href="./gallery.js?v=134">
+  <link rel="modulepreload" href="./reader.js?v=134">
   <style>
     /* the carousel's hill and circular text take the two inks of the zine in front (hero.js) */
     @property --hill-a { syntax: '<color>'; inherits: true; initial-value: #E4FF5C; }
@@ -626,6 +626,8 @@
     .sketchbar__pen[aria-pressed="true"] { background: var(--pink); color: var(--ink); }
     .sketchbar__export { background: var(--ink); color: var(--paper); }
     .sketchbar__export:hover, .sketchbar__export:focus-visible { background: var(--pink); color: var(--ink); }
+    /* just the Draw button until it's switched on; then the inks and tools slide in */
+    .lightbox:not(.is-drawing) .sketchbar > :not(.sketchbar__pen) { display: none; }
     .sketchbar__inks { display: flex; gap: 5px; padding: 0 6px; }
     .sketchbar__tools { display: flex; gap: 2px; padding: 0 4px; border-left: 1px solid rgba(0,0,0,.15); border-right: 1px solid rgba(0,0,0,.15); }
     .sketchbar__tool { width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: var(--ink); cursor: pointer; display: grid; place-items: center; padding: 0; transition: background .2s var(--ease-io); }
@@ -1284,9 +1286,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=133"></script>
+  <script src="zines.js?v=134"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=133"></script>
+  <script src="order.js?v=134"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // About's skyline: the lights follow the pointer
@@ -1306,6 +1308,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=133"></script>
+  <script type="module" src="hero.js?v=134"></script>
 </body>
 </html>
