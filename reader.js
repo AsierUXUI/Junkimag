@@ -219,6 +219,8 @@ export function createReader({ onOpen, onClose } = {}) {
     $('.reader__title').textContent = `${z.title} · ${total} pages`;
     buildThumbs();
     el.classList.add('is-open'); isOpen = true;
+    // its own history entry (same URL), so the phone's back button closes the reader instead of leaving the page
+    if (!history.state?.reader) history.pushState({ ...(history.state || {}), reader: true }, '', location.href);
     document.documentElement.classList.add('reader-open');
     onOpen?.();
     count.textContent = 'Loading…';
@@ -228,9 +230,10 @@ export function createReader({ onOpen, onClose } = {}) {
     $('.reader__close').focus({ preventScroll: true });
   }
 
-  function close() {
+  function close(fromBack = false) {
     if (!isOpen) return;
     isOpen = false;
+    if (!fromBack && history.state?.reader) history.back();   // drop the reader's history entry too
     el.classList.remove('is-open'); setDrawer(false); setLoupe(false); lastPtr = null;
     document.documentElement.classList.remove('reader-open');
     setTimeout(() => { if (!isOpen) { pf?.destroy(); pf = null; stage.innerHTML = ''; } }, 400);
@@ -238,7 +241,8 @@ export function createReader({ onOpen, onClose } = {}) {
     lastFocus?.focus?.({ preventScroll: true });
   }
 
-  $('.reader__close').addEventListener('click', close);
+  $('.reader__close').addEventListener('click', () => close());
+  addEventListener('popstate', () => { if (isOpen) close(true); });
   pagesBtn.addEventListener('click', () => setDrawer(!el.classList.contains('is-drawer')));
   $('.reader__prev').addEventListener('click', () => pf?.flipPrev());
   $('.reader__next').addEventListener('click', () => pf?.flipNext());
