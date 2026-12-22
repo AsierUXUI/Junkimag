@@ -1,9 +1,10 @@
 // Shared render quality. Every WebGL canvas starts sharp (up to 2× on retina screens);
 // if the device can't keep up (most frames slower than ~45 fps), resolution steps down
-// for all of them together, so weaker tablets and laptops stay smooth.
+// for all of them together, so weaker tablets and laptops stay smooth. Once it's running
+// smoothly again it steps back up, so one heavy moment doesn't leave everything blurry.
 const MAX = Math.min(window.devicePixelRatio || 1, 2);
 const MIN = Math.min(MAX, 0.75);
-let level = 1, frames = 0, slow = 0, last = 0, paused = false;
+let level = 1, frames = 0, slow = 0, last = 0, paused = false, smooth = 0, cap = 1, raised = false;
 const listeners = new Set();
 
 export const pixelRatio = () => Math.max(MIN, MAX * level);
@@ -17,8 +18,14 @@ export function sample(now) {
   if (frames < 40) return;
   if (slow > 24 && pixelRatio() > MIN) {
     level *= 0.8;
+    if (raised) cap = level;   // it couldn't hold the sharper setting: stay at this one from now on
+    raised = false;
+    listeners.forEach(fn => fn(pixelRatio()));
+  } else if (slow < 3 && level < cap && ++smooth >= 3) {   // ~2 s of smooth frames: sharpen again
+    level = Math.min(cap, level / 0.8); smooth = 0; raised = true;
     listeners.forEach(fn => fn(pixelRatio()));
   }
+  if (slow >= 3) smooth = 0;
   frames = 0; slow = 0;
 }
 // one-off heavy moments (texture uploads, page switches) shouldn't count against the device

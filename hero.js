@@ -1059,6 +1059,7 @@ function init() {
   // ── About ↔ the rest: the lime hill rises to fill the screen, the view
   // changes behind it, then it lifts away (or sinks back into the hill)
   const aboutEl = $('about'), wipeEl = $('wipe');
+  let buildTower = () => Promise.resolve();
   // the crew's 3D building: only built once About is open and you scroll near it
   { const sec = $('tower'); let made = false;
     // start fetching the tower's code as soon as someone heads for About, so it's ready on arrival
@@ -1098,7 +1099,7 @@ function init() {
       const ul = card.querySelector('.tower__card-issues'); ul.replaceChildren(...issues.map((z, i) => {
         const a = document.createElement('a'); a.className = 'tower__zine'; a.href = encodeURIComponent(z.slug);
         a.title = `${z.issue} · ${z.title}`; a.style.setProperty('--r', tilt[i % tilt.length] + 'deg');
-        const img = new Image(120, 170); img.src = z.read?.dir ? `${z.read.dir}/thumbs/01.jpg` : z.front; img.alt = z.issue; img.loading = 'lazy'; img.decoding = 'async';
+        const img = new Image(120, 170); img.src = z.front ? z.front.replace('/pages/', '/preview/') : `${z.read.dir}/thumbs/01.jpg`;   // 320 px wide: sharp on retina img.alt = z.issue; img.loading = 'lazy'; img.decoding = 'async';
         const tag = document.createElement('span'); tag.textContent = z.issue.replace(/^Nº\s*/, '');
         a.append(img, tag);
         const item = document.createElement('li'); item.append(a); return item;
@@ -1111,9 +1112,11 @@ function init() {
       const a = e.target.closest('.tower__card-issues a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
       e.preventDefault(); history.pushState({}, '', a.getAttribute('href')); dispatchEvent(new PopStateEvent('popstate'));
     });
-    if (sec) new IntersectionObserver(([e]) => {
-      if (made || !e.isIntersecting || mode !== 'about') return; made = true;
-      import('./crew.js').then(({ createCrewTower }) => createCrewTower({
+    // build it (once); the page switch waits for this behind its cover, so the heavy part
+    // happens while nothing moves on screen
+    buildTower = () => {
+      if (made || !sec || mode !== 'about') return made || Promise.resolve();
+      made = import('./crew.js').then(({ createCrewTower }) => createCrewTower({
         section: sec, canvas: sec.querySelector('.tower__gl'),
         names: members.map(li => li.textContent.trim()),
         onState: ({ member, atTop }) => {
@@ -1122,7 +1125,9 @@ function init() {
           else if (atTop) showAbout();
         },
       })).catch(err => console.error(err));
-    }, { rootMargin: '600px 0px' }).observe(sec); }
+      return made;
+    };
+    if (sec) new IntersectionObserver(([e]) => { if (e.isIntersecting) buildTower(); }, { rootMargin: '600px 0px' }).observe(sec); }
   aboutEl.querySelectorAll(':is(.lead, .manifesto > *, .contacts, .company, .credits)')
     .forEach((el, i) => el.style.setProperty('--i', i));
   // the hill is a circle arc (centre 515, 532, radius 500 in its SVG units): sampled into points
@@ -1144,9 +1149,9 @@ function init() {
       }
       return out;
     }
-    const shift = state === 'below' ? H * 1.4 : state === 'above' ? -H * 1.2 : 0;
+    const shift = state === 'below' ? H * 1.6 : state === 'above' ? -H * 1.25 : 0;
     for (let i = 0; i < hillNums.length; i += 2)
-      out.push(W / 2 + (hillNums[i] - 515) * (0.64 * W / 395), -0.05 * H + (hillNums[i + 1] - 100) * (1.15 * H / 340) + shift);
+      out.push(W / 2 + (hillNums[i] - 515) * (0.8 * W / 395), -0.2 * H + (hillNums[i + 1] - 100) * (1.35 * H / 340) + shift);   // big enough to cover the corners
     return out;
   }
   function wipeTo(from, to, dur, ease) {
@@ -1171,11 +1176,18 @@ function init() {
     if (reduce || (!toAbout && !fromAbout) || (view === 'zines' && mode === 'detail')) { switchView(view, opts); return; }
     wiping = true;
     const io = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    // the cover takes the colours of where you're going: night sky into About, the hill out of it
+    wipeEl.classList.toggle('is-night', toAbout);
     if (toAbout) {
       // out of the carousel's hill, or up from below
-      await wipeTo(mode === 'home' ? 'hill' : 'below', 'full', 0.3, io);
+      await wipeTo(mode === 'home' ? 'hill' : 'below', 'full', 0.34, io);
       switchView(view, opts); scrollTo(0, 0);
-      await wipeTo('full', 'above', 0.3, easeCubicIn);
+      // build the tower while the screen is covered (at most ~1.2 s), then lift off
+      await Promise.race([buildTower(), new Promise(r => setTimeout(r, 1200))]);
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      aboutEl.classList.remove('is-reveal'); void aboutEl.offsetWidth; aboutEl.classList.add('is-reveal');   // the text prints in as the cover lifts
+      holdQuality(1500);
+      await wipeTo('full', 'above', 0.42, easeCubicIn);
     } else {
       await wipeTo('below', 'full', 0.28, io);
       switchView(view, opts); scrollTo(0, 0);

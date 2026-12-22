@@ -13,7 +13,7 @@
 // (FIGURES below), and the smoking guy from the old site sits on the roof.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { pixelRatio, onQualityChange } from './perf.js';
+import { pixelRatio, onQualityChange, hold } from './perf.js';
 
 const INK = 0x111111, PAPER = 0xF2F0EB;
 const INKS = ['#FF48B0', '#0078BF', '#FFE800', '#00A95C', '#FF6C2F', '#765BA7'];
@@ -168,12 +168,12 @@ void main() {`)
 
   // ── placeholder people ──
   const rand = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const loadTex = src => { const t = new THREE.TextureLoader().load(src, () => { dirty = true; }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const loadTex = src => { const t = new THREE.TextureLoader().load(src, () => { dirty = true; }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   // a flat drawing standing on its bottom edge, turned to the camera; its shadow follows the outline
   function cutout(src, h, aspect, frames = 1) {
     const map = loadTex(src); if (frames > 1) map.repeat.set(1 / frames, 1);
     const geo = new THREE.PlaneGeometry(h * aspect, h); geo.translate(0, h / 2, 0);
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide, color: 0xF2EEE6 }));   // unlit: the drawings keep their own ink, no shade over them
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map, transparent: true, alphaTest: 0.05, side: THREE.DoubleSide, color: 0xF2EEE6 }));   // unlit: the drawings keep their own ink, no shade over them
     m.rotation.y = FACING; m.castShadow = true; return m;
   }
   let figure = null;   // the drawing for the floor being built, if its member has one
@@ -271,6 +271,19 @@ void main() {`)
   const board = box(2.1, 0.85, 0.08, -1.05, top + 1.45, -0.95, new THREE.MeshLambertMaterial({ color: 0xFFE800 }));
   const logoPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.7), new THREE.MeshBasicMaterial({ map: logo, transparent: true }));
   logoPlane.position.set(0, 0, 0.042); board.add(logoPlane);
+  // billboard lamps: three heads on short arms under the board, washing it with warm light from below
+  const signLight = new THREE.SpotLight(0xFFD58A, 0, 2.6, 1.0, 0.8, 1);
+  signLight.position.set(0, top + 1.3, -0.42); signLight.target.position.set(0, top + 1.95, -0.87);
+  scene.add(signLight, signLight.target);
+  const beamMat = new THREE.MeshBasicMaterial({ color: 0xFFD98A, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const lampGlow = new THREE.MeshBasicMaterial({ color: 0xFFE7B0 });
+  for (const lx of [-0.7, 0, 0.7]) {
+    box(0.03, 0.03, 0.34, lx - 0.015, top + 1.4, -0.87, INK);   // the arm out from the board
+    const head = box(0.18, 0.07, 0.11, lx - 0.09, top + 1.33, -0.58, INK); head.rotation.x = -0.5;
+    const lens = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.012, 0.08), lampGlow); lens.position.set(0, 0.04, 0); head.add(lens);
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.75, 20, 1, true), beamMat);   // apex at the lamp, opening up onto the board
+    beam.rotation.x = Math.PI - 0.42; beam.position.set(lx, top + 1.68, -0.74); building.add(beam);
+  }
   // the smoking guy from the old site, sitting on top of the water tank (6 frames)
   const SMOKE_FRAMES = 6;
   const smoker = cutout('img/crew/smoker.webp', 0.7, 324 / 328, SMOKE_FRAMES);
@@ -285,6 +298,7 @@ void main() {`)
     if (Math.abs(n - dark) < 1e-3) return; dark = n; dirty = true;
     hemi.intensity = 1.25 + (0.3 - 1.25) * n; hemi.color.lerpColors(DAY.sky, NIGHT.sky, n); hemi.groundColor.lerpColors(DAY.ground, NIGHT.ground, n);
     sun.intensity = 2.4 + (0.45 - 2.4) * n; sun.color.lerpColors(DAY.sun, NIGHT.sun, n);
+    signLight.intensity = 5 * n; beamMat.opacity = 0.05 * n;   // the billboard lamps come on with the dark
     for (const m of glowMats) m.emissiveIntensity = n * m.userData.glow;
     section.style.setProperty('--night', n.toFixed(3)); section.style.setProperty('--dusk', Math.max(0, (1 - n) / 0.2).toFixed(3)); section.classList.toggle('is-night', n > 0.5);
     document.documentElement.classList.toggle('tower-night', n > 0.3);   // the phone nav gets a paper pill
@@ -322,6 +336,7 @@ void main() {`)
 
   // the furniture: one file for the whole tower, each piece cloned into the flats that use it
   new GLTFLoader().load('models/furniture.glb', gltf => {
+    hold(1500);   // placing the furniture is a one-off heavy moment
     const lib = {};
     for (const sc of gltf.scenes) for (const c of sc.children) lib[c.name] = c;
     for (const rm of rooms) for (const [name, x, z, turn = 0, y = 0] of rm.layout.pieces) {
@@ -446,5 +461,7 @@ void main() {`)
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) document.documentElement.classList.remove('tower-night'); if (visible && !raf) { last = 0; raf = requestAnimationFrame(frame); } }, { rootMargin: '100px 0px' });
   io.observe(section);
   addEventListener('resize', size); size(); place(); focusFloor(); report();
+  // compile every shader now (while the page switch still covers the screen), not on the first scroll
+  renderer.compile(scene, camera);
   return { refresh() { size(); dirty = true; } };
 }
