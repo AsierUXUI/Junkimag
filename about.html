@@ -37,18 +37,18 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=135",
-        "./detail.js": "./detail.js?v=135",
-        "./covers.js": "./covers.js?v=135",
-        "./zine-mesh.js": "./zine-mesh.js?v=135",
-        "./wheel-steps.js": "./wheel-steps.js?v=135",
-        "./trail.js": "./trail.js?v=135",
-        "./gallery.js": "./gallery.js?v=135",
-        "./landing.js": "./landing.js?v=135",
-        "./perf.js": "./perf.js?v=135",
-        "./reader.js": "./reader.js?v=135",
-        "./crew.js": "./crew.js?v=135",
-        "./graffiti.js": "./graffiti.js?v=135"
+        "./hero.js": "./hero.js?v=136",
+        "./detail.js": "./detail.js?v=136",
+        "./covers.js": "./covers.js?v=136",
+        "./zine-mesh.js": "./zine-mesh.js?v=136",
+        "./wheel-steps.js": "./wheel-steps.js?v=136",
+        "./trail.js": "./trail.js?v=136",
+        "./gallery.js": "./gallery.js?v=136",
+        "./landing.js": "./landing.js?v=136",
+        "./perf.js": "./perf.js?v=136",
+        "./reader.js": "./reader.js?v=136",
+        "./crew.js": "./crew.js?v=136",
+        "./graffiti.js": "./graffiti.js?v=136"
       }
     }
   </script>
@@ -56,16 +56,16 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=135">
-  <link rel="modulepreload" href="./covers.js?v=135">
-  <link rel="modulepreload" href="./zine-mesh.js?v=135">
-  <link rel="modulepreload" href="./perf.js?v=135">
-  <link rel="modulepreload" href="./wheel-steps.js?v=135">
-  <link rel="modulepreload" href="./detail.js?v=135">
-  <link rel="modulepreload" href="./trail.js?v=135">
-  <link rel="modulepreload" href="./landing.js?v=135">
-  <link rel="modulepreload" href="./gallery.js?v=135">
-  <link rel="modulepreload" href="./reader.js?v=135">
+  <link rel="modulepreload" href="./hero.js?v=136">
+  <link rel="modulepreload" href="./covers.js?v=136">
+  <link rel="modulepreload" href="./zine-mesh.js?v=136">
+  <link rel="modulepreload" href="./perf.js?v=136">
+  <link rel="modulepreload" href="./wheel-steps.js?v=136">
+  <link rel="modulepreload" href="./detail.js?v=136">
+  <link rel="modulepreload" href="./trail.js?v=136">
+  <link rel="modulepreload" href="./landing.js?v=136">
+  <link rel="modulepreload" href="./gallery.js?v=136">
+  <link rel="modulepreload" href="./reader.js?v=136">
   <style>
     /* the carousel's hill and circular text take the two inks of the zine in front (hero.js) */
     @property --hill-a { syntax: '<color>'; inherits: true; initial-value: #E4FF5C; }
@@ -1018,6 +1018,36 @@
       #about .tower__card-issues { margin-top: 10px; }
       #about .tower__zine { width: 44px; }
     }
+
+    /* narrow screens: the About text is in the bottom card too, as slides with arrows */
+    @media not all and (hover: hover) and (min-width: 1000px) {
+      #about.intro-in-card main { padding: 0; min-height: 0; }
+      #about .tower__card-about:not([hidden]) { display: block; }
+      #about .tower__card.is-about { max-height: none; overflow: visible; }
+      #about .tower__card-about .about-intro { display: block; background: none; border: 0; box-shadow: none; padding: 0; min-height: 168px; }
+      #about .tower__card-about [data-slide] { display: none; }
+      #about .tower__card-about .about-intro[data-at="0"] [data-slide="0"],
+      #about .tower__card-about .about-intro[data-at="1"] [data-slide="1"],
+      #about .tower__card-about .about-intro[data-at="2"] [data-slide="2"] { display: block; }
+      #about .tower__card-about .about-intro[data-at="2"] .contacts[data-slide="2"] { display: flex; }
+      #about .tower__card-about .about-intro.is-turn [data-slide] { animation: card-in .3s cubic-bezier(.2,.8,.2,1) both; }
+      #about .tower__card-about .lead { font-size: 15px; margin: 0 0 12px; padding: 0; background: none; }
+      #about .tower__card-about .manifesto { margin: 0; }
+      #about .tower__card-about .manifesto__mark { font-size: 40px; margin-bottom: 8px; }
+      #about .tower__card-about .manifesto__head { font-size: 24px; margin: 0; }
+      #about .tower__card-about .manifesto p:not(.manifesto__head) { font-size: 14px; line-height: 1.4; }
+      #about .tower__card-about .manifesto p + p:not(.manifesto__head) { margin-top: .3em; }
+      #about .tower__card-about .company { font-size: 12px; margin-top: 6px; }
+      #about .tower__card-about .credits { font-size: 11px; margin-top: 10px; }
+      @keyframes card-in { from { opacity: 0; transform: translateY(6px); } }
+      #about .about-pager { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent); }
+      #about .about-pager__btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font: 700 18px/1 var(--label); cursor: pointer; }
+      #about .about-pager__btn:disabled { opacity: .3; }
+      #about .about-pager__dots { display: flex; gap: 8px; }
+      #about .about-pager__dot { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 25%, transparent); transition: background .2s, transform .2s; }
+      #about .about-pager__dot.is-on { background: var(--ink); transform: scale(1.25); }
+    }
+    @media (hover: hover) and (min-width: 1000px) { #about .about-pager { display: none; } }
     /* wide screens with a mouse: left of the tower, one fixed size for the About text and every member */
     @media (hover: hover) and (min-width: 1000px) {
       #about .tower__card {
@@ -1286,9 +1316,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=135"></script>
+  <script src="zines.js?v=136"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=135"></script>
+  <script src="order.js?v=136"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // About's skyline: the lights follow the pointer
@@ -1308,6 +1338,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=135"></script>
+  <script type="module" src="hero.js?v=136"></script>
 </body>
 </html>
