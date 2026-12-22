@@ -39,17 +39,18 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=128",
-        "./detail.js": "./detail.js?v=128",
-        "./covers.js": "./covers.js?v=128",
-        "./zine-mesh.js": "./zine-mesh.js?v=128",
-        "./wheel-steps.js": "./wheel-steps.js?v=128",
-        "./trail.js": "./trail.js?v=128",
-        "./gallery.js": "./gallery.js?v=128",
-        "./landing.js": "./landing.js?v=128",
-        "./perf.js": "./perf.js?v=128",
-        "./reader.js": "./reader.js?v=128",
-        "./crew.js": "./crew.js?v=128"
+        "./hero.js": "./hero.js?v=129",
+        "./detail.js": "./detail.js?v=129",
+        "./covers.js": "./covers.js?v=129",
+        "./zine-mesh.js": "./zine-mesh.js?v=129",
+        "./wheel-steps.js": "./wheel-steps.js?v=129",
+        "./trail.js": "./trail.js?v=129",
+        "./gallery.js": "./gallery.js?v=129",
+        "./landing.js": "./landing.js?v=129",
+        "./perf.js": "./perf.js?v=129",
+        "./reader.js": "./reader.js?v=129",
+        "./crew.js": "./crew.js?v=129",
+        "./graffiti.js": "./graffiti.js?v=129"
       }
     }
   </script>
@@ -57,16 +58,16 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=128">
-  <link rel="modulepreload" href="./covers.js?v=128">
-  <link rel="modulepreload" href="./zine-mesh.js?v=128">
-  <link rel="modulepreload" href="./perf.js?v=128">
-  <link rel="modulepreload" href="./wheel-steps.js?v=128">
-  <link rel="modulepreload" href="./detail.js?v=128">
-  <link rel="modulepreload" href="./trail.js?v=128">
-  <link rel="modulepreload" href="./landing.js?v=128">
-  <link rel="modulepreload" href="./gallery.js?v=128">
-  <link rel="modulepreload" href="./reader.js?v=128">
+  <link rel="modulepreload" href="./hero.js?v=129">
+  <link rel="modulepreload" href="./covers.js?v=129">
+  <link rel="modulepreload" href="./zine-mesh.js?v=129">
+  <link rel="modulepreload" href="./perf.js?v=129">
+  <link rel="modulepreload" href="./wheel-steps.js?v=129">
+  <link rel="modulepreload" href="./detail.js?v=129">
+  <link rel="modulepreload" href="./trail.js?v=129">
+  <link rel="modulepreload" href="./landing.js?v=129">
+  <link rel="modulepreload" href="./gallery.js?v=129">
+  <link rel="modulepreload" href="./reader.js?v=129">
   <style>
     /* the carousel's hill and circular text take the two inks of the zine in front (hero.js) */
     @property --hill-a { syntax: '<color>'; inherits: true; initial-value: #E4FF5C; }
@@ -847,6 +848,18 @@
       background: linear-gradient(170deg, var(--hill-a), var(--hill-b) 80%);
     }
     #wipe.is-on { visibility: visible; pointer-events: auto; }
+    /* spray mode (graffiti.js): the bar sits bottom right of the tower; desktop only */
+    #about .spraybar {
+      position: absolute; right: clamp(16px, 3vw, 40px); bottom: 24px; z-index: 3;
+      display: flex; align-items: center; gap: 6px; padding: 5px; border: 1px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink);
+      box-shadow: 0 12px 28px -10px rgba(0,0,0,.6); transition: opacity .3s, visibility .3s;
+    }
+    #about .spraybar__more { display: none; align-items: center; gap: 6px; }
+    #about .tower.is-spraying .spraybar__more { display: flex; }
+    #about .spraybar .sketchbar__btn:disabled { opacity: .35; pointer-events: none; }
+    #about .tower.is-spraying .tower__gl { cursor: crosshair !important; }
+    #about .tower.is-riding .spraybar { opacity: 0; visibility: hidden; }
+    @media (hover: none) { #about .spraybar { display: none; } }
     /* while the elevator rides up the tower, the card and the hint wait */
     #about .tower.is-riding .tower__card, #about .tower.is-riding .tower__hint { opacity: 0; visibility: hidden; }
     /* into About: the cover is the night sky the tower stands in */
@@ -1273,9 +1286,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=128"></script>
+  <script src="zines.js?v=129"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=128"></script>
+  <script src="order.js?v=129"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // About's skyline: the lights follow the pointer
@@ -1295,6 +1308,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=128"></script>
+  <script type="module" src="hero.js?v=129"></script>
 </body>
 </html>

@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { pixelRatio, onQualityChange, hold } from './perf.js';
+import { createGraffiti } from './graffiti.js';
 
 const INK = 0x111111, PAPER = 0xF2F0EB;
 const INKS = ['#FF48B0', '#0078BF', '#FFE800', '#00A95C', '#FF6C2F', '#765BA7'];
@@ -195,6 +196,7 @@ void main() {`)
 
   // ── the tower ──
   const rooms = [], facades = [];
+  const paintable = [];   // walls you can spray on (graffiti.js)
   // street floor: shop window, the pink door, the yellow Mind Inc. sign
   const shopTex = canvasTex(FW, FHpx, (x, w, h) => {
     stone(x, w, h);
@@ -208,6 +210,7 @@ void main() {`)
   });
   const shop = new THREE.Mesh(new THREE.PlaneGeometry(W, FH), nightMat(new THREE.MeshLambertMaterial({ map: shopTex }), shopGlow, 0.9));
   shop.position.set(0, FH / 2, 0); shop.receiveShadow = true; building.add(shop);
+  paintable.push({ key: 'shop', mesh: shop, w: W, h: FH });
   // the shop sign: Mind Inc.'s hand-drawn wordmark on yellow
   const signTex = canvasTex(512, 96, (x) => { x.fillStyle = '#FFE800'; x.fillRect(0, 0, 512, 96); });
   { const im = new Image(); im.onload = () => { const x = signTex.image.getContext('2d'), h = 64, w = h * im.width / im.height; x.drawImage(im, 256 - w / 2, 16, w, h); signTex.needsUpdate = true; dirty = true; }; im.src = 'img/mind-inc-wordmark.png'; }
@@ -219,6 +222,7 @@ void main() {`)
   { const t = canvasTex(640, Math.round(640 * FH / DP), (x, w, h) => stone(x, w, h));
     const sd = new THREE.Mesh(new THREE.PlaneGeometry(DP, FH), new THREE.MeshLambertMaterial({ map: t }));
     sd.rotation.y = Math.PI / 2; sd.position.set(W / 2, FH / 2, -DP / 2); sd.receiveShadow = true; building.add(sd);
+    paintable.push({ key: 'shop-side', mesh: sd, w: DP, h: FH });
     const sl = sd.clone(); sl.rotation.y = -Math.PI / 2; sl.position.x = -W / 2; building.add(sl);
     box(0.3, 0.14, DP + 0.1, W / 2 - 0.15, FH - 0.07, -DP - 0.05, STONE_DARK); }   // the cornice round the corner
   // member floors
@@ -260,6 +264,7 @@ void main() {`)
     wallMat.emissive = new THREE.Color(0xFFB36A); wallMat.emissiveIntensity = 0;
     const rm = { k, y, glow, sills, sideMat, group: g, layout, props: [], name: names[k], ink, wallMat, front, mat: fm, on: 0, goal: 0, pt: new THREE.Vector2(0.5, 0.5), ptGoal: new THREE.Vector2(0.5, 0.5) };
     front.userData.room = rm; rooms.push(rm); facades.push(front);
+    paintable.push({ key: 'front:' + names[k].trim(), mesh: front, w: W, h: FH, room: rm }, { key: 'side:' + names[k].trim(), mesh: side, w: DP, h: FH });
   }
   // the crown: a heavy cornice, a stepped-back top floor, a water tank and the sign
   box(W + 0.4, 0.22, DP + 0.4, -W / 2 - 0.2, top - 0.02, -DP - 0.2, STONE_DARK);
@@ -456,17 +461,21 @@ void main() {`)
       if (rm.pt.distanceToSquared(rm.ptGoal) > 1e-6) { rm.pt.lerp(rm.ptGoal, Math.min(1, dt * 5)); dirty = true; }
       u.uReveal.value = (reduce ? rm.goal : rm.on) * 1.3; u.uPt.value.copy(rm.pt);   // 1.3: soaks right out to the corners
       rm.wallMat.color.setScalar(0.7 + 0.3 * rm.on);
+      if (rm.paint) rm.paint.mat.opacity = 1 - Math.min(1, rm.on * 1.6);   // tags fade while the flat is open
       const sv = rm.on < 0.3; if (rm.sills[0].visible !== sv) for (const m of rm.sills) m.visible = sv;
       rm.wallMat.emissiveIntensity = rm.sideMat.emissiveIntensity = Math.max(Math.max(0, dark) * 0.4 * rm.glow, rm.on * 0.45);
     }
     const sf = reduce ? 0 : Math.floor(now / 600) % SMOKE_FRAMES;
     if (sf !== smokeFrame) { smokeFrame = sf; smoker.material.map.offset.x = sf / SMOKE_FRAMES; dirty = true; }
+    if (graffiti?.tick(now)) dirty = true;
     if (!dirty) return;
     place(); placeBulbs(); renderer.render(scene, camera); dirty = false;
   }
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) document.documentElement.classList.remove('tower-night'); if (visible && !raf) { last = 0; raf = requestAnimationFrame(frame); } }, { rootMargin: '100px 0px' });
   io.observe(section);
   addEventListener('resize', size); size(); place(); focusFloor(); report();
+  // spray paint on the walls: desktop only (on phones a finger scrolls the page)
+  const graffiti = touch ? null : createGraffiti({ section, canvas, camera, surfaces: paintable, render: () => renderer.render(scene, camera), markDirty: () => { dirty = true; } });
   // compile every shader now (while the page switch still covers the screen), not on the first scroll
   renderer.compile(scene, camera);
   return {
