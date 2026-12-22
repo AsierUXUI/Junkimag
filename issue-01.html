@@ -39,18 +39,18 @@
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-        "./hero.js": "./hero.js?v=134",
-        "./detail.js": "./detail.js?v=134",
-        "./covers.js": "./covers.js?v=134",
-        "./zine-mesh.js": "./zine-mesh.js?v=134",
-        "./wheel-steps.js": "./wheel-steps.js?v=134",
-        "./trail.js": "./trail.js?v=134",
-        "./gallery.js": "./gallery.js?v=134",
-        "./landing.js": "./landing.js?v=134",
-        "./perf.js": "./perf.js?v=134",
-        "./reader.js": "./reader.js?v=134",
-        "./crew.js": "./crew.js?v=134",
-        "./graffiti.js": "./graffiti.js?v=134"
+        "./hero.js": "./hero.js?v=135",
+        "./detail.js": "./detail.js?v=135",
+        "./covers.js": "./covers.js?v=135",
+        "./zine-mesh.js": "./zine-mesh.js?v=135",
+        "./wheel-steps.js": "./wheel-steps.js?v=135",
+        "./trail.js": "./trail.js?v=135",
+        "./gallery.js": "./gallery.js?v=135",
+        "./landing.js": "./landing.js?v=135",
+        "./perf.js": "./perf.js?v=135",
+        "./reader.js": "./reader.js?v=135",
+        "./crew.js": "./crew.js?v=135",
+        "./graffiti.js": "./graffiti.js?v=135"
       }
     }
   </script>
@@ -58,16 +58,16 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js">
-  <link rel="modulepreload" href="./hero.js?v=134">
-  <link rel="modulepreload" href="./covers.js?v=134">
-  <link rel="modulepreload" href="./zine-mesh.js?v=134">
-  <link rel="modulepreload" href="./perf.js?v=134">
-  <link rel="modulepreload" href="./wheel-steps.js?v=134">
-  <link rel="modulepreload" href="./detail.js?v=134">
-  <link rel="modulepreload" href="./trail.js?v=134">
-  <link rel="modulepreload" href="./landing.js?v=134">
-  <link rel="modulepreload" href="./gallery.js?v=134">
-  <link rel="modulepreload" href="./reader.js?v=134">
+  <link rel="modulepreload" href="./hero.js?v=135">
+  <link rel="modulepreload" href="./covers.js?v=135">
+  <link rel="modulepreload" href="./zine-mesh.js?v=135">
+  <link rel="modulepreload" href="./perf.js?v=135">
+  <link rel="modulepreload" href="./wheel-steps.js?v=135">
+  <link rel="modulepreload" href="./detail.js?v=135">
+  <link rel="modulepreload" href="./trail.js?v=135">
+  <link rel="modulepreload" href="./landing.js?v=135">
+  <link rel="modulepreload" href="./gallery.js?v=135">
+  <link rel="modulepreload" href="./reader.js?v=135">
   <style>
     /* the carousel's hill and circular text take the two inks of the zine in front (hero.js) */
     @property --hill-a { syntax: '<color>'; inherits: true; initial-value: #E4FF5C; }
@@ -436,11 +436,11 @@
       display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--paper); justify-self: start;
       font-family: var(--label); font-size: 12px; letter-spacing: .2em; text-transform: uppercase;
       background: var(--ink); border-radius: 500px; padding: 9px 18px 9px 10px;
-      box-shadow: 3px 3px 0 var(--pink);
+      box-shadow: 3px 3px 0 var(--ring-on-ink, var(--pink));
       transition: box-shadow .3s var(--ease-io), transform .3s var(--ease-io);
       animation: back-in .6s var(--ease-out) .3s both;
     }
-    .zhero__back .zhero__back-icon { color: var(--pink); }
+    .zhero__back .zhero__back-icon { color: var(--ring-on-ink, var(--pink)); }
     .zhero__back:hover, .zhero__back:focus-visible { box-shadow: 4px 4px 0 var(--blue); transform: translate(-1px, -1px); }
     .zhero__back .zhero__back-icon { width: 22px; height: 22px; vertical-align: 0; transition: transform .3s var(--ease-io); }
     .zhero__back:hover .zhero__back-icon, .zhero__back:focus-visible .zhero__back-icon { transform: translateX(-4px); }
@@ -1288,9 +1288,9 @@
   <div class="cursor-pill" id="cursor-pill" aria-hidden="true"><div class="cursor-pill__inner" id="cursor-pill-text">Peep this</div></div>
   <div class="sr-only" aria-live="polite" id="live"></div>
 
-  <script src="zines.js?v=134"></script>
+  <script src="zines.js?v=135"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="order.js?v=134"></script>
+  <script src="order.js?v=135"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script>
     // About's skyline: the lights follow the pointer
@@ -1310,6 +1310,6 @@
       document.getElementById('preloader').classList.add('is-done');
     }, 20000);
   </script>
-  <script type="module" src="hero.js?v=134"></script>
+  <script type="module" src="hero.js?v=135"></script>
 </body>
 </html>

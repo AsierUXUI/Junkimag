@@ -721,6 +721,8 @@ function init() {
       light = '#' + rgb(hill).map(c => Math.round(c + (255 - c) * 0.45).toString(16).padStart(2, '0')).join('');
     }
     html.style.setProperty('--hill-a', light); html.style.setProperty('--hill-b', hill); html.style.setProperty('--ring', ring);
+    // on black (the back button): the ring ink, unless it's nearly black itself (issue 01), then the hill ink
+    html.style.setProperty('--ring-on-ink', lum(ring) < 70 ? hill : ring);
   }
   function swapMeta(index) {
     swapping = true;
