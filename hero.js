@@ -1098,6 +1098,17 @@ function init() {
       // it drifts off as soon as you start down the building
       addEventListener('scroll', () => { if (mode === 'about') aboutEl.classList.toggle('below-roof', sec.getBoundingClientRect().top < -24); }, { passive: true });
     }
+    // narrow screens: the rooftop card shows the manifesto one line at a time, a new one every few
+    // seconds (a tap skips ahead), so the card stays short and the building shows
+    const lines = intro ? [...intro.querySelectorAll('.manifesto p:not(.manifesto__head)')] : [];
+    let lineAt = 0, lineT = 0;
+    function showLine(k) { lineAt = (k + lines.length) % lines.length; lines.forEach((l, i) => l.classList.toggle('is-now', i === lineAt)); }
+    function tickLines() {
+      clearTimeout(lineT);
+      if (wideMq.matches || !lines.length) return;
+      lineT = setTimeout(() => { if (mode === 'about' && !document.hidden && card.classList.contains('is-about')) showLine(lineAt + 1); tickLines(); }, lineAt === lines.length - 1 ? 4200 : 3000);
+    }
+    if (lines.length) { showLine(0); intro.querySelector('.manifesto')?.addEventListener('click', () => { if (!wideMq.matches) { showLine(lineAt + 1); tickLines(); } }); }
     function placeIntro() {
       if (!intro || !cardAbout) return;
       cardAbout.append(intro);
@@ -1105,7 +1116,7 @@ function init() {
       const [lead, mark, head] = heroBits;
       if (wideMq.matches) { manifesto.prepend(mark, head); intro.prepend(lead); }
       else hero.append(lead, mark, head);
-      showAbout();
+      showAbout(); tickLines();
     }
     function swap(about) {
       cardAbout.hidden = !about; cardMember.hidden = about; card.classList.toggle('is-about', about);
