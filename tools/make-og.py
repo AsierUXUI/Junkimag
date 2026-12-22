@@ -34,12 +34,20 @@ for z in zines:
     base.convert('RGB').save(f"img/og/{z['slug']}.jpg", quality=84, optimize=True, progressive=True)
     print('og', z['slug'])
 
-# home: a fan of the latest covers
+# home: every cover fanned out, centred, under a paper wash so they read as a backdrop,
+# and the Junki logo on top
 base = Image.new('RGBA', (W, H), PAPER + (255,))
-covers = [z for z in zines if z.get('front')][:5][::-1]
+covers = [z for z in zines if z.get('front')][::-1]
+n, ch, step = len(covers), 440, 175
+cw = round(ch * 148 / 210)
+x0 = (W - (step * (n - 1) + cw)) // 2
 for k, z in enumerate(covers):
-    f = card(z['front'], 430)
-    x = 120 + k * 200
-    shadow(base, f, x, 90 + abs(k - 2) * 18, (k - 2) * -5)
-base.convert('RGB').save('img/og/home.jpg', quality=84, optimize=True, progressive=True)
+    mid = (n - 1) / 2
+    shadow(base, card(z['front'], ch), x0 + k * step, 70 + round(abs(k - mid) * 16), round((k - mid) * -4))
+WASH = 0.62   # how much paper covers the comics (0 = full colour, 1 = hidden)
+base.alpha_composite(Image.new('RGBA', (W, H), PAPER + (round(255 * WASH),)))
+logo = Image.open('img/junki-logo.png').convert('RGBA')
+lw = 700; logo = logo.resize((lw, round(logo.height * lw / logo.width)), Image.LANCZOS)
+base.alpha_composite(logo, ((W - lw) // 2, (H - logo.height) // 2))
+base.convert('RGB').save('img/og/home.jpg', quality=86, optimize=True, progressive=True)
 print('og home')

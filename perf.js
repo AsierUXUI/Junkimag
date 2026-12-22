@@ -4,7 +4,7 @@
 // smoothly again it steps back up, so one heavy moment doesn't leave everything blurry.
 const DPR = window.devicePixelRatio || 1;
 const MAX = Math.min(DPR, 2);
-const MIN = Math.min(MAX, 0.75);
+const MIN = Math.min(MAX, DPR >= 2 ? 1.5 : 1);   // never softer than this: below it things look visibly blurry
 let level = 1, frames = 0, slow = 0, last = 0, paused = false, smooth = 0, cap = 1, raised = false;
 const listeners = new Set();
 
