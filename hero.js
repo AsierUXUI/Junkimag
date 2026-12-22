@@ -1194,10 +1194,13 @@ function init() {
       await wipeTo(mode === 'home' ? 'hill' : 'below', 'full', 0.34, io);
       switchView(view, opts); scrollTo(0, 0);
       // build the tower while the screen is covered (at most ~1.2 s), then lift off
-      await Promise.race([buildTower(), new Promise(r => setTimeout(r, 1200))]);
+      const tower = await Promise.race([buildTower(), new Promise(r => setTimeout(r, 1200))]);
+      // first visit to About this session: the express elevator up the building as the cover lifts
+      let rode = false; try { rode = !!sessionStorage.getItem('junki-ride'); } catch {}
+      if (!rode && tower?.ride?.()) try { sessionStorage.setItem('junki-ride', '1'); } catch {}
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       aboutEl.classList.remove('is-reveal'); void aboutEl.offsetWidth; aboutEl.classList.add('is-reveal');   // the text prints in as the cover lifts
-      holdQuality(1500);
+      holdQuality(2800);   // the lift (and the elevator ride) aren't the device's fault
       await wipeTo('full', 'above', 0.42, easeCubicIn);
     } else {
       await wipeTo('below', 'full', 0.28, io);

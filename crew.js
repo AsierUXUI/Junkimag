@@ -360,6 +360,7 @@ void main() {`)
   // tells the page which flat is open and whether you're still up at the roof
   let atTop = true, said = '';
   function report() { const st = { member: hover ? hover.k : null, atTop }, k = JSON.stringify(st); if (k !== said) { said = k; onState?.(st); } }
+  let ride = null;   // { from, t0, dur } while the express elevator runs
   let wide = false, Wpx = 1, Hpx = 1, dirty = true, visible = false, raf = 0, last = 0, prog = -1, camY = top + 0.8;
   function size() {
     Wpx = canvas.clientWidth; Hpx = canvas.clientHeight; if (!Wpx || !Hpx) return;
@@ -423,7 +424,7 @@ void main() {`)
   // which floor sits at the focus point: the middle of the tower on wide screens, higher up
   // on narrow ones, above the card along the bottom
   function focusFloor() {
-    if (atTop) return setHover(null);   // up at the roof: nothing open, the About card shows
+    if (atTop || ride) return setHover(null);   // up at the roof (or riding up): nothing open
     ptr.set(wide ? 0.3 : 0, wide ? 0.05 : 0.3); ray.setFromCamera(ptr, camera);
     if (!ray.ray.intersectPlane(facadePlane, hitP)) return;
     const k = hover && Math.abs(hitP.y - (hover.y + FH / 2)) < FH * 0.6 ? hover : rooms.find(rm => hitP.y >= rm.y && hitP.y < rm.y + FH);   // a little hysteresis
@@ -439,7 +440,12 @@ void main() {`)
     const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
     setNight(0.8 + 0.2 * ss(0.0, 0.1, p));   // dusk at the roof, night all the way down
     const goalY = camGoal(p);
-    const ny = reduce ? goalY : camY + (goalY - camY) * Math.min(1, dt * 9);
+    let ny = reduce ? goalY : camY + (goalY - camY) * Math.min(1, dt * 9);
+    if (ride) {   // the express elevator: street to wherever the scroll says, eased in and out
+      const t = Math.min(1, (now - ride.t0) / ride.dur), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      ny = ride.from + (goalY - ride.from) * e;
+      if (t >= 1) { ride = null; section.classList.remove('is-riding'); }
+    }
     if (Math.abs(ny - camY) > 1e-4) { camY = ny; dirty = true; place(); }
     focusFloor();
     for (const rm of rooms) {
@@ -448,7 +454,7 @@ void main() {`)
       if (Math.abs(rm.goal - rm.on) > 0.002) { rm.on += (rm.goal - rm.on) * Math.min(1, dt * (rm.goal ? 2.6 : 4)); dirty = true; }
       else if (rm.on !== rm.goal) { rm.on = rm.goal; dirty = true; }
       if (rm.pt.distanceToSquared(rm.ptGoal) > 1e-6) { rm.pt.lerp(rm.ptGoal, Math.min(1, dt * 5)); dirty = true; }
-      u.uReveal.value = (reduce ? rm.goal : rm.on) * 1.3;   // 1.3: soaks right out to the corners   u.uPt.value.copy(rm.pt);
+      u.uReveal.value = (reduce ? rm.goal : rm.on) * 1.3; u.uPt.value.copy(rm.pt);   // 1.3: soaks right out to the corners
       rm.wallMat.color.setScalar(0.7 + 0.3 * rm.on);
       const sv = rm.on < 0.3; if (rm.sills[0].visible !== sv) for (const m of rm.sills) m.visible = sv;
       rm.wallMat.emissiveIntensity = rm.sideMat.emissiveIntensity = Math.max(Math.max(0, dark) * 0.4 * rm.glow, rm.on * 0.45);
@@ -463,5 +469,15 @@ void main() {`)
   addEventListener('resize', size); size(); place(); focusFloor(); report();
   // compile every shader now (while the page switch still covers the screen), not on the first scroll
   renderer.compile(scene, camera);
-  return { refresh() { size(); dirty = true; } };
+  return {
+    refresh() { size(); dirty = true; },
+    // the express elevator: start on the street by the Mind Inc. door and shoot up past every
+    // lit floor to the roof. Only when the tower fills the view (wide screens) and motion is OK.
+    ride(dur = 1900) {
+      if (reduce || section.getBoundingClientRect().top > innerHeight * 0.3) return false;
+      ride = { from: camGoal(1), t0: performance.now(), dur };
+      camY = ride.from; place(); setHover(null); section.classList.add('is-riding'); dirty = true;
+      return true;
+    },
+  };
 }
