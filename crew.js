@@ -188,7 +188,7 @@ void main() {`)
     if (figure?.face) {   // a postage stamp for a face, always turned to the camera
       head.visible = hair.visible = false;
       const stamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: loadTex(figure.face), alphaTest: 0.5 }));
-      stamp.scale.setScalar(0.44); stamp.position.y = head.position.y + 0.08; p.add(stamp);
+      stamp.scale.setScalar(0.44); stamp.position.y = head.position.y + 0.08; p.add(stamp); p.userData.stamp = stamp;
     }
     if (!sitting) for (const s of [-1, 1]) { const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.22, 3, 6), mat(INK)); leg.position.set(s * 0.06, 0.13, 0); p.add(leg); }
     p.position.set(Math.max(x, 1.75), 0, z); p.traverse(o => { if (o.isMesh) o.castShadow = true; }); p.rotation.y = FACING + (r() - 0.5) * 0.5; g.add(p); return p;   // turned towards you
@@ -288,7 +288,7 @@ void main() {`)
     const layout = LAYOUTS[(k * 5 + 2) % LAYOUTS.length];
     layout.boxes?.(box, g, ink);
     figure = FIGURES.find(f => f.name.test(names[k].trim())) || null;
-    const [px, pz, sit] = layout.who; person(g, px, pz, ink, r, sit);
+    const [px, pz, sit] = layout.who; const who = person(g, px, pz, ink, r, sit);
     figure = null;
     // the facade in front of it, and the stone sides
     const glow = 0.6 + 0.4 * r();   // every flat's lights are on
@@ -305,7 +305,7 @@ void main() {`)
     // the interior's ceiling (dark, so the room reads as a box)
     box(W, 0.02, DP, -W / 2, y + FH - SLAB, -DP, 0x6E6252);
     wallMat.emissive = new THREE.Color(0xFFB36A); wallMat.emissiveIntensity = 0;
-    const rm = { k, y, glow, sills, sideMat, group: g, layout, props: [], name: names[k], ink, wallMat, front, mat: fm, on: 0, goal: 0, pt: new THREE.Vector2(0.5, 0.5), ptGoal: new THREE.Vector2(0.5, 0.5) };
+    const rm = { who, who0: { ry: who.rotation.y, rz: who.rotation.z }, k, y, glow, sills, sideMat, group: g, layout, props: [], name: names[k], ink, wallMat, front, mat: fm, on: 0, goal: 0, pt: new THREE.Vector2(0.5, 0.5), ptGoal: new THREE.Vector2(0.5, 0.5) };
     front.userData.room = rm; rooms.push(rm); facades.push(front);
     paintable.push({ key: 'front:' + names[k].trim(), mesh: front, w: W, h: FH, room: rm }, { key: 'side:' + names[k].trim(), mesh: side, w: DP, h: FH });
   }
@@ -512,6 +512,15 @@ void main() {`)
       if (rm.paint) rm.paint.mat.opacity = 1 - Math.min(1, rm.on * 1.6);   // tags fade while the flat is open
       const sv = rm.on < 0.3; if (rm.sills[0].visible !== sv) for (const m of rm.sills) m.visible = sv;
       rm.wallMat.emissiveIntensity = rm.sideMat.emissiveIntensity = Math.max(Math.max(0, dark) * 0.4 * rm.glow, rm.on * 0.45);
+      // whoever's home moves a little while their flat is open: shifts their weight, breathes, looks about
+      if (!reduce && rm.on > 0.05) {
+        const t = now / 1000 + rm.k * 1.7, w = rm.who;
+        w.rotation.z = rm.who0.rz + 0.03 * Math.sin(t * 1.1);
+        w.rotation.y = rm.who0.ry + 0.12 * Math.sin(t * 0.45) + 0.05 * Math.sin(t * 1.3);
+        w.scale.y = 1 + 0.012 * Math.sin(t * 2.4);
+        if (w.userData.stamp) w.userData.stamp.material.rotation = 0.07 * Math.sin(t * 0.9);
+        dirty = true;
+      }
     }
     const sf = reduce ? 0 : Math.floor(now / 600) % SMOKE_FRAMES;
     if (sf !== smokeFrame) { smokeFrame = sf; smoker.material.map.offset.x = sf / SMOKE_FRAMES; dirty = true; }
