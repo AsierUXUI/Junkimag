@@ -2,12 +2,14 @@
 // if the device can't keep up (most frames slower than ~45 fps), resolution steps down
 // for all of them together, so weaker tablets and laptops stay smooth. Once it's running
 // smoothly again it steps back up, so one heavy moment doesn't leave everything blurry.
-const MAX = Math.min(window.devicePixelRatio || 1, 2);
+const DPR = window.devicePixelRatio || 1;
+const MAX = Math.min(DPR, 2);
 const MIN = Math.min(MAX, 0.75);
 let level = 1, frames = 0, slow = 0, last = 0, paused = false, smooth = 0, cap = 1, raised = false;
 const listeners = new Set();
 
-export const pixelRatio = () => Math.max(MIN, MAX * level);
+// cap: the sharpest a canvas may go (light scenes like the tower can go up to 3× on phones)
+export const pixelRatio = (cap = 2) => Math.max(MIN, Math.min(DPR, cap) * level);
 export function onQualityChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
 // call once per animation frame from one always-running loop

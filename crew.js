@@ -57,7 +57,7 @@ export function createCrewTower({ section, canvas, names, onState }) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch = matchMedia('(hover: none)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(pixelRatio());
+  renderer.setPixelRatio(pixelRatio(3));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
@@ -369,7 +369,7 @@ void main() {`)
     if (wide) camera.setViewOffset(Wpx, Hpx, -Wpx * 0.15, 0, Wpx, Hpx); else camera.clearViewOffset();
     camera.updateProjectionMatrix(); dirty = true;
   }
-  onQualityChange(r => { renderer.setPixelRatio(r); size(); });
+  onQualityChange(() => { renderer.setPixelRatio(pixelRatio(3)); size(); });
   const camGoal = p => top + 0.8 - p * (top + 0.8 - FH * 1.2);   // camera height for scroll progress p (ends low enough to see the street)
   function progress() {
     const r = section.getBoundingClientRect();
